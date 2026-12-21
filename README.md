@@ -1,38 +1,54 @@
-<p align="center">
-  <img src="./assets/rbots/app-icon.svg" width="88" height="88" alt="Logo do r/code" />
-</p>
+# r/code
 
-<h1 align="center">r/code</h1>
+**Um segundo cérebro para seus agentes de código.**
 
-<p align="center">Seus agentes de código em um app só, com a runelay dentro.</p>
+O r/code é um ambiente de desenvolvimento para agentes (ADE) com a [runelay](https://runelay.cloud) integrada nativamente. Claude Code e Codex compartilham as memórias, as skills e os conectores do seu workspace. Você pode trocar de agente sem explicar o projeto do zero.
 
-<p align="center">
-  <img src="./.github/readme/home.jpg" width="100%" alt="Tela inicial do r/code, com o campo de mensagem no centro" />
-</p>
+![Janela completa do r/code com o grafo de memórias do Atlas e as abas Memórias, Skills e Conectores da runelay](./.github/readme/runelay.png)
 
-O r/code é um app de desktop para trabalhar com Claude Code, Codex e outros agentes que já estão instalados e conectados na sua máquina. Ele não vende tokens: usa as assinaturas que você já tem.
+## Memórias que acompanham você
 
-> O r/code é um fork **não oficial**, baseado no código-fonte do T3 Code. Não é afiliado, endossado nem mantido pela T3 Tools, Inc.
+Imagine que você definiu com o Claude como a API deve paginar resultados. Dias depois, o Codex pode consultar essa decisão e entender o motivo dela ao revisar uma mudança. No grafo acima, a memória de paginação está ligada à API do projeto Atlas.
 
-## O que ele faz
+## Skills para tarefas recorrentes
 
-- **Vários agentes, uma interface.** Cada thread tem seu projeto, sua branch e seu ambiente, e abre em guias.
-- **Respostas sem trocar de tela.** Quando um agente faz uma pergunta, passe o mouse na thread, na barra lateral ou na guia, e responda ali.
-- **Git embutido.** Revise o diff, faça commit, push e abra pull requests sem sair do app.
-- **Uso e custo.** Tokens, custo estimado e limites por agente, modelo e dia.
-- **Ambientes remotos.** Rode os agentes em outra máquina, como uma VPS, e acompanhe daqui.
-- **Spotify.** Um mini player na barra lateral controla o app do Spotify no Mac.
-- **Em português.** O idioma padrão é pt-BR, e dá para trocar em Configurações > Geral.
+Uma skill reúne as instruções que você quer reutilizar com diferentes agentes. No Atlas, a skill **Revisar pull request** orienta o agente a comparar o diff com os critérios da tarefa e conferir os testes.
 
-## runelay
+![Aba Skills da runelay no r/code com seis rotinas do Atlas, de revisão de código a preparação de releases](./.github/readme/skills.png)
 
-A [runelay](https://runelay.cloud) guarda memórias, skills e contas conectadas em um lugar só. No r/code ela é nativa:
+## Mais de 1.000 conectores
 
-- a página **runelay** mostra o grafo de memórias, as skills e os conectores;
-- o Claude e o Codex recebem a instrução de consultar a runelay primeiro;
-- em **Configurações > Ferramentas**, você leva para a runelay os servidores MCP que já usa nos seus agentes.
+O catálogo da [runelay](https://runelay.cloud) tem **mais de 1.000 conectores**. Você escolhe quais contas autorizar. Com Linear e GitHub conectados, por exemplo, o agente pode consultar os critérios da tarefa e conferir o pull request na mesma conversa.
 
-Para conectar, abra a página runelay e informe o endereço do workspace e uma chave de API.
+![Aba Conectores da runelay no r/code com as integrações do workspace de demonstração](./.github/readme/connectors.png)
+
+_A tela mostra uma seleção fictícia de contas e quantidades de ferramentas para demonstração._
+
+## Como conectar a runelay
+
+O r/code orienta Claude e Codex a consultar a runelay primeiro. Para conectar, abra **runelay** na barra lateral e informe o endereço do workspace e a chave de API. Em **Configurações → Ferramentas**, você também pode levar para a runelay os servidores MCP que já usa.
+
+## Da conversa à revisão
+
+![Tarefas do Atlas à esquerda, resposta do agente no centro e diff de math.ts à direita](./.github/readme/review.png)
+
+Na captura acima, o agente adicionou uma função para limitar valores a um intervalo. Abra o **Diff** no painel direito para comparar a explicação com as linhas alteradas. Depois da revisão, você pode fazer commit, enviar a branch e abrir um pull request.
+
+Enquanto uma tarefa roda, abra outra em uma guia. Cada conversa tem seu próprio projeto, branch e ambiente. Se um agente pedir uma decisão, passe o mouse sobre a guia ou a conversa na barra lateral para responder ali mesmo.
+
+## Consulte os arquivos ao lado da conversa
+
+Abra **Arquivos** no painel direito e selecione um Markdown para alternar entre o código-fonte e a prévia. Aqui, o README do projeto mostra como a mesma função controla uma barra de progresso.
+
+![Conversa aberta e README do Atlas renderizado ao lado, com exemplo de código e tabela de resultados](./.github/readme/markdown.png)
+
+_As capturas usam o projeto fictício Atlas e respostas simuladas pelo Replay._
+
+O painel também abre o terminal e o navegador. Para acompanhar agentes em outra máquina, conecte um ambiente remoto, como uma VPS. Em **Uso**, consulte tokens, custos estimados e limites por agente, modelo e dia.
+
+O r/code usa os agentes que você já instalou e as assinaturas que já tem.
+
+> O r/code é um fork **não oficial** do T3 Code. Não é afiliado, endossado nem mantido pela T3 Tools, Inc.
 
 ## Rodar
 
