@@ -16,7 +16,6 @@ import "~/index.css";
 
 const state = vi.hoisted(() => ({
   title: "Test PR",
-  issuesSupported: false,
   isDraft: false,
   headSha: "shown-head",
   status: "success" as PullRequestCheck["status"],
@@ -44,7 +43,7 @@ vi.mock(import("~/state/entities"), async (importOriginal) => ({
     new Map([
       [
         EnvironmentId.make("environment"),
-        { environment: { capabilities: { pullRequests: true, issues: state.issuesSupported } } },
+        { environment: { capabilities: { pullRequests: true } } },
       ],
     ])) as never,
   useServerConfigEnvironmentIds: () => new Set([EnvironmentId.make("environment")]),
@@ -52,7 +51,6 @@ vi.mock(import("~/state/entities"), async (importOriginal) => ({
   useQuietThreadShell: ((ref: unknown) =>
     ref === null ? null : { branch: null, pullRequests: state.pullRequests }) as never,
 }));
-vi.mock(import("~/state/issues"), () => ({ useLinkedIssueDetail: () => null }));
 
 const queryData = () => ({
   projectId: ProjectId.make("project"),
@@ -233,7 +231,6 @@ async function setup() {
   state.addToast.mockReset().mockReturnValue("checkout-toast");
   state.updateToast.mockReset();
 
-  state.issuesSupported = false;
   state.title = "Test PR";
   state.headSha = "shown-head";
   state.isDraft = false;

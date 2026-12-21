@@ -101,6 +101,12 @@ import {
   uninstallCliCommand,
   addCliCommandToPath,
 } from "./methods/cliCommand.ts";
+import {
+  getSpotifyState,
+  sendSpotifyCommand,
+  openSpotify,
+  openSpotifyAutomationSettings,
+} from "./methods/spotify.ts";
 
 export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers")(function* () {
   const ipc = yield* DesktopIpc.DesktopIpc;
@@ -200,6 +206,10 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handle(installCliCommand);
   yield* ipc.handle(uninstallCliCommand);
   yield* ipc.handle(addCliCommandToPath);
+  yield* ipc.handle(getSpotifyState);
+  yield* ipc.handle(sendSpotifyCommand);
+  yield* ipc.handle(openSpotify);
+  yield* ipc.handle(openSpotifyAutomationSettings);
   for (const previewMethod of PreviewIpc.methods) {
     // Explicit types preserve the error/service union of these heterogeneous preview methods.
     yield* ipc.handle<

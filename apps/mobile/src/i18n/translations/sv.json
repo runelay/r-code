@@ -643,12 +643,18 @@
   "20de429f218cecde": [["name"], " är överbelastad"],
   "cc68f10e6c5a1150": "Agenterna väntar hela tiden medan systemet frigör minne och kan sluta svara. Att stoppa den största agenten hjälper resten.",
   "86bfd4007360f1b2": "Agenterna misslyckas när disken är full. Ta bort worktrees du inte längre behöver.",
-  "54088d2b7b56b87b": [
+  "d0bdffa12abb7b82": [
     ["free"],
-    " kvar där T3 Code sparar sina data och worktrees. Agenterna misslyckas när det är fullt. Ta bort worktrees du inte längre behöver."
+    " kvar där r/code sparar sina data och worktrees. Agenterna misslyckas när det är fullt. Ta bort worktrees du inte längre behöver."
   ],
   "a2ef71d438eccb33": "Vissa uppgifter väntar på en ledig processor.",
   "17fa2f20e4ca5c3f": "Vissa uppgifter väntar på att läsning eller skrivning till disken ska bli klar.",
+  "5ffb151bdd8d296a": "macOS kan räkna in lokala agenter och deras verktyg i minnesanvändningen för r/code.",
+  "cb6f9d8bdf0864a4": [
+    "Lokala agenter och deras verktyg använder cirka ",
+    ["usage"],
+    ". macOS kan räkna in detta i minnesanvändningen för r/code."
+  ],
   "8331636ba4228be0": [["agent"], " (delad)"],
   "c1063e828b48acfd": "Kunde inte tvångsstoppa agenten",
   "64fc680292b5ee66": "Tvångsstoppa agenten?",
@@ -4522,10 +4528,10 @@
   "ece7c59acc26a52f": "Löser deltan",
   "72ff7998c0bc5796": "Checkar ut filer",
   "f999afca00c8768e": "Har stannat",
-  "1c0b60942485e277": [["organization"], " hanterar uppdateringar av T3 Code."],
-  "3790963245580be2": [
+  "ec194eb9d4eeb052": [["organization"], " hanterar uppdateringar av r/code."],
+  "6b4ff091ff8f9f15": [
     ["organization"],
-    " hanterar uppdateringar av T3 Code. Bara stabila versioner kan installeras."
+    " hanterar uppdateringar av r/code. Bara stabila versioner kan installeras."
   ],
   "78f24f0bffc911e5": [["organization"], " begränsar trådar till Övervakat."],
   "3d01047596ba4f86": [["organization"], " begränsar trådar till Godkänn ändringar automatiskt."],
@@ -4540,7 +4546,7 @@
     ["organization"],
     " tillåter inte anslutning från andra enheter."
   ],
-  "9f63780fba436eaf": ["Policyn för ", ["organization"], " tillåter inte T3 Connect."],
+  "bb47a2c7eb9df511": ["Policyn för ", ["organization"], " tillåter inte r/code Connect."],
   "ce3cd163937e0408": ["Policyn för ", ["organization"], " tillåter inte webhook-uppgifter."],
   "dd55ffa14363ed2b": [
     "Policyn för ",
@@ -4556,12 +4562,12 @@
     ["organization"],
     " tillåter inte projekts layoutkommandon för worktrees."
   ],
-  "b13dfb8a465528df": [
+  "4de6f6876af30a66": [
     "Förbered kontexten medan agenten arbetar med ",
     ["providers"],
     ". För ",
     ["openCode"],
-    " börjar ändringarna gälla nästa gång T3 Code startar servern. I Codex-tester minskade pauserna från 7–8 sekunder till cirka 20 ms. Codex kräver fjärrkomprimering v2 och tillämpar ändringar nästa tur."
+    " börjar ändringarna gälla nästa gång r/code startar servern. I Codex-tester minskade pauserna från 7–8 sekunder till cirka 20 ms. Codex kräver fjärrkomprimering v2 och tillämpar ändringar nästa tur."
   ],
   "5d32a2f2dc3fa825": "Använd standard",
   "9166fb07e13f1ba7": "När du kommer tillbaka",
@@ -4570,7 +4576,7 @@
   "173fdc5b4643db9d": "Inte installerad på den här datorn.",
   "844111bf06abda7b": "Behöver åtkomst till nyckelringen för att läsa sina cookies.",
   "5200d1e06ba2b6af": "Ingen krypteringsnyckel i nyckelringen. Logga in i webbläsaren en gång och försök sedan igen.",
-  "5ca851d41763ed6e": "Ge T3 Code Full skivåtkomst i Systeminställningar → Integritet och säkerhet och försök sedan igen.",
+  "1e90f18a4ca5011a": "Ge r/code Full skivåtkomst i Systeminställningar → Integritet och säkerhet och försök sedan igen.",
   "0014fd338f658c7e": "Avsluta webbläsaren först så att dess cookie-databas kan läsas.",
   "a9c9b92f663fa340": "Import från den här webbläsaren går inte på den här plattformen.",
   "d8429a8868b599d8": "Systemets nyckelring kunde inte nås. Kontrollera att skrivbordets nyckelring körs och är upplåst och försök sedan igen.",
@@ -4607,7 +4613,7 @@
     ["command"],
     "."
   ],
-  "9596ea2497ab3328": "Lägg till en Bitbucket-token i Inställningar → Versionshantering och ärenden.",
+  "1082e50815c2f808": "Add a Bitbucket token in Settings → Source control.",
   "6af062189346cfa1": [
     "Installera Origin CLI med ",
     ["install"],
@@ -4722,12 +4728,6 @@
   "883d489d2c10e9c0": ["Godkänd för ", ["machine"]],
   "9438f05ee269d191": "Avböjd",
   "d507ee6caf81d7fd": "Stängd",
-  "127f416f5b8ac336": "macOS kan räkna in lokala agenter och deras verktyg i minnesanvändningen för T3 Code.",
-  "0720c6a62e83b5b4": [
-    "Lokala agenter och deras verktyg använder cirka ",
-    ["usage"],
-    ". macOS kan räkna in detta i minnesanvändningen för T3 Code."
-  ],
   "cd1f04ec5213bc69": ["stängde det här som ", ["reason"]],
   "37e7b53aa3d58048": "stängde det här",
   "1dde5015333c008e": "öppnade det här igen",
@@ -5854,6 +5854,46 @@
       {
         "one": ["Försökte skicka ", ["count"], " meddelande"],
         "other": ["Försökte skicka ", ["count"], " meddelanden"]
+      }
+    ]
+  ],
+  "d38e472425771ab3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Skrev ", ["count"], " r/code-feedbackrapport"],
+        "other": ["Skrev ", ["count"], " r/code-feedbackrapporter"]
+      }
+    ]
+  ],
+  "cd8e2c0a313c303d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte skriva ", ["count"], " r/code-feedbackrapport"],
+        "other": ["Försökte skriva ", ["count"], " r/code-feedbackrapporter"]
+      }
+    ]
+  ],
+  "1fe8b4fb15f6f7c1": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Sökte bland r/code-verktyg ", ["count"], " gång"],
+        "other": ["Sökte bland r/code-verktyg ", ["count"], " gånger"]
+      }
+    ]
+  ],
+  "b5dd161902c54912": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte söka bland r/code-verktyg ", ["count"], " gång"],
+        "other": ["Försökte söka bland r/code-verktyg ", ["count"], " gånger"]
       }
     ]
   ],
@@ -7193,13 +7233,13 @@
   "ebdbdde697bb064d": "MCP-gatewayen är avstängd, så agenter använder inte de här inloggningarna.",
   "8fe865d8891b046f": "MCP-gatewayen är avstängd. Slå på den i Labs för att använda inloggningar här.",
   "62f675cebd956a18": "Avstängd",
-  "e2ee6e4a9f2bcaaa": "Avstängd i inställningarna. T3 Code har kvar inloggningen.",
+  "6dd1cf493827e83f": "Avstängd i inställningarna. r/code har kvar inloggningen.",
   "0462bb0803bc46c8": "Lokal",
-  "cc1a9b02fe13c9a9": "Körs på den här datorn. T3 Code har kvar inloggningen.",
+  "42acbfa47823ef13": "Körs på den här datorn. r/code har kvar inloggningen.",
   "4fb23f60717d69d3": "Okrypterad HTTP",
-  "507dc2d8e54de112": "Okrypterad HTTP till en annan dator; T3 Code skickar ingen inloggning dit. T3 Code har kvar inloggningen.",
+  "9d8093e1314c934e": "Okrypterad HTTP till en annan dator; r/code skickar ingen inloggning dit. r/code har kvar inloggningen.",
   "500ee9f256ddaf2f": "Certifikatet är inte betrott",
-  "75bda118b81be0be": "T3 Code kunde inte verifiera MCP-serverns TLS-certifikat när inloggningsalternativen kontrollerades. Om du använder en privat certifikatutfärdare anger du sökvägen till dess PEM-fil i NODE_EXTRA_CA_CERTS och startar om T3 Code-servern.",
+  "59d2dd432df13295": "r/code kunde inte verifiera MCP-serverns TLS-certifikat när inloggningsalternativen kontrollerades. Om du använder en privat certifikatutfärdare anger du sökvägen till dess PEM-fil i NODE_EXTRA_CA_CERTS och startar om r/code-servern.",
   "eb18941d08cbd941": "Inte nåbar",
   "56f2dbd498ad43c7": "Kunde inte nå den för att kontrollera inloggning.",
   "6e26e63dc5feafca": "Använder HTTP-huvuden",
@@ -7209,7 +7249,7 @@
   "c81395b5770debd2": "Behöver ingen inloggning. Alla agenter i det här projektet får den.",
   "9eac33b5dfe37339": "Behöver ingen inloggning. Alla agenter får den.",
   "df44fd2648fe2216": "Körs på den här datorn; agenter startar den själva.",
-  "9707bea3eb79cb1a": "Okrypterad HTTP till en annan dator; T3 Code skickar ingen inloggning dit.",
+  "e1f521c80be70026": "Okrypterad HTTP till en annan dator; r/code skickar ingen inloggning dit.",
   "87f474254f5564fe": "Avstängd i inställningarna.",
   "d6064ab3de2ceb9b": "Glöm det här sändningsförsöket?",
   "95f6e6eb39eb739a": "Leveransen har inte bekräftats. Det ursprungliga meddelandet kan fortfarande komma fram.",
@@ -7218,9 +7258,9 @@
   "01072a167f10eb08": "Komprimerar…",
   "cd7b04b6cf312a8e": "Komprimerades automatiskt innan cachen gick ut",
   "29996e99c60908c9": "Kontexten komprimerades före sändning",
-  "b4dc01021faf4127": "Länka den här miljön till T3 Connect för en publik URL.",
-  "c197c95f5ed66584": "Bara den här datorn kan anropa den här adressen. Länka T3 Connect för en publik URL.",
-  "656bc2938fa43ab7": "Fungerar där den här miljöns adress kan nås, till exempel via Tailscale eller din egen proxy. Länka T3 Connect för en publik URL.",
+  "669db370844bc2e8": "Länka den här miljön till r/code Connect för en publik URL.",
+  "7bc84d91a951285c": "Bara den här datorn kan anropa den här adressen. Länka r/code Connect för en publik URL.",
+  "7d53273319087135": "Fungerar där den här miljöns adress kan nås, till exempel via Tailscale eller din egen proxy. Länka r/code Connect för en publik URL.",
   "50bf2c8a1914d74d": "Inte längre registrerat på den här servern",
   "ff740b9a85183f7a": "Körs som en del av andra arbetsflöden",
   "3a22d6e521b377c5": "Startas manuellt",
@@ -7265,7 +7305,7 @@
   ],
   "f2364cf2e915fb11": "Kunde inte skapa auktoriseringsbeviset för websocket.",
   "fa218ed09d743bea": "Din molninloggning har ändrats. Logga in igen för att auktorisera miljön.",
-  "b333695edbedd54d": "Väntar på att inloggningen till T3 Connect ska laddas.",
+  "e365c896421510d4": "Väntar på att inloggningen till r/code Connect ska laddas.",
   "84d2e00915e85ac4": "Kunde inte skapa miljöns auktoriseringsbevis.",
   "bb92b468263bf828": "Kunde inte läsa in miljöns auktoriseringsnyckel.",
   "10a08bee0ec77b65": "Tidsgränsen nåddes när miljöns autentiseringsuppgift skulle förnyas.",
@@ -7274,42 +7314,38 @@
     ["host"],
     "."
   ],
-  "c74f5d4944999841": [
-    "Den här klienten kräver en nyare server. Uppdatera T3 Code på ",
+  "33a00a9fb7e3ff91": [
+    "Den här klienten kräver en nyare server. Uppdatera r/code på ",
     ["host"],
     " för att ansluta."
   ],
   "061db4286660c980": "Den här enheten är offline",
-  "7ada273df5553bca": "Den här enheten läser fortfarande in sin T3 Connect-inloggning",
+  "1748ebb7cc8332c1": "Den här enheten läser fortfarande in sin r/code Connect-inloggning",
   "bc1e9f13486ec3a5": [["host"], " väntar på att någon ska godkänna den här enheten"],
-  "48914c27b7c236c1": [["host"], " kör en äldre T3 Code"],
+  "c73c9ef6ad13c345": [["host"], " kör en äldre r/code"],
   "1264a8595d7f54c0": "Den här enhetens klocka går fel",
-  "7f1fbbeca06af652": [["host"], " är inte länkad till ditt T3 Connect-konto"],
-  "a74cb03733de05dd": "T3 Connect returnerade ett fel",
   "9cb566bb725d2984": ["Tunneln för ", ["host"], " håller fortfarande på att konfigureras"],
-  "57dea97fc7fb406f": ["T3 Connect är inte aktiverat för ", ["host"]],
+  "f775f645ef55289b": ["r/code Connect är inte aktiverat för ", ["host"]],
   "ec84381209552a7a": ["Tunneln för ", ["host"], " är offline"],
-  "ff7dd3aab2eb7853": ["Tunneln fungerar, men T3 Code på ", ["host"], " svarade inte"],
-  "d5e292bd317ce0f5": ["T3 Code på ", ["host"], " skickade ett oväntat svar"],
+  "ce5e1fea8e769e7b": ["Tunneln fungerar, men r/code på ", ["host"], " svarade inte"],
+  "f5c420262b821c5f": ["r/code på ", ["host"], " skickade ett oväntat svar"],
   "1eaee247ae41504e": ["Tunneladressen för ", ["host"], " kunde inte slås upp"],
   "e10f24b8aaffb6cc": ["Den säkra anslutningen till tunneln för ", ["host"], " misslyckades"],
   "89afd6fd3f7e1da0": ["Tunneln för ", ["host"], " nekade anslutningen"],
   "b55a208cde6310e5": [["host"], " svarade inte i tid"],
   "0e7c41f9168ff3d4": "Den här enheten kunde inte förbereda anslutningen",
-  "232d79ff914c910d": "T3 Connect godtog inte den här enhetens inloggning",
-  "c987a6d0235cc6c4": "Den här enheten når inte T3 Connect",
+  "15f54ae6d41ca65d": "r/code Connect godtog inte den här enhetens inloggning",
+  "269e47d8a7ec6d2c": "Den här enheten når inte r/code Connect",
   "8f820ec6dbabefd2": ["Den här enheten når inte tunneln för ", ["host"]],
-  "5ec39810fe974f5c": ["T3 Connect kunde inte nå tunneln för ", ["host"]],
-  "51ae508ed80acee6": ["T3 Code på ", ["host"], " godtog inte den här enheten"],
-  "0bdc021cb93821d7": ["T3 Code på ", ["host"], " svarade inte"],
+  "4f294820113ae5a2": ["r/code Connect kunde inte nå tunneln för ", ["host"]],
   "bb54c41bcdcd711b": [
     "Öppna Inställningar > Delning och åtkomst på ",
     ["host"],
     " eller kör `t3 connect status`."
   ],
-  "b3fb340aca1c3cf1": "Anslut den här enheten till internet. T3 Code återansluter av sig själv.",
-  "6c121f1343c70355": "Vänta en stund. T3 Code försöker igen av sig själv.",
-  "50aa3d832d08ed63": "Om den fortsätter att vänta, läs in igen eller starta om T3 Code på den här enheten.",
+  "f00d3e95b8f188d1": "Anslut den här enheten till internet. r/code återansluter av sig själv.",
+  "604bcc3e9f6282a9": "Vänta en stund. r/code försöker igen av sig själv.",
+  "df79f106b2d6845b": "Om den fortsätter att vänta, läs in igen eller starta om r/code på den här enheten.",
   "d8acbd125d2486c5": [
     "Öppna Inställningar > Delning och åtkomst på en enhet som redan är ansluten till ",
     ["host"],
@@ -7329,40 +7365,42 @@
     ["host"],
     "."
   ],
-  "2cdb53a074eaf3e2": ["Uppdatera T3 Code på ", ["host"], "."],
+  "61102c1c2de2a535": ["Uppdatera r/code på ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Aktivera automatiskt datum och tid på den här enheten och på ",
     ["host"],
     " och försök sedan igen."
   ],
-  "959db46811a67482": "Kontrollera att den här enheten är inloggad på samma T3 Connect-konto som värden.",
-  "08623649139481e8": [
-    "Öppna Inställningar > Delning och åtkomst på ",
+  "35a2d1b10e11fa2a": [
+    "Den här enhetens session på ",
     ["host"],
-    " och aktivera T3 Connect."
+    " har gått ut. Försök igen, eller logga ut från r/code Connect och logga in igen."
   ],
-  "5aa542d96a0586e4": "Vänta en minut. T3 Code försöker igen av sig själv.",
-  "da20a85d67fc4a71": "Vänta några minuter. T3 Code försöker igen av sig själv.",
   "e3f82d69d5f4af68": "Om det fortsätter att misslyckas, kopiera diagnostiken och rapportera det.",
-  "22c061bbf746d551": ["Se till att ", ["host"], " är vaken och att T3 Code körs på den."],
+  "3e4c19ced492e790": ["Se till att ", ["host"], " är vaken och att r/code körs på den."],
   "39eb7a38b5f05efa": [
     "Ett VPN eller en Tailscale-exitnod på ",
     ["host"],
     " kan blockera tunneln (port 7844). Stäng av det eller tillåt tunneln."
   ],
-  "3819e28f9f4791d8": ["Öppna eller starta om T3 Code på ", ["host"], "."],
+  "6835df56fd308497": ["Öppna eller starta om r/code på ", ["host"], "."],
   "9bf7e48e6694d2cf": ["Se till att ", ["host"], " är vaken och online."],
-  "66be29976146fa46": "Starta om T3 Code på den här enheten.",
+  "ec4ba25ac196a98d": "Starta om r/code på den här enheten.",
   "a06bdd94d9a766d7": [
     "Om det fortsätter att misslyckas, ta bort ",
     ["host"],
     " från den här enheten och lägg till den igen."
   ],
-  "a300aff809415eee": "Logga ut från T3 Connect och logga in igen.",
+  "a552b304cf8f0d48": "Logga ut från r/code Connect och logga in igen.",
   "e074b845dd506894": "Kontrollera den här enhetens internetanslutning.",
-  "886730f4461ac81a": "Ett VPN, en brandvägg eller en annonsblockerare på den här enheten kan blockera T3 Connect.",
+  "0179f564ec31633c": "Ett VPN, en brandvägg eller en annonsblockerare på den här enheten kan blockera r/code Connect.",
   "78e71c35396e1200": "Ett VPN, en brandvägg eller ett DNS-filter på den här enheten kan blockera tunneln.",
   "1a91e028fcc66d25": "Prova ett annat nätverk eller lägg till en direkt rutt, till exempel en Tailscale-adress.",
+  "52ad75acfb54d60b": [
+    "Den här enhetens inloggning till ",
+    ["host"],
+    " ger inte den åtkomst som krävs. Försök igen, eller logga ut från r/code Connect och logga in igen."
+  ],
   "a13e24621d73dee1": [
     "Den här enhetens inloggning till ",
     ["host"],
@@ -7370,10 +7408,10 @@
     ["host"],
     "."
   ],
-  "af6e26f55b8534f4": ["Se till att T3 Code körs på ", ["host"], "."],
+  "933fa2117be61983": ["Se till att r/code körs på ", ["host"], "."],
   "908211dc25baaa25": "Försök igen. Om det fortsätter att misslyckas, kopiera diagnostiken.",
   "febd60fc49e52e52": ["Tunnel för ", ["host"]],
-  "77cf0dd437e97fc8": ["T3 Code på ", ["host"]],
+  "9491913f47b74600": ["r/code på ", ["host"]],
   "19525502f7f9d83d": "Orsak",
   "142615b813f083e3": "HTTP-status",
   "5097e97ca9105f0b": "Försök",
@@ -7391,8 +7429,8 @@
     ["connectionId"],
     " är inte tillgänglig."
   ],
-  "14c3786a3f156c23": [
-    "Den här adressen kör nu en annan T3 Code-installation (",
+  "f65efdaf1997ba58": [
+    "Den här adressen kör nu en annan r/code-installation (",
     ["actual"],
     ", inte ",
     ["expected"],
@@ -7419,22 +7457,23 @@
     ],
     ")."
   ],
-  "c8b5aa11f271a13f": ["T3 Code på ", ["host"], " var för upptagen för att svara."],
+  "2c6b633cde143c37": ["r/code på ", ["host"], " var för upptagen för att svara."],
   "8abbb805af80b2a5": "Uppgifterna för parkopplingen är ogiltiga.",
   "f0d1a3ad1f6a872f": [
     "Den adressen leder till ",
     ["host"],
     ", en annan dator. Lägg till den som en egen miljö i stället."
   ],
+  "48e7b5f8b80db500": "Bara en adress som r/code Connect hittat kan parkopplas direkt.",
   "9e0bfb0117e752dd": "Miljöns URL är ogiltig.",
   "78b74c9039fcde9a": "Bara sparade bearer-miljöer kan redigeras.",
   "3aebd53b885b54da": "Den sparade bearer-uppgiften är inte tillgänglig.",
-  "b621c5f18bf15dbe": [
-    "Uppdatera T3 Code på ",
+  "64ea255fec2bfe56": [
+    "Uppdatera r/code på ",
     ["host"],
     " manuellt; det kan inte uppdatera sig självt."
   ],
-  "eb5348123c451d7e": [["host"], " kom inte tillbaka med en kompatibel version av T3 Code."],
+  "cadcf87bb67de055": [["host"], " kom inte tillbaka med en kompatibel version av r/code."],
   "967e098b5f1cd486": "Tillgänglig",
   "e5178e2feb17b236": "Ansluter...",
   "fc6c336587b4276a": "Väntar på godkännande på värden",
@@ -7490,7 +7529,7 @@
   "4f334daae8d6f5fd": "Den här webbläsaren kan inte ta emot enhetens WebRTC-ström.",
   "f1b60a28c714227b": "Den här webbläsaren kan inte avkoda Android-strömmen (WebCodecs är inte tillgängligt).",
   "65dacd78e64ee408": "Den här webbläsaren kan inte avkoda enhetens ström (WebCodecs är inte tillgängligt).",
-  "d3136d981487784d": "Din DNS eller brandvägg kanske blockerar T3 Connect. Prova ett annat nätverk, till exempel ett annat wifi eller mobildata.",
+  "83261ca64294e295": "Din DNS eller brandvägg kanske blockerar r/code Connect. Prova ett annat nätverk, till exempel ett annat wifi eller mobildata.",
   "6fe2a1d2cdd2b639": "Den kan vara överbelastad, i viloläge eller utanför nätverket.",
   "94bf1f38fc8b649e": [["host"], " bekräftade inte meddelandet inom 60 sekunder."],
   "43f8b64a91308514": "Git-URL",
@@ -7525,9 +7564,9 @@
   "c0f95819f7b40c4a": "Reläet avvisade den autentiserade begäran.",
   "d97bd3895f42af39": "Reläet avvisade ett utgånget bevis för miljölänken.",
   "ef1c3cc4ca798ef0": ["Reläet avvisade beviset för miljölänken (", ["reason"], ")."],
-  "f1d9007e232392b0": "Reläet har ingen aktiv länk för den här miljön. Om den avregistrerades från T3 Connect, länka den igen på den datorn.",
-  "8589743dd6d95593": "Miljöns T3 Connect-tunnel håller fortfarande på att konfigureras.",
-  "7ce2293d65777d54": "Den här miljön är bara länkad för att publicera agentaktivitet, så den kan inte ta emot anslutningar. Öppna Inställningar > Delning och åtkomst på den datorn och aktivera T3 Connect.",
+  "726471d25d3652ef": "Reläet har ingen aktiv länk för den här miljön. Om den avregistrerades från r/code Connect, länka den igen på den datorn.",
+  "3efa311379fe05a5": "Miljöns r/code Connect-tunnel håller fortfarande på att konfigureras.",
+  "15ab7e257672cb79": "Den här miljön är bara länkad för att publicera agentaktivitet, så den kan inte ta emot anslutningar. Öppna Inställningar > Delning och åtkomst på den datorn och aktivera r/code Connect.",
   "0185144978496216": ["Reläet avvisade miljöns anslutningsbegäran (", ["reason"], ")."],
   "7862e9408c2e2094": "Reläet avvisade miljöns anslutningsbegäran.",
   "a7ae4d73f8f95762": ["Reläet kunde inte nå miljöns slutpunkt (", ["reason"], ")."],
@@ -7541,10 +7580,10 @@
     "."
   ],
   "0eb6b4d6d8d550e8": ["Reläet kan inte etablera den hanterade slutpunkten (", ["reason"], ")."],
-  "9d908d3bc33e3492": [
+  "4b32401b1808955c": [
     "Reläet nekade länken: kontot har redan sitt maximala antal på ",
     ["maxTunnels"],
-    " hanterade tunnlar. Ta bort länken till en miljö, eller länka ett betalt T3 Chat-konto i kontoinställningarna för T3 Connect på webben eller i skrivbordsappen. Pro höjer standardgränsen till ",
+    " hanterade tunnlar. Ta bort länken till en miljö, eller länka ett betalt r/code Chat-konto i kontoinställningarna för r/code Connect på webben eller i skrivbordsappen. Pro höjer standardgränsen till ",
     ["pro"],
     " och Premier till ",
     ["premier"],
@@ -7564,7 +7603,7 @@
   "95690dfe04bff138": ["Reläet råkade ut för ett internt fel (", ["reason"], ")."],
   "451052f59781a678": "Reläet fick timeout innan begäran var klar (HTTP 504). Försök igen om några minuter. Om det fortsätter att misslyckas, kopiera spårnings-ID:t när du rapporterar det.",
   "cd1b7f7fe4209f60": ["Reläet returnerade en oväntad HTTP ", ["status"], "."],
-  "9aaa21da01497d8d": "Har varit offline ett tag, så dess T3 Connect-tunnel togs bort. Starta T3 Code på den datorn och uppdatera till den senaste versionen för att återansluta.",
+  "74aa30d6efca56bb": "Har varit offline ett tag, så dess r/code Connect-tunnel togs bort. Starta r/code på den datorn och uppdatera till den senaste versionen för att återansluta.",
   "2047a3b7ca77f365": "Kunde inte läsa in reläets DPoP-bevisnyckel.",
   "9516251633488486": "Tidsgränsen nåddes vid utbyte av reläets DPoP-åtkomsttoken.",
   "1860144bdea16f13": "Tidsgränsen nåddes vid listning av reläets miljöer.",
@@ -7578,9 +7617,9 @@
   "fb761922741fe1c4": "Tidsgränsen nåddes vid avregistrering av mobil enhet hos reläet.",
   "3f2f592f75954336": "Tidsgränsen nåddes vid registrering av liveaktivitet hos reläet.",
   "0cf612f686bb2491": "Tidsgränsen nåddes för reläets ögonblicksbild av agentaktivitet.",
-  "aac81e62cf8cd19b": "Tidsgränsen nåddes vid uppslag av T3 Chat-länk hos reläet.",
-  "fd16edb8e14be650": "Tidsgränsen nåddes för begäran om T3 Chat-länk hos reläet.",
-  "3757a7e7e6614061": "Tidsgränsen nåddes vid borttagning av T3 Chat-länk hos reläet.",
+  "db726e00afb6b663": "Tidsgränsen nåddes vid uppslag av r/code Chat-länk hos reläet.",
+  "c503ca6eab3d9e4f": "Tidsgränsen nåddes för begäran om r/code Chat-länk hos reläet.",
+  "4d16db681300a917": "Tidsgränsen nåddes vid borttagning av r/code Chat-länk hos reläet.",
   "3972e190f347696f": "Reläets URL måste vara ett säkert, absolut HTTPS-ursprung.",
   "ea5ada135b0ccf17": "Kunde inte byta ut reläets DPoP-åtkomsttoken.",
   "737d3906ffff5cc6": "Kunde inte byta ut reläets DPoP-åtkomsttoken:",
@@ -7606,23 +7645,24 @@
   "ec24a20f52d9a3a9": "Kunde inte registrera liveaktivitet hos reläet:",
   "3b970dd08cd01ad7": "Kunde inte läsa reläets ögonblicksbild av agentaktivitet.",
   "07e22f29bc10acdc": "Kunde inte läsa reläets ögonblicksbild av agentaktivitet:",
-  "63e5559bcec057a3": "Kunde inte läsa länkat T3 Chat-konto.",
-  "023665709a4a8cce": "Kunde inte läsa länkat T3 Chat-konto:",
-  "95d4efeeb910db27": "Kunde inte starta länkning av T3 Chat.",
-  "2a84feba2a5a0f50": "Kunde inte starta länkning av T3 Chat:",
-  "2574c185a04794cc": "Kunde inte ta bort länken till T3 Chat-kontot.",
-  "9aede2e3f482a399": "Kunde inte ta bort länken till T3 Chat-kontot:",
+  "f2497dc9735878cb": "Kunde inte läsa länkat r/code Chat-konto.",
+  "8ffcb66d14257c6c": "Kunde inte läsa länkat r/code Chat-konto:",
+  "c9ddbbd7f660f874": "Kunde inte starta länkning av r/code Chat.",
+  "e87220b1f57b06d0": "Kunde inte starta länkning av r/code Chat:",
+  "c613c1e7dfa1c229": "Kunde inte ta bort länken till r/code Chat-kontot.",
+  "938af0253962399d": "Kunde inte ta bort länken till r/code Chat-kontot:",
   "732a89aba392f0e2": "Reläet beviljade oväntade omfång för DPoP-åtkomsttoken.",
   "5f452876d6f22e93": "Kunde inte skapa DPoP-bevis för relätoken.",
   "5ccb5d6ac62fb4c4": "Kunde inte skapa DPoP-bevis för relä-begäran.",
-  "6901989f53524711": "Kunde inte hämta sessionstoken för T3 Connect.",
-  "33a1468c910c1c59": "Tidsgränsen nåddes när sessionstoken för T3 Connect skulle hämtas.",
-  "8d8c6560ae7c6983": "Sessionstoken för T3 Connect är inte tillgänglig.",
-  "5dcd1920bf4390e5": "Logga in på T3 Connect innan du avregistrerar en miljö.",
-  "90eecee7de5a621f": "Logga in på T3 Connect innan du länkar T3 Chat.",
-  "165d0f587b040a74": "Logga in på T3 Connect innan du tar bort länken till T3 Chat.",
-  "4ab74e5b04bcbbdb": "Logga in på T3 Connect innan du läser in reläets data.",
-  "f50c2c167df8c59e": "Kunde inte läsa in data från T3 Connect.",
+  "64870cac8be03e7c": "Kunde inte hämta sessionstoken för r/code Connect.",
+  "d695b826347c4943": "Tidsgränsen nåddes när sessionstoken för r/code Connect skulle hämtas.",
+  "e5e54c3d355131d6": "Sessionstoken för r/code Connect är inte tillgänglig.",
+  "41309247607fc111": "Logga in på r/code Connect innan du avregistrerar en miljö.",
+  "8fccbb6200cbaf60": "Logga in på r/code Connect innan du länkar r/code Chat.",
+  "432bd6feef6ebc87": "Logga in på r/code Connect innan du tar bort länken till r/code Chat.",
+  "b66d8ee6f1be27c1": "Logga in på r/code Connect innan du lägger till eller avvisar en dator.",
+  "de2113ea31345931": "Logga in på r/code Connect innan du läser in reläets data.",
+  "621a7e96ce60d31e": "Kunde inte läsa in data från r/code Connect.",
   "3d04fa76db44a4c8": ["Den här anslutningen kräver ", ["scope"], "."],
   "849d98121b8e81c5": [["host"], " är inte ansluten."],
   "0521142bfed308ba": [
@@ -7668,7 +7708,7 @@
   ],
   "5906e2d9c2a37c35": ["”", ["name"], "” överskrider gränsen på ", ["size"], " för bilagor."],
   "b4761d662bed1fc9": "Det går inte att forka från det senaste svaret.",
-  "7a852a806bf97a90": "Kunde inte nå den miljön via T3 Connect med det här kontot.",
+  "da58bfb1b6f91aaa": "Kunde inte nå den miljön via r/code Connect med det här kontot.",
   "2cab5cc58b8bf952": "Versionerna av enhetsverktygen har inte kontrollerats.",
   "faf9a54c3da0cfa0": "Enhetshubb",
   "dd60f32ec278b01d": "Agentverktyg",
@@ -7687,7 +7727,7 @@
   "805d4132c9755233": "Versionerna har inte kontrollerats. Återanslut värden och kontrollera versionerna.",
   "ee8f10f9673d9aa2": "Uppdatering väntar. Nödvändiga verktyg installeras automatiskt nästa gång de används. Värden behöver nätverksåtkomst; en äldre installation används inte som reserv.",
   "97ecf466ac79272d": "Nödvändiga verktyg installeras automatiskt när de behövs. Att kontrollera versioner installerar eller startar ingenting.",
-  "6f99299bcc321604": "Den här miljöns T3-server väljer versioner av enhetsverktygen för sig själv och sina SSH-värdar. Uppdatera den servern för att få nyare verktygsversioner; att bara uppdatera webbläsaren eller mobilappen uppdaterar inte en fjärrserver.",
+  "0058af83432f30f3": "Den här miljöns r/code-server väljer versioner av enhetsverktygen för sig själv och sina SSH-värdar. Uppdatera den servern för att få nyare verktygsversioner; att bara uppdatera webbläsaren eller mobilappen uppdaterar inte en fjärrserver.",
   "eb6ece736b73c30b": "Ingen DPoP-signerare finns för att auktorisera miljöbegäran.",
   "1cc3606699b32265": "Kunde inte skapa auktoriseringsbeviset för miljöbegäran.",
   "b99d23b1147d1483": "Ingen auktoriseringstjänst för reläet finns för miljöbegäran.",
@@ -7933,12 +7973,11 @@
   "94e485621988ab44": ["Sökväg: ", ["path"]],
   "ff56417bdb195448": ["Miljö: ", ["environment"]],
   "d4c2ae84e841347e": ["Det här tar bort ", ["count"], " grupperade projektposter."],
-  "883dcb0264d65bf1": "De trådarna och eventuella arkiverade trådar tas bort från T3 Code. Leverantörssessioner behålls.",
-  "f8991a490732b907": "Eventuella arkiverade trådar tas bort från T3 Code. Leverantörssessioner behålls.",
+  "4dc5c5730ed7e227": "De trådarna och eventuella arkiverade trådar tas bort från r/code. Leverantörssessioner behålls.",
+  "2a3eb4b34bb279a7": "Eventuella arkiverade trådar tas bort från r/code. Leverantörssessioner behålls.",
   "bebcd316dae945d9": "Det här tar bara bort projektposterna, inte filerna på disken.",
   "35dbd4fa0d95b57e": "Andra poster i det här grupperade projektet påverkas inte.",
   "0e54bead1984a4c7": "Den här åtgärden kan inte ångras.",
-  "fc2ffe5f298d89fa": "Den här miljösessionen är inte längre giltig (invalid_credential). Uppdatera sidan eller avsluta och öppna T3 Code igen.",
   "f35ed412353e4761": "Miljön svarade inte på PR-begäran.",
   "fbd8f6c6e68baa18": "Miljön togs bort.",
   "d08ccb18ce9f350f": "Miljöns HTTP-anslutning är inte klar.",
@@ -8000,7 +8039,7 @@
     " igen."
   ],
   "bea831d808c58a30": "Serveruppdateringen misslyckades:",
-  "806f44c2bf6a1aa6": "T3 Code-verktyg",
+  "b95317d08f05d9c1": "r/code-verktyg",
   "4794fd5ae2302a97": ["Alltid tillåtna: ", ["count"]],
   "7d58eea9b7b3617b": "Kunde inte synkronisera miljöns data.",
   "1f18ce565b54190e": [
@@ -8182,7 +8221,7 @@
   "86fd5e56fce46f08": "Konfigurerad hook",
   "983f531acc51c3c2": "Varför får jag den här frågan?",
   "2f74dfe54d8347e3": "Full åtkomst hoppar över godkännanden, men en fråga-regel i agentens egna inställningar matchar den här åtgärden, så den frågar ändå. Ta bort eller begränsa regeln för att slippa de här frågorna.",
-  "ec72bcb7a2beb08b": "Full åtkomst hoppar över godkännanden, men agenten stannar ändå för några egna säkerhetskontroller som ingen inställning kan hoppa över, till exempel en radering vars sökväg den inte kan verifiera. T3 Code kan inte stänga av dem, så kontrollera begäran och godkänn den om den är vad du väntar dig.",
+  "2162fa5255613233": "Full åtkomst hoppar över godkännanden, men agenten stannar ändå för några egna säkerhetskontroller som ingen inställning kan hoppa över, till exempel en radering vars sökväg den inte kan verifiera. r/code kan inte stänga av dem, så kontrollera begäran och godkänn den om den är vad du väntar dig.",
   "1c7d050a23500052": [
     [
       "count",
@@ -8969,87 +9008,87 @@
       }
     ]
   ],
-  "f07ed192005ff2e7": [
+  "ce359cd24f813b39": [
     [
       "status",
       "select",
       {
-        "completed": "Skapade T3-trådar",
-        "declined": "Avböjde att skapa T3-trådar",
-        "failed": "Kunde inte skapa T3-trådar",
-        "inProgress": "Skapar T3-trådar",
-        "other": "Skapar T3-trådar",
-        "stopped": "Slutade skapa T3-trådar"
+        "completed": "Skapade r/code-trådar",
+        "declined": "Avböjde att skapa r/code-trådar",
+        "failed": "Kunde inte skapa r/code-trådar",
+        "inProgress": "Skapar r/code-trådar",
+        "other": "Skapar r/code-trådar",
+        "stopped": "Slutade skapa r/code-trådar"
       }
     ]
   ],
-  "8cba2374c6af2325": [
+  "69f8e458aec13a54": [
     [
       "status",
       "select",
       {
-        "completed": "Startade en T3-tråd",
-        "declined": "Avböjde att starta en T3-tråd",
-        "failed": "Kunde inte starta en T3-tråd",
-        "inProgress": "Startar en T3-tråd",
-        "other": "Startar en T3-tråd",
-        "stopped": "Slutade starta en T3-tråd"
+        "completed": "Startade en r/code-tråd",
+        "declined": "Avböjde att starta en r/code-tråd",
+        "failed": "Kunde inte starta en r/code-tråd",
+        "inProgress": "Startar en r/code-tråd",
+        "other": "Startar en r/code-tråd",
+        "stopped": "Slutade starta en r/code-tråd"
       }
     ]
   ],
-  "7143e444132a8d5a": [
+  "3f66256574e12a4b": [
     [
       "status",
       "select",
       {
-        "completed": "Listade T3-trådar",
-        "declined": "Avböjde att lista T3-trådar",
-        "failed": "Kunde inte lista T3-trådar",
-        "inProgress": "Listar T3-trådar",
-        "other": "Listar T3-trådar",
-        "stopped": "Slutade lista T3-trådar"
+        "completed": "Listade r/code-trådar",
+        "declined": "Avböjde att lista r/code-trådar",
+        "failed": "Kunde inte lista r/code-trådar",
+        "inProgress": "Listar r/code-trådar",
+        "other": "Listar r/code-trådar",
+        "stopped": "Slutade lista r/code-trådar"
       }
     ]
   ],
-  "9361a5a94ab1a281": [
+  "8d77542396df1964": [
     [
       "status",
       "select",
       {
-        "completed": "Läste en T3-tråd",
-        "declined": "Avböjde att läsa en T3-tråd",
-        "failed": "Kunde inte läsa en T3-tråd",
-        "inProgress": "Läser en T3-tråd",
-        "other": "Läser en T3-tråd",
-        "stopped": "Slutade läsa en T3-tråd"
+        "completed": "Läste en r/code-tråd",
+        "declined": "Avböjde att läsa en r/code-tråd",
+        "failed": "Kunde inte läsa en r/code-tråd",
+        "inProgress": "Läser en r/code-tråd",
+        "other": "Läser en r/code-tråd",
+        "stopped": "Slutade läsa en r/code-tråd"
       }
     ]
   ],
-  "6a0a61799496d235": [
+  "4680eb440abf7af0": [
     [
       "status",
       "select",
       {
-        "completed": "Skickade till en T3-tråd",
-        "declined": "Avböjde att skicka till en T3-tråd",
-        "failed": "Kunde inte skicka till en T3-tråd",
-        "inProgress": "Skickar till en T3-tråd",
-        "other": "Skickar till en T3-tråd",
-        "stopped": "Slutade skicka till en T3-tråd"
+        "completed": "Skickade till en r/code-tråd",
+        "declined": "Avböjde att skicka till en r/code-tråd",
+        "failed": "Kunde inte skicka till en r/code-tråd",
+        "inProgress": "Skickar till en r/code-tråd",
+        "other": "Skickar till en r/code-tråd",
+        "stopped": "Slutade skicka till en r/code-tråd"
       }
     ]
   ],
-  "3632732db1ce1416": [
+  "b7acd74336af2484": [
     [
       "status",
       "select",
       {
-        "completed": "Väntade på en T3-tråd",
-        "declined": "Avböjde att vänta på en T3-tråd",
-        "failed": "Kunde inte vänta på en T3-tråd",
-        "inProgress": "Väntar på en T3-tråd",
-        "other": "Väntar på en T3-tråd",
-        "stopped": "Slutade vänta på en T3-tråd"
+        "completed": "Väntade på en r/code-tråd",
+        "declined": "Avböjde att vänta på en r/code-tråd",
+        "failed": "Kunde inte vänta på en r/code-tråd",
+        "inProgress": "Väntar på en r/code-tråd",
+        "other": "Väntar på en r/code-tråd",
+        "stopped": "Slutade vänta på en r/code-tråd"
       }
     ]
   ],
@@ -9081,17 +9120,17 @@
       }
     ]
   ],
-  "0f51af35ebc9e0b0": [
+  "b0e0c8bdc3102045": [
     [
       "status",
       "select",
       {
-        "completed": "Begärde avbrott av en T3-tråd",
-        "declined": "Avböjde att avbryta en T3-tråd",
-        "failed": "Kunde inte avbryta en T3-tråd",
-        "inProgress": "Avbryter en T3-tråd",
-        "other": "Avbryter en T3-tråd",
-        "stopped": "Slutade försöka avbryta en T3-tråd"
+        "completed": "Begärde avbrott av en r/code-tråd",
+        "declined": "Avböjde att avbryta en r/code-tråd",
+        "failed": "Kunde inte avbryta en r/code-tråd",
+        "inProgress": "Avbryter en r/code-tråd",
+        "other": "Avbryter en r/code-tråd",
+        "stopped": "Slutade försöka avbryta en r/code-tråd"
       }
     ]
   ],
@@ -9739,17 +9778,17 @@
       }
     ]
   ],
-  "8b317df13b514c87": [
+  "6745d3467b1de271": [
     [
       "status",
       "select",
       {
-        "completed": "Uppdaterade T3-trådens metadata",
-        "declined": "Avböjde att uppdatera T3-trådens metadata",
-        "failed": "Kunde inte uppdatera T3-trådens metadata",
-        "inProgress": "Uppdaterar T3-trådens metadata",
-        "other": "Uppdaterar T3-trådens metadata",
-        "stopped": "Slutade uppdatera T3-trådens metadata"
+        "completed": "Uppdaterade r/code-trådens metadata",
+        "declined": "Avböjde att uppdatera r/code-trådens metadata",
+        "failed": "Kunde inte uppdatera r/code-trådens metadata",
+        "inProgress": "Uppdaterar r/code-trådens metadata",
+        "other": "Uppdaterar r/code-trådens metadata",
+        "stopped": "Slutade uppdatera r/code-trådens metadata"
       }
     ]
   ],
@@ -10117,6 +10156,34 @@
       }
     ]
   ],
+  "2ba9b31c5ffda383": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Skrev r/code-feedback",
+        "declined": "Avböjde att skriva r/code-feedback",
+        "failed": "Kunde inte skriva r/code-feedback",
+        "inProgress": "Skriver r/code-feedback",
+        "other": "Skriver r/code-feedback",
+        "stopped": "Slutade skriva r/code-feedback"
+      }
+    ]
+  ],
+  "6e35c915fd14e59d": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Sökte bland r/code-verktyg",
+        "declined": "Avböjde att söka bland r/code-verktyg",
+        "failed": "Kunde inte söka bland r/code-verktyg",
+        "inProgress": "Söker bland r/code-verktyg",
+        "other": "Söker bland r/code-verktyg",
+        "stopped": "Slutade söka bland r/code-verktyg"
+      }
+    ]
+  ],
   "e9425ec49c42b470": "Tanke",
   "547f96861c267f10": "Läste fil",
   "7e2c9d593ebbeb07": [["path"], " +", ["count"], " till"],
@@ -10168,6 +10235,7 @@
   "dd4c9171aa1932db": "Kontext överlämnad",
   "93518930036bf744": "Tråden forkades",
   "680804065f42e3a9": "Tråden skapades",
+  "b204222304d53657": "Feedback for the r/code team",
   "804788512db53b4b": ["Länka ", ["target"]],
   "3731506899160dae": "Verktygsanrop",
   "91fd96002f12aebc": "Planen uppdaterades",
@@ -10230,9 +10298,9 @@
   "db5c97ba37b447fc": "Visa relä",
   "ab1791be94df42b5": "Granska anslutningen för det hanterade reläet.",
   "c4753af3e09f2b90": "Hantera relä",
-  "33b60e0f1fb5dd0a": "Ändra reläinställningar eller koppla från T3 Connect.",
+  "be315856ba64cd4f": "Ändra reläinställningar eller koppla från r/code Connect.",
   "131302c65dab486f": "Konfigurera relä (admin)",
-  "e1b7c11173f4c01a": "Konfigurera eller ersätt T3 Connect, inklusive dess betrodda utfärdare av parkopplingsuppgifter.",
+  "ca31b500882c225c": "Konfigurera eller ersätt r/code Connect, inklusive dess betrodda utfärdare av parkopplingsuppgifter.",
   "b71c623f6b725126": "Anslut till den här miljön för att se den här sessionens behörigheter.",
   "e15223b5e89cdd51": "Den här miljön godtog inte din session. Anslut igen för att försöka på nytt.",
   "599f8a0035749616": "Kunde inte verifiera dina behörigheter. Försöker igen automatiskt.",
@@ -10299,19 +10367,19 @@
   "b6696b946a92478c": [["name"], " (installation, när klar)"],
   "28876a1af0f91aaf": [["name"], " (installation)"],
   "88cabe9d3d76aa3c": [["name"], " (när klar)"],
-  "1d532ae8b2574e59": [
+  "49c3c59d315391a9": [
     "Den här prompten är längre än ",
     ["maxLength"],
-    " tecken, så T3 Code öppnade den inte."
+    " tecken, så r/code öppnade den inte."
   ],
-  "6c259b0d84925fb1": "Den här prompten innehöll bara dolda tecken, så den kan vara skadlig. T3 Code öppnade den inte.",
-  "5ce2e1997e265e92": "Den här länken pekar på en pull request som T3 Code inte kan läsa.",
+  "ce4d6036b9204585": "Den här prompten innehöll bara dolda tecken, så den kan vara skadlig. r/code öppnade den inte.",
+  "642cce20f7fb6f06": "Den här länken pekar på en pull request som r/code inte kan läsa.",
   "7e2a2a42f64ae9aa": "Den här länken har ingen prompt.",
-  "a1c2c8fb58478ef7": "Den här länken pekar på ett repo som T3 Code inte kan läsa.",
-  "f6dd82054d2c8b75": [
+  "592ded0b526be0c6": "Den här länken pekar på ett repo som r/code inte kan läsa.",
+  "b5ba06f7d9973e59": [
     "När du stoppar skickar ",
     ["environment"],
-    " inspelningen till OpenRouter. OpenRouter väljer vem som kör din modell. T3 begär att ingen data sparas; ditt OpenRouter-konto kan tillåta lagring av säkerhetsskäl."
+    " inspelningen till OpenRouter. OpenRouter väljer vem som kör din modell. r/code begär att ingen data sparas; ditt OpenRouter-konto kan tillåta lagring av säkerhetsskäl."
   ],
   "3dddfb8a85fbfab9": [
     "När du stoppar skickar ",
@@ -10356,15 +10424,15 @@
   "40c8e225eed10ca7": "Uppdatera en schemalagd uppgift",
   "0e50139ae52e8574": "Ta bort en schemalagd uppgift",
   "426e688beafeafb5": "Be om en hemlighet",
-  "65c6ae1b8c479bd9": "Skapa T3-trådar",
-  "0bf893cf81f4d690": "Starta en T3-tråd",
-  "991645bf3b64de7e": "Lista T3-trådar",
-  "fd3ad10da61be23e": "Läs en T3-tråd",
-  "a4ec28193a956093": "Skicka till en T3-tråd",
-  "aff5dac41c1f2c66": "Vänta på en T3-tråd",
+  "9980f66dd9b076be": "Skapa r/code-trådar",
+  "e462c8a3ee625503": "Starta en r/code-tråd",
+  "1dd9318ee42613e5": "Lista r/code-trådar",
+  "fa6a52f7b6823c4a": "Läs en r/code-tråd",
+  "5476e314fb2e1165": "Skicka till en r/code-tråd",
+  "3c053a622d7f9ae4": "Vänta på en r/code-tråd",
   "6c0f36e93d8e8707": "Stoppa ett arbetsflöde",
   "ad9eee7524568002": "Uppdatera bakgrundsväntan",
-  "19b48fcc52328f1a": "Avbryt en T3-tråd",
+  "1726f05cf9e859a6": "Avbryt en r/code-tråd",
   "c2df5bdda884d8bc": "Lämna över tråden till en git-worktree",
   "d27ed5407327d529": "Hämta trådens worktree-status",
   "fc504215ae399b8d": "Hämta förhandsvisningswebbläsarens status",
@@ -10411,7 +10479,7 @@
   "b8f026420851a65e": "Sök i trådinnehåll",
   "5f92fd5ae0997594": "Läs trådöverföringar",
   "51dba0dc3fafe4af": "Organisera en tråd",
-  "aabc7679b1936396": "Uppdatera T3-trådens metadata",
+  "793476994ee8b5d1": "Uppdatera r/code-trådens metadata",
   "bfe15d7f26aa7012": "Lista arbetsytans grenar",
   "509b376752a0aaac": "Lista förhandsvisningsflikar",
   "289a225a6b746ff3": "Stäng en förhandsvisningsflik",
@@ -13645,7 +13713,6 @@
   "d94081fe7365f85b": "Det gick inte att lägga till datorn:",
   "a91876ba6f77c9da": "Det gick inte att avvisa datorn.",
   "9d4f6d521e23b390": "Det gick inte att avvisa datorn:",
-  "92ec6fee3f2afee1": "Logga in på T3 Connect innan du lägger till eller avvisar en dator.",
   "53d86c6c1d6bd54c": "Lägg bara till den om datorn visar den här koden.",
   "ed5a32eddd489a9d": "Väntar på att datorn ansluter",
   "60886391b6fa0380": "Nyckeln i begäran matchar inte. Avvisa den.",
@@ -13717,15 +13784,14 @@
   "d026e4c5624bd14c": ["Fäst ", ["title"]],
   "4b3c32488aeb6888": ["Den här enhetens session på ", ["host"], " har gått ut"],
   "4f999b756625e3c9": ["Den här enhetens åtkomst till ", ["host"], " har återkallats"],
-  "2c0262f6931c8c4d": ["T3 Code på ", ["host"], " tog inte emot den här enhetens inloggning"],
-  "96b19540d3b0d48b": "T3 Connect avvisade den här enhetens inloggningsbevis",
-  "133b5b6c6db541b9": ["T3 Code på ", ["host"], " avvisade den här enhetens inloggningsbevis"],
+  "6e657a5ce808009f": ["r/code på ", ["host"], " tog inte emot den här enhetens inloggning"],
+  "3c22e3af621b703b": "r/code Connect avvisade den här enhetens inloggningsbevis",
+  "eb16d7a4cbf60cd6": ["r/code på ", ["host"], " avvisade den här enhetens inloggningsbevis"],
+  "14213bcb8c2954cf": [["host"], " är inte länkad till ditt r/code Connect-konto"],
+  "dff46d6203af6d70": "r/code Connect returnerade ett fel",
   "99764ff16fb386f2": ["Den här enheten har inte behörighet att komma åt ", ["host"]],
-  "f121312ffb55e385": [
-    "Den här enhetens session på ",
-    ["host"],
-    " har gått ut. Försök igen, eller logga ut från T3 Connect och logga in igen."
-  ],
+  "f84bceb7276af5cd": ["r/code på ", ["host"], " godtog inte den här enheten"],
+  "16a1847326b41f4a": ["r/code på ", ["host"], " svarade inte"],
   "296de0abdaad2844": [
     "Den här enhetens session på ",
     ["host"],
@@ -13747,6 +13813,7 @@
     ["host"],
     "."
   ],
+  "7eaffe80255b1766": "Försök igen. Om det fortsätter att misslyckas, logga ut från r/code Connect och logga in igen.",
   "16c7db717f07a9cc": [
     "Kontrollera om en omvänd proxy framför ",
     ["host"],
@@ -13754,17 +13821,19 @@
     ["host"],
     "."
   ],
-  "2e7dc4607c528a79": "Försök igen. Om det fortsätter att misslyckas, logga ut från T3 Connect och logga in igen.",
   "f6b8265f592c9ff9": [
     "Försök igen. Om det fortsätter att misslyckas, kontrollera eventuella proxys mellan den här enheten och ",
     ["host"],
     ", eller parkoppla den här enheten igen."
   ],
-  "cfce15ec99663778": [
-    "Den här enhetens inloggning till ",
+  "07501a7c0bc63ea2": "Kontrollera att den här enheten är inloggad på samma r/code Connect-konto som värden.",
+  "2288a363af441717": [
+    "Öppna Inställningar > Delning och åtkomst på ",
     ["host"],
-    " ger inte den åtkomst som krävs. Försök igen, eller logga ut från T3 Connect och logga in igen."
+    " och aktivera r/code Connect."
   ],
+  "0b44c8586428bcaa": "Vänta en minut. r/code försöker igen av sig själv.",
+  "40a4c42a7de0a4c7": "Vänta några minuter. r/code försöker igen av sig själv.",
   "be9c037310085460": [
     "Den här enhetens inloggning till ",
     ["host"],
@@ -13772,16 +13841,17 @@
     ["host"],
     " som ger de behörigheter som behövs."
   ],
-  "a424fe10a4cfed9d": [
-    "T3 Code på ",
+  "2e929d352958df8c": [
+    "r/code på ",
     ["host"],
-    " godtog inte den här enhetens inloggning. Försök igen, eller logga ut från T3 Connect och logga in igen."
+    " godtog inte den här enhetens inloggning. Försök igen, eller logga ut från r/code Connect och logga in igen."
   ],
   "57b997ea239b01eb": "Miljön tog inte emot några autentiseringsuppgifter för den här begäran.",
   "4e35f20768655e8d": "Miljösessionen har gått ut.",
   "3db2fe8775c0c11c": "Miljösessionen har återkallats.",
   "dfed99393c514126": "Den här miljösessionen har gått ut. Uppdatera sidan eller parkoppla den här enheten igen.",
   "e86e515f1ecc08b7": "Den här miljösessionen har återkallats. Parkoppla den här enheten igen för att återställa åtkomsten.",
+  "cd1f49cfbbc79e4f": "Den här miljösessionen är inte längre giltig (invalid_credential). Uppdatera sidan eller avsluta och öppna r/code igen.",
   "efe351f7ec99eea8": "Det gick inte att läsa upp det här svaret.",
   "15dd6ee655517763": "Det gick inte att återuppta uppläsningen.",
   "e91952ce5869d80c": "nu",
@@ -14213,17 +14283,16 @@
   "3b4425712658dc07": "Tillåt T3 Code att lägga till bilder i Inställningar.",
   "9cbfb8fc9be6b579": ["Bevakar pull requests ", ["references"]],
   "8aa9ad39cfb09049": "Reläet begränsar uppdateringar av agentaktivitet från den här miljön.",
-  "a00650204a67f954": "Bara en adress som T3 Connect hittat kan parkopplas direkt.",
   "3706b4712aa54731": "Anslut till den här miljön innan du parkopplar direkt.",
-  "19ec7f443ee94399": "Uppdatera T3 Code i den här miljön för att parkoppla direkt.",
+  "9dfb5c31e7c4e6c9": "Anslut till den här miljön via r/code Connect innan du parkopplar direkt.",
+  "bae3de7d0d24d58c": "Uppdatera r/code i den här miljön för att parkoppla direkt.",
   "2f27f3ecb9bf8c15": ["Miljön kunde inte utfärda en parkopplingskod: ", ["cause"]],
   "fdf05ae83a79abfe": "Den här miljön är inte längre sparad.",
   "515cd49a93147b17": "Den här enheten kunde inte signera parkopplingsbegäran.",
+  "f3838014319b45bc": "Du loggade ut från r/code Connect under parkopplingen.",
   "e0714695efb14842": "hittades automatiskt",
   "ef47854ab3206640": "Parkopplar…",
   "38d7dab5d4d934bd": "Parkoppla direkt",
-  "4d46008614db6682": "Anslut till den här miljön via T3 Connect innan du parkopplar direkt.",
-  "392aee0f679754d8": "Du loggade ut från T3 Connect under parkopplingen.",
   "7277ba8fdbec9bf4": "parkopplad direkt",
   "e5b172ccc7d67441": "Parkopplad direkt",
   "58e50732a57c3e94": "Tas bort när du loggar ut från T3 Connect eller byter konto.",
@@ -14357,8 +14426,8 @@
   "36f90da0385c22bf": ["Ansluter till ", ["target"], "…"],
   "a225a064cdcfc41a": [["target"], " har inte godkänt den här enheten än."],
   "9a0dec0467a9d35e": ["Kunde inte ansluta till ", ["target"], "."],
-  "308d0f4d21435be5": [["target"], " är inte online i T3 Code."],
-  "8b02d3cdb4d6ac64": "Starta T3 Code där och återanslut sedan för att länka utan parkopplingskod.",
+  "50e3e93a72f9d57f": [["target"], " är inte online i r/code."],
+  "484fbee14e500cf7": "Starta r/code där och återanslut sedan för att länka utan parkopplingskod.",
   "652e3e4292197762": "Bara när en tråd behöver dig",
   "c484a6192b725afd": "Godkännanden, frågor och fel. Avslutade turer förblir tysta.",
   "733b1f24386eec96": "Det gick inte att uppdatera aviseringar",
@@ -14413,74 +14482,6 @@
   "3b2d9ef9d4799c03": "Öppna trådar",
   "a4b4399b75cd2179": "Visar ditt senaste meddelande överst med svaret under, i stället för att hoppa till slutet.",
   "b7a6a8d6c37949f6": ["Flytta ", ["name"], " till en annan dator"],
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Skrev ", ["count"], " T3-feedbackrapport"],
-        "other": ["Skrev ", ["count"], " T3-feedbackrapporter"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Försökte skriva ", ["count"], " T3-feedbackrapport"],
-        "other": ["Försökte skriva ", ["count"], " T3-feedbackrapporter"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Skrev T3-feedback",
-        "declined": "Avböjde att skriva T3-feedback",
-        "failed": "Kunde inte skriva T3-feedback",
-        "inProgress": "Skriver T3-feedback",
-        "other": "Skriver T3-feedback",
-        "stopped": "Slutade skriva T3-feedback"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Sökte bland T3-verktyg ", ["count"], " gång"],
-        "other": ["Sökte bland T3-verktyg ", ["count"], " gånger"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Försökte söka bland T3-verktyg ", ["count"], " gång"],
-        "other": ["Försökte söka bland T3-verktyg ", ["count"], " gånger"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Sökte bland T3-verktyg",
-        "declined": "Avböjde att söka bland T3-verktyg",
-        "failed": "Kunde inte söka bland T3-verktyg",
-        "inProgress": "Söker bland T3-verktyg",
-        "other": "Söker bland T3-verktyg",
-        "stopped": "Slutade söka bland T3-verktyg"
-      }
-    ]
-  ],
   "5743338afcf5b9ca": "Be en agent i T3 Code att skapa en widget",
   "16c8e9fab922a117": "Den här widgeten har tagits bort",
   "78ec8705c8d14b46": "Uppdaterad {time}",

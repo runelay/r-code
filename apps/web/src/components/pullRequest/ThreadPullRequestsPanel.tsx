@@ -61,7 +61,6 @@ import { PullRequestsUnavailableState } from "./PullRequestsUnavailableState";
 import { threadEnvironment } from "~/state/threads";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { RelativeTime } from "~/components/RelativeTime";
-import { ThreadDetailsIssueRows } from "../chat/ThreadDetailsIssueRows";
 import { Button } from "../ui/button";
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { MiddleTruncate } from "../ui/middle-truncate";
@@ -146,7 +145,6 @@ function LinkRowImpl({
   onIntent,
   canStartWatch,
   showRepository,
-  focusDefault,
 }: {
   line: PullRequestListLine;
   threadRef: ScopedThreadRef;
@@ -158,7 +156,6 @@ function LinkRowImpl({
   canStartWatch: boolean;
   /** Only when the links span several repositories; the number's tooltip names it either way. */
   showRepository: boolean;
-  focusDefault: boolean;
 }) {
   const gt = useGT();
   const resolve = useMessages();
@@ -256,7 +253,7 @@ function LinkRowImpl({
                 )
         }
         className="flex min-w-0 flex-1"
-        data-workspace-focus-default={focusDefault ? "" : undefined}
+        data-workspace-focus-default=""
       >
         <PullRequestRowLines
           number={
@@ -545,7 +542,6 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
   const gt = useGT();
   const resolve = useMessages();
   const thread = useQuietThreadShell(threadRef);
-  const issues = thread?.issues ?? [];
   const projects = useProjects();
   const [sort, setSort] = useLocalStorage(SORT_STORAGE_KEY, "updated", SortSchema);
   const rawLinks = thread?.pullRequests ?? [];
@@ -690,7 +686,7 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
       />
     ) : null;
 
-  if (linkCount === 0 && issues.length === 0) {
+  if (linkCount === 0) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
         <PullRequestGlyph.link aria-hidden className="size-6 text-muted-foreground/60" />
@@ -721,37 +717,7 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
           keyExtractor={lineKey}
           extraData={rowInputs}
           ListHeaderComponent={
-            issues.length > 0 ? (
-              <>
-                <section aria-label={gt`Linked issues`} className="flex flex-col">
-                  <h2 className="px-2 py-1 text-xs font-medium text-muted-foreground">
-                    <T>Issues</T>
-                  </h2>
-                  <ThreadDetailsIssueRows
-                    links={issues}
-                    threadRef={threadRef}
-                    compact={false}
-                    mountScope="linked-items"
-                  />
-                </section>
-                {linkCount > 0 ? (
-                  <div
-                    className={cn(
-                      "mt-2 flex min-w-0 items-center gap-2 border-t border-border/60 pr-1 pb-1 pl-3",
-                      sortMenu === null ? "pt-2" : "pt-1",
-                    )}
-                  >
-                    <h2 className="flex min-w-0 flex-1 items-baseline justify-between gap-3 text-xs font-medium text-muted-foreground">
-                      <span className="shrink-0">
-                        <T>Pull requests</T>
-                      </span>
-                      {sharedRepositoryLabel}
-                    </h2>
-                    {sortMenu}
-                  </div>
-                ) : null}
-              </>
-            ) : sharedRepositoryLabel !== null || sortMenu !== null ? (
+            sharedRepositoryLabel !== null || sortMenu !== null ? (
               <div
                 className={cn(
                   "flex min-w-0 items-center justify-end gap-2 pr-1 pl-2",
@@ -778,7 +744,6 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
               onIntent={intendLink}
               canStartWatch={canStartWatch}
               showRepository={showRepository}
-              focusDefault={issues.length === 0}
             />
           )}
           estimatedItemSize={44}

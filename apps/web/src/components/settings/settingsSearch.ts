@@ -39,7 +39,6 @@ export type SettingsPath =
   | "/settings/access"
   | "/settings/secrets"
   | "/settings/maintenance"
-  | "/settings/labs"
   | "/settings/about"
   | "/settings/archived";
 
@@ -116,13 +115,12 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
   "/settings/devices": msg("Devices"),
   "/settings/scheduled-tasks": msg("Scheduled tasks"),
   "/settings/tools": msg("Tools"),
-  "/settings/source-control": msg("Source control & issues"),
+  "/settings/source-control": msg("Source control"),
   "/settings/worktrees": msg("Worktrees"),
   "/settings/connections": msg("Environments"),
   "/settings/access": msg("Sharing & access"),
   "/settings/secrets": msg("Secrets"),
   "/settings/maintenance": msg("Maintenance"),
-  "/settings/labs": msg("Labs"),
   "/settings/about": msg("About"),
   "/settings/voice": msg("Voice"),
   "/settings/archived": msg("Archive"),
@@ -131,7 +129,7 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
 /** Sidebar labels; an entry of its own lets a translator shorten one below its page title. */
 export const SETTINGS_NAV_LABELS: Readonly<Record<SettingsPath, string | Msg>> = {
   ...SETTINGS_SECTION_LABELS,
-  "/settings/source-control": msg({ context: "settings navigation item" })`Source control & issues`,
+  "/settings/source-control": msg({ context: "settings navigation item" })`Source control`,
   "/settings/access": msg({ context: "settings navigation item" })`Sharing & access`,
 };
 
@@ -178,7 +176,7 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
   {
     heading: msg("More"),
     headingHidden: true,
-    paths: ["/settings/maintenance", "/settings/labs", "/settings/about", "/settings/archived"],
+    paths: ["/settings/maintenance", "/settings/about", "/settings/archived"],
   },
 ];
 
@@ -435,7 +433,7 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/appearance",
     searchTerms: [
       msg(
-        "customize layout sidebar thread row card line branch worktree environment machine project pull request issues terminals agents hide move",
+        "customize layout sidebar thread row card line branch worktree environment machine project pull request terminals agents hide move",
       ),
     ],
   },
@@ -526,7 +524,7 @@ const SETTINGS_SEARCH_ITEMS = [
     id: "navigation-entries",
     title: msg("Navigation entries"),
     to: "/settings/general",
-    searchTerms: [msg("hide show sidebar tabs pull requests issues usage")],
+    searchTerms: [msg("hide show sidebar tabs pull requests usage")],
   },
   {
     id: "project-order",
@@ -559,50 +557,6 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Working section"),
     to: "/settings/general",
     searchTerms: [msg("hide fold running monitoring threads inbox sidebar shelf")],
-  },
-  {
-    id: "boring-sidebar",
-    title: msg("Boring sidebar (group by project)"),
-    to: "/settings/labs",
-    searchTerms: [msg("beta folders project tree classic sidebar")],
-  },
-  {
-    id: "thread-groups",
-    title: msg("Thread groups"),
-    to: "/settings/labs",
-    scope: "environment-defaults",
-    searchTerms: [
-      msg(
-        "beta group related threads sidebar machines add to group move to group organize by topic projects forks subagents",
-      ),
-    ],
-  },
-  {
-    id: "thread-group-tint",
-    title: msg("Group color background"),
-    to: "/settings/labs",
-    searchTerms: [msg("beta thread group tint colour background highlight sidebar")],
-  },
-  {
-    id: "boring-sidebar-multiline",
-    title: msg("Two-line folder rows"),
-    to: "/settings/labs",
-    // Shown inside the boring sidebar row only while it is on, so search lands on the parent.
-    targetId: "boring-sidebar",
-    searchTerms: [msg("beta boring sidebar folder rows multiline branch pull request details")],
-  },
-  {
-    id: "broadcast-mode",
-    title: msg("Broadcast mode"),
-    to: "/settings/labs",
-    searchTerms: [msg("streaming screen sharing privacy secrets")],
-  },
-  {
-    id: "thread-popout-windows",
-    title: msg("Thread pop-out windows"),
-    to: "/settings/labs",
-    searchTerms: [msg("beta popout pop out detach floating standalone thread window")],
-    desktopOnly: true,
   },
 
   {
@@ -640,62 +594,6 @@ const SETTINGS_SEARCH_ITEMS = [
         "accessibility a11y screen reader nvda jaws voiceover orca narrator window title tab title alt tab taskbar thread status order working approval",
       ),
     ],
-  },
-  {
-    id: "guest-links",
-    title: msg("Guest links"),
-    to: "/settings/labs",
-    scope: "environment-defaults",
-    searchTerms: [msg("beta share guest invite link teammate watch t3 connect tunnel")],
-  },
-  {
-    id: "workflows-beta",
-    title: msg("Workflows"),
-    to: "/settings/labs",
-    scope: "environment-defaults",
-    searchTerms: [msg("beta workflow durable runs automation steps schedule webhook folder")],
-  },
-  {
-    id: "workflow-skipped-runs",
-    title: msg("Skipped runs kept"),
-    to: "/settings/labs",
-    // Shown only while workflows are on, so search lands on the switch that turns them on.
-    targetId: "workflows-beta",
-    scope: "environment-defaults",
-    searchTerms: [msg("workflow history retention delete old skipped runs webhook")],
-  },
-  {
-    id: "background-compaction-beta",
-    title: msg("Background compaction"),
-    to: "/settings/labs",
-    scope: "environment-defaults",
-    searchTerms: [
-      msg("beta compact compaction context window summarize pause codex claude pi opencode"),
-    ],
-  },
-  {
-    id: "mcp-gateway-beta",
-    title: msg("MCP gateway"),
-    to: "/settings/labs",
-    scope: "environment-defaults",
-    searchTerms: [msg("beta mcp server gateway sign in oauth token claude codex connector proxy")],
-  },
-  {
-    id: "simlock-hosts",
-    title: msg("Simlock device hosts (alpha)"),
-    to: "/settings/labs",
-    scope: "environment-defaults",
-    searchTerms: [
-      msg("beta alpha simlock callstack simulator emulator ios android pool lease gateway"),
-    ],
-  },
-  {
-    id: "worktree-fast-checkout",
-    title: msg("Fast worktree checkout"),
-    to: "/settings/labs",
-    scope: "environment",
-    fastWorktreeCheckoutOnly: true,
-    searchTerms: [msg("beta fast worktree checkout clone apfs copy-on-write cache macos speed")],
   },
   {
     id: "voice-transcription-destination",
@@ -885,7 +783,7 @@ const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "host-request-notifications",
-    title: msg("T3 Connect join requests"),
+    title: msg("r/code Connect join requests"),
     to: "/settings/general",
     desktopOnly: true,
     searchTerms: [msg("Notifications"), msg("Add machine")],
@@ -1432,7 +1330,7 @@ const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "pull-request-links-open-in-app",
-    title: msg("Open pull requests in T3 Code"),
+    title: msg("Open pull requests in r/code"),
     to: "/settings/diffs",
     searchTerms: [
       `pr commit links ${SOURCE_CONTROL_HOST_LABELS} browser external click default pull request view panel`,
@@ -1466,13 +1364,6 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/source-control",
     scope: "project-defaults",
     searchTerms: [msg("pull request merge squash rebase last selected")],
-  },
-  {
-    id: "issue-trackers",
-    title: msg("Issue trackers"),
-    to: "/settings/source-control",
-    scope: "environment-defaults",
-    searchTerms: [msg("linear jira issues tracker team api key connect bind project")],
   },
   {
     id: "source-control",
@@ -1633,7 +1524,7 @@ const SETTINGS_SEARCH_ITEMS = [
   {
     id: "t3-connect",
     localEnvironmentOnly: true,
-    title: msg("T3 Connect"),
+    title: msg("r/code Connect"),
     to: "/settings/access",
     targetId: "connections-environment",
     searchTerms: [msg("managed tunnel cloud other devices remote tunnels limit t3 chat")],
@@ -1778,7 +1669,6 @@ const SETTINGS_CATEGORY_SCOPES: Readonly<Record<SettingsPath, SettingsSearchScop
   "/settings/scheduled-tasks": null,
   "/settings/tools": null,
   "/settings/maintenance": null,
-  "/settings/labs": null,
   "/settings/about": null,
   "/settings/archived": "project-defaults",
 };
@@ -1786,7 +1676,6 @@ const SETTINGS_CATEGORY_SCOPES: Readonly<Record<SettingsPath, SettingsSearchScop
 const RENAMED_SETTINGS_PATHS: ReadonlyMap<string, SettingsPath> = new Map([
   ["/settings/integrations", "/settings/browser"],
   ["/settings/storage", "/settings/maintenance"],
-  ["/settings/beta", "/settings/labs"],
 ]);
 const SPLIT_SETTINGS_PATHS: ReadonlySet<string> = new Set([
   "/settings/general",

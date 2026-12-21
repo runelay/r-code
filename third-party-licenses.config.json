@@ -242,6 +242,15 @@
   ],
   "packageOverrides": [
     {
+      "name": "bezier-js",
+      "version": "6.1.4",
+      "sourceUrl": "https://github.com/Pomax/bezierjs",
+      "generatedNotice": {
+        "licenseId": "MIT",
+        "copyrights": ["Copyright (c) Pomax"]
+      }
+    },
+    {
       "name": "entities",
       "version": "8.1.0",
       "license": "BSD-2-Clause",

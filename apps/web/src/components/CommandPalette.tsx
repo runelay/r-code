@@ -125,7 +125,8 @@ import {
   copyPromptLink,
   promptLinkRepositoryOf,
 } from "./promptLinks/copyPromptLink";
-import { updateClientSettings, useClientSettings } from "../hooks/useSettings";
+import { useClientSettings } from "../hooks/useSettings";
+import { SettingsTile } from "./settings/SettingsTile";
 import { useStableCallback } from "../hooks/useStableCallback";
 import { readLocalApi } from "../localApi";
 import { desktopLocalBackendId } from "../connection/desktopLocal";
@@ -191,7 +192,6 @@ import {
   useCommandPaletteStore,
 } from "../commandPaletteStore";
 import {
-  ISSUES_PANEL_REF,
   PULL_REQUESTS_PANEL_REF,
   selectActiveRightPanel,
   useRightPanelStore,
@@ -306,8 +306,6 @@ import {
 import { buildSidebarProjectPickerEntries } from "../sidebarProjectGrouping";
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { readPullRequestListPreferences } from "~/components/pullRequest/pullRequestListPreferences";
-import { readIssueListPreferences } from "~/components/issue/issueListPreferences";
-import { IssueGlyph } from "~/components/issue/issuePresentation";
 import { useThreadRouteTarget } from "../hooks/useThreadRouteTarget";
 import { threadRecentUse } from "@t3tools/shared/paletteSearch";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
@@ -547,9 +545,6 @@ function OpenCommandPaletteDialog(props: {
     if (value === "action:open-thread-pull-requests") preloadThreadPullRequestsPanel();
   }
   const clientSettings = useClientSettings(selectCommandPaletteClientSettings);
-  const boringSidebarEnabled = useClientSettings((settings) =>
-    settings.labsWarningAccepted ? settings.boringSidebarEnabled : null,
-  );
   const moveWorkspace = useAtomCommand(projectEnvironment.moveThreadWorkspace, {
     reportFailure: false,
   });
@@ -587,23 +582,16 @@ function OpenCommandPaletteDialog(props: {
     useHandleNewThread();
   const paletteRouteTarget = useThreadRouteTarget();
   const projects = useProjects();
-  const issuesPanelEnvironmentId =
-    environments.find((environment) => environment.serverConfig?.environment.capabilities.issues)
-      ?.environmentId ?? null;
   const referencePanelRef =
     pathname === "/pull-requests"
       ? environments.some((environment) => environment.serverConfig !== null)
         ? PULL_REQUESTS_PANEL_REF
         : null
-      : pathname === "/issues"
-        ? issuesPanelEnvironmentId !== null
-          ? ISSUES_PANEL_REF
-          : null
-        : activeThread
-          ? scopeThreadRef(activeThread.environmentId, activeThread.id)
-          : paletteRouteTarget?.kind === "draft" && activeDraftThread?.threadId
-            ? scopeThreadRef(activeDraftThread.environmentId, activeDraftThread.threadId)
-            : null;
+      : activeThread
+        ? scopeThreadRef(activeThread.environmentId, activeThread.id)
+        : paletteRouteTarget?.kind === "draft" && activeDraftThread?.threadId
+          ? scopeThreadRef(activeDraftThread.environmentId, activeDraftThread.threadId)
+          : null;
   const activeCopyThreadOrDraft =
     activeThread ?? (paletteRouteTarget?.kind === "draft" ? activeDraftThread : null);
   const activeCopyProject = activeCopyThreadOrDraft
@@ -622,11 +610,10 @@ function OpenCommandPaletteDialog(props: {
   );
   const activeThreadReferenceCopyTarget = useActiveCopyReferenceTarget({
     panelRef: referencePanelRef,
-    fallbackEnvironmentId: pathname === "/issues" ? issuesPanelEnvironmentId : null,
     workspaceRoot:
       activeCopyThreadOrDraft?.worktreePath ?? activeCopyProject?.workspaceRoot ?? null,
     thread:
-      pathname === "/pull-requests" || pathname === "/issues" || !activeThread
+      pathname === "/pull-requests" || !activeThread
         ? null
         : {
             threadRef: scopeThreadRef(activeThread.environmentId, activeThread.id),
@@ -1162,7 +1149,7 @@ function OpenCommandPaletteDialog(props: {
           value: NEW_THREAD_NO_PROJECT_VALUE,
           searchTerms: ["no project", "without project", "none"],
           title: gt`No project`,
-          icon: <MessageSquareDashedIcon className={ITEM_ICON_CLASS} />,
+          icon: <SettingsTile icon={MessageSquareDashedIcon} tint="graphite" className="size-4" />,
           shortcutCommand: "chat.newWithoutProject" as const,
           run: () => startScratchThread(scratchTargetEnvironmentId),
         },
@@ -1407,10 +1394,7 @@ function OpenCommandPaletteDialog(props: {
                 <T>Setup Required</T>
               </Button>
             }
-            label={
-              disabledHint ??
-              gt`Open Settings -> Source control & issues to configure this provider.`
-            }
+            label={disabledHint ?? gt`Open Settings -> Source control to configure this provider.`}
             side="left"
             align="end"
           />
@@ -1653,7 +1637,7 @@ function OpenCommandPaletteDialog(props: {
       value: "action:new-thread-without-project",
       searchTerms: ["new thread", "no project", "without project", "none", "chat"],
       title: gt`New thread without a project`,
-      icon: <MessageSquareDashedIcon className={ITEM_ICON_CLASS} />,
+      icon: <SettingsTile icon={MessageSquareDashedIcon} tint="graphite" className="size-4" />,
       shortcutCommand: "chat.newWithoutProject",
       run: () => startScratchThread(scratchTargetEnvironmentId),
     });
@@ -1665,7 +1649,7 @@ function OpenCommandPaletteDialog(props: {
       value: "action:triage",
       searchTerms: ["triage", "bug", "issue", "report", "broken", "debug", "help", "support"],
       title: gt`Triage an issue`,
-      description: gt`An agent investigates a T3 Code problem and helps file an issue`,
+      description: gt`An agent investigates an r/code problem and helps file an issue`,
       icon: <BugIcon className={ITEM_ICON_CLASS} />,
       run: () => startTriage(triageEnvironmentId),
     });
@@ -1841,11 +1825,9 @@ function OpenCommandPaletteDialog(props: {
     actionItems.push({
       kind: "action",
       value: "action:open-thread-pull-requests",
-      searchTerms: ["pull requests", "issues", "linked", "stack", "prs"],
+      searchTerms: ["pull requests", "linked", "stack", "prs"],
       title: gt`Show linked items`,
-      disabled:
-        visibleThreadPullRequests(activeThread.pullRequests).length === 0 &&
-        !activeThread.issues?.length,
+      disabled: visibleThreadPullRequests(activeThread.pullRequests).length === 0,
       icon: <PullRequestGlyph.link className={ITEM_ICON_CLASS} />,
       run: async () => {
         useRightPanelStore.getState().open(threadRef, "pull-requests");
@@ -2019,22 +2001,6 @@ function OpenCommandPaletteDialog(props: {
 
   actionItems.push(themeEditorItem);
 
-  if (boringSidebarEnabled !== null) {
-    actionItems.push({
-      kind: "action",
-      value: "action:toggle-boring-sidebar",
-      title: boringSidebarEnabled ? gt`Turn off boring sidebar` : gt`Turn on boring sidebar`,
-      searchTerms: [
-        "toggle boring sidebar",
-        "group by project",
-        "project folders",
-        gt`Boring sidebar (group by project)`,
-      ],
-      icon: <FolderIcon className={ITEM_ICON_CLASS} />,
-      run: () => updateClientSettings({ boringSidebarEnabled: !boringSidebarEnabled }),
-    });
-  }
-
   if (environments.some((environment) => environment.serverConfig !== null)) {
     actionItems.push({
       kind: "action",
@@ -2063,23 +2029,6 @@ function OpenCommandPaletteDialog(props: {
     });
   }
 
-  if (
-    environments.some(
-      (environment) => environment.serverConfig?.environment.capabilities.issues === true,
-    )
-  ) {
-    actionItems.push({
-      kind: "action",
-      value: "action:issues",
-      searchTerms: ["issues", "issue", "bugs", "tracker", "github", "triage"],
-      title: gt`Open issues`,
-      icon: <IssueGlyph.issue className={ITEM_ICON_CLASS} />,
-      run: async () => {
-        await navigate({ to: "/issues", search: readIssueListPreferences() });
-      },
-    });
-  }
-
   actionItems.push({
     kind: "action",
     value: "action:use-in-another-app",
@@ -2096,7 +2045,7 @@ function OpenCommandPaletteDialog(props: {
       "openclaw",
       "hermes",
     ],
-    title: gt`Use T3 Code in another app (MCP)`,
+    title: gt`Use r/code in another app (MCP)`,
     icon: <PlugIcon className={ITEM_ICON_CLASS} />,
     run: async () => {
       openUseInAnotherApp(

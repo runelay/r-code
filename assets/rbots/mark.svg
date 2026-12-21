@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="226 216 572 592" width="572" height="592">
+  <defs>
+    <linearGradient id="rbots-silver" gradientUnits="userSpaceOnUse" x1="226" y1="216" x2="798" y2="808">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#9aa1ae"/>
+    </linearGradient>
+    <linearGradient id="rbots-slash" gradientUnits="userSpaceOnUse" x1="226" y1="216" x2="798" y2="808">
+      <stop offset="0" stop-color="#FD923E"/>
+      <stop offset="1" stop-color="#E65909"/>
+    </linearGradient>
+  </defs>
+    <path d="M295 732V422h90v45c25-30 65-47 110-47v84c-48 0-85 16-110 58v170Z" fill="url(#rbots-silver)"/>
+    <path d="M500 732h90l140-440h-90Z" fill="url(#rbots-slash)"/>
+</svg>

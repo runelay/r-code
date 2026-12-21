@@ -70,7 +70,7 @@ export const SidebarHostPressureWarning = memo(function SidebarHostPressureWarni
   });
   const only = strained.length === 1 ? strained[0]! : null;
   if (strained.length === 0) return null;
-  // One icon in the footer utility row, so warnings never shift the thread list above.
+  // One icon in the rail, so warnings never shift the thread list above.
   const fullTitle = m(
     only === null ? hostPressureSummary(strained) : hostPressureTitle(only.kinds[0]!, only.label),
   );
@@ -79,7 +79,7 @@ export const SidebarHostPressureWarning = memo(function SidebarHostPressureWarni
     setDismissals((current) => hideHostPressure(current, strained, choice, Date.now()));
   const canHideUntilClear = canHideHostPressureUntilClear(strained);
   return (
-    <SidebarMenuItem className="ms-auto shrink-0 [[data-sidebar-update]+&]:ms-0 @max-[14.5rem]:[[data-sidebar-update]+&]:-ms-0.5">
+    <SidebarMenuItem className="shrink-0">
       <Popover>
         <SharedTooltipTrigger
           render={
@@ -95,12 +95,13 @@ export const SidebarHostPressureWarning = memo(function SidebarHostPressureWarni
             />
           }
           label={fullTitle}
+          side="right"
         >
           <span className="inline-flex text-warning-foreground">
             <TriangleAlertIcon className="size-4" />
           </span>
         </SharedTooltipTrigger>
-        <PopoverPopup side="top" align="end" padding="compact" width="md">
+        <PopoverPopup side="right" align="end" padding="compact" width="md">
           {only === null ? (
             <MachinesDetails strained={strained} />
           ) : (

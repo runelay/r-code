@@ -4252,7 +4252,7 @@ it.effect("pauses anonymous Bitbucket reads and resumes background reads after c
     const provider = SourceControlProviderKind.make("bitbucket");
     const host = "bitbucket.org";
     const detail =
-      "Bitbucket isn't connected. Add your Bitbucket token in Settings → Source control & issues.";
+      "Bitbucket isn't connected. Add your Bitbucket token in Settings → Source control.";
     const rateLimits = yield* SourceControlRateLimit.make;
     const settings = yield* TestSourceControlHost.TestSourceControlHostSettings;
     const authorizations: Array<string | undefined> = [];

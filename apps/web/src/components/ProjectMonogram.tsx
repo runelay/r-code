@@ -1,5 +1,5 @@
 import type { ProjectIconColor } from "@t3tools/contracts";
-import { projectIconColorClassName } from "../projectIconColors";
+import { projectIconTileClassName } from "../projectIconColors";
 import { cn } from "~/lib/utils";
 
 const monogramSegmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
@@ -23,12 +23,9 @@ export function ProjectMonogram({
       <svg
         viewBox="0 0 16 16"
         className={cn(
-          "size-full overflow-hidden rounded-[25%] font-mono select-none",
-          projectIconColorClassName(color),
+          "size-full overflow-hidden rounded-tile font-mono select-none",
+          projectIconTileClassName(color),
         )}
-        style={{
-          backgroundColor: "color-mix(in srgb, currentColor 14%, transparent)",
-        }}
       >
         <text
           x="8"

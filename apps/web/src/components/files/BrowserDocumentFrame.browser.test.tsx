@@ -21,13 +21,11 @@ import { PreviewPositionKey } from "./previewPosition";
 const links = vi.hoisted(() => ({
   openLink: vi.fn(async () => undefined),
   openChangeRequestLink: vi.fn(() => false),
-  openIssueLink: vi.fn(() => true),
 }));
 vi.mock("~/browser/useOpenLink", () => ({ useOpenLink: () => links.openLink }));
 vi.mock("~/lib/openPullRequestLink", () => ({
   useOpenChangeRequestLink: () => links.openChangeRequestLink,
 }));
-vi.mock("~/lib/openIssueLink", () => ({ useOpenIssueLink: () => links.openIssueLink }));
 vi.mock(import("~/state/server"), async (original) => {
   const actual = await original();
   const { Atom } = await import("effect/reactivity");
@@ -110,7 +108,7 @@ describe("HtmlRenderDocument", () => {
     expect(onContentHeight).toHaveBeenCalledTimes(1);
   });
 
-  it("opens a clicked issue link beside the thread, as chat Markdown does", async () => {
+  it("opens a clicked issue link as an ordinary link", async () => {
     const issueUrl = "https://github.com/pingdotgg/t3code/issues/41939";
     const html = injectHtmlRenderBootstrap(
       `<!doctype html><html><body><a href="${issueUrl}">Issue #41939</a></body></html>`,
@@ -124,13 +122,8 @@ describe("HtmlRenderDocument", () => {
 
     await page.frameLocator(screen.getByTitle("Links")).getByRole("link").click();
 
-    // The frame tries the pull request handler first, then settles the click in the same call.
-    await vi.waitFor(() => expect(links.openChangeRequestLink).toHaveBeenCalled());
-    expect(links.openLink).not.toHaveBeenCalled();
-    expect(links.openIssueLink).toHaveBeenCalledWith(
-      expect.anything(),
-      issueUrl,
-      threadRef.environmentId,
+    await vi.waitFor(() =>
+      expect(links.openLink).toHaveBeenCalledWith(issueUrl, expect.anything()),
     );
   });
 

@@ -1,7 +1,6 @@
 import {
   readWorkflowQuestion,
   type WorkflowRunNode,
-  workflowReferenceIssue,
   workflowReferenceLabel,
   workflowReferencePullRequest,
   workflowReferenceThreadId,
@@ -180,15 +179,13 @@ export function workflowInboxStep(
 
 /** What a question links to: what opens beside the queue, and what only opens on the web. */
 export interface WorkflowInboxLinks {
-  /** Issues, pull requests and agent threads the app's own views open; the run's subject first. */
+  /** Pull requests and agent threads the app's own views open; the run's subject first. */
   readonly inApp: ReadonlyArray<WorkflowRunSubject>;
   readonly external: ReadonlyArray<{ readonly label: string; readonly url: string }>;
 }
 
 const opensInApp = (reference: WorkflowRunSubject) =>
-  workflowReferenceIssue(reference) !== null ||
-  workflowReferencePullRequest(reference) !== null ||
-  workflowReferenceThreadId(reference) !== null;
+  workflowReferencePullRequest(reference) !== null || workflowReferenceThreadId(reference) !== null;
 
 /** The subject, when the app can open it beside the queue: what a moved selection follows. */
 export function workflowInboxPrimaryLink(row: WorkflowInboxRow): WorkflowRunSubject | null {

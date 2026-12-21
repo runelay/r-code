@@ -61,7 +61,6 @@ import {
 import { cn } from "~/lib/utils";
 import { localSidebarRowLayoutSetAt } from "../../hooks/useDefaultTheme";
 import { updateClientSettings, useClientSettings } from "../../hooks/useSettings";
-import { IssueGlyph } from "../issue/issuePresentation";
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
 import {
   DEFAULT_SIDEBAR_ROW_LAYOUT,
@@ -80,6 +79,7 @@ import {
   setSidebarRowTokenForm,
   sidebarRowItemForms,
   storedSidebarRowLayout,
+  withoutSidebarRowItem,
 } from "../sidebar/sidebarRowLayout";
 import { Button } from "../ui/button";
 import {
@@ -199,8 +199,9 @@ function SidebarRowLayoutEditor({
 }) {
   const gt = useGT();
   const label = useItemLabel();
-  const layout = resolveSidebarRowLayout(
-    useClientSettings((settings) => settings.sidebarRowLayout),
+  const layout = withoutSidebarRowItem(
+    resolveSidebarRowLayout(useClientSettings((settings) => settings.sidebarRowLayout)),
+    "issues",
   );
   // Nothing moves while dragging: an insertion mark shows the drop spot, and the layout changes once
   // on drop. Positions are measured when the drag starts so the mark cannot shift its own target.
@@ -312,14 +313,14 @@ function SidebarRowLayoutEditor({
           ? { line: found.line, index: found.index - 1 }
           : null
         : event.key === "ArrowRight"
-          ? found.index < layout[found.line].length - 1
+          ? found.index < offeredTokens(layout, found.line).length - 1
             ? { line: found.line, index: found.index + 1 }
             : null
           : event.key === "ArrowUp" || event.key === "ArrowDown"
             ? (() => {
                 const line = LINES[lineIndex + (event.key === "ArrowUp" ? -1 : 1)];
                 if (!line || (line === "hidden" && found.token.id === "title")) return null;
-                return { line, index: Math.min(found.index, layout[line].length) };
+                return { line, index: Math.min(found.index, offeredTokens(layout, line).length) };
               })()
             : null;
     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
@@ -338,7 +339,7 @@ function SidebarRowLayoutEditor({
       focusKeyRef.current =
         resolveSidebarRowLayout(storedSidebarRowLayout(next))[moved.line][moved.index]?.key ?? key;
       setAnnouncement(
-        gt`${{ item }} moved to ${{ line: lineLabels[target.line] }}, position ${{ position: (findSidebarRowToken(next, key)?.index ?? 0) + 1 }} of ${{ count: next[target.line].length }}.`,
+        gt`${{ item }} moved to ${{ line: lineLabels[target.line] }}, position ${{ position: (findSidebarRowToken(next, key)?.index ?? 0) + 1 }} of ${{ count: offeredTokens(next, target.line).length }}.`,
       );
     }
     saveLayout(next);
@@ -411,7 +412,7 @@ function SidebarRowLayoutEditor({
                 layout={layout}
                 line={line}
                 label={lineLabels[line]}
-                tokens={layout[line]}
+                tokens={offeredTokens(layout, line)}
                 draggingKey={drag?.key ?? null}
                 insertAt={drag?.target?.line === line ? drag.target.index : null}
                 refusesDrag={line === "hidden" && draggedToken?.id === "title"}
@@ -439,6 +440,9 @@ function SidebarRowLayoutEditor({
     </DndContext>
   );
 }
+
+const offeredTokens = (layout: SidebarRowLayout, line: SidebarRowLine) =>
+  layout[line].filter((token) => token.id !== "issues");
 
 const tokenIdOf = (layout: SidebarRowLayout, key: string | number) =>
   findSidebarRowToken(layout, String(key))?.token.id ?? "spacer";
@@ -847,7 +851,7 @@ function PreviewSidebar(props: { layout: SidebarRowLayout }) {
   );
 }
 
-const ITEM_ICONS: Record<Exclude<SidebarRowItemId, "spacer">, typeof TypeIcon> = {
+const ITEM_ICONS: Record<Exclude<SidebarRowItemId, "spacer" | "issues">, typeof TypeIcon> = {
   title: TypeIcon,
   projectIcon: SquareDashedIcon,
   projectName: FolderIcon,
@@ -856,7 +860,6 @@ const ITEM_ICONS: Record<Exclude<SidebarRowItemId, "spacer">, typeof TypeIcon> =
   terminals: TerminalIcon,
   subagents: BotIcon,
   pullRequest: PullRequestGlyph.pullRequest,
-  issues: IssueGlyph.issue,
   agents: CpuIcon,
   time: ClockIcon,
 };
@@ -864,7 +867,7 @@ const ITEM_ICONS: Record<Exclude<SidebarRowItemId, "spacer">, typeof TypeIcon> =
 function ItemFace(props: { token: SidebarRowToken }) {
   const label = useItemLabel();
   const formLabel = useFormLabel();
-  if (props.token.id === "spacer") return null;
+  if (props.token.id === "spacer" || props.token.id === "issues") return null;
   const Icon = ITEM_ICONS[props.token.id];
   return (
     <span className="flex min-w-0 items-center gap-1.5">

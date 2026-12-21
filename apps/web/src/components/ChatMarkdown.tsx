@@ -161,13 +161,7 @@ import { resolveRemoteOpenState, useRemoteOpenResolution } from "../remoteOpen";
 import { rightPanelHostRef, useRightPanelStore } from "../rightPanelStore";
 import { useDiffPanelStore } from "../diffPanelStore";
 import { findLatestTurnChangingFile } from "@t3tools/client-runtime/state/thread-checkpoints";
-import { useOpenIssueLink } from "../lib/openIssueLink";
-import {
-  preloadIssueDetailPanel,
-  preloadPullRequestDetailPanel,
-} from "./chat/rightPanelSurfacePreload";
-import { issueTrackerEnvironment } from "../state/issueTrackers";
-import { useEnvironmentQuery } from "../state/query";
+import { preloadPullRequestDetailPanel } from "./chat/rightPanelSurfacePreload";
 import { readThreadCheckpointSummaries, readThreadShell, useProjects } from "../state/entities";
 import { environmentServerConfigsAtom, serverEnvironment } from "../state/server";
 import { shellEnvironment } from "../state/shell";
@@ -193,10 +187,6 @@ import {
   workspaceLinkLookupQuery,
 } from "@t3tools/client-runtime/workspace-basename-lookup";
 import { resolvePullRequestPreviewTarget } from "@t3tools/client-runtime/change-request-links";
-import {
-  mayContainStandaloneIssueLink,
-  resolveIssueLinkTarget,
-} from "@t3tools/client-runtime/issue-links";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import {
   pullRequestLinkPanelTarget,
@@ -218,7 +208,6 @@ import {
 } from "../browser/openFileInPreview";
 import { resolveLinkTarget } from "../browser/browserLinkTarget";
 import { PullRequestLinkPreview } from "./pullRequest/PullRequestLinkPreview";
-import { IssueLinkPreview, IssueLinkPreviewFallback } from "./issue/IssueLinkPreview";
 import { MarkdownCodeBlock, SuspenseShikiCodeBlock } from "./chat/MarkdownCodeBlock";
 import { createMarkdownRenderer, type MarkdownParseOptions } from "./chat/markdownRenderer";
 import type { MarkdownExtensions } from "../markdown/wordsHast";
@@ -492,7 +481,6 @@ type MarkdownServerConfigFields = ReturnType<typeof markdownServerConfigFields>;
 function markdownServerConfigFields(config: ServerConfig | null, serverBrowser: boolean) {
   return {
     pullRequestsEnabled: config !== null,
-    issuesEnabled: config?.environment.capabilities.issues === true,
     serverBrowser,
     isMacOS: config?.environment.platform.os === "darwin",
     windowsDrivePaths: config?.environment.capabilities.windowsDrivePaths,
@@ -511,7 +499,6 @@ function markdownServerConfigFieldsEqual(
 ): boolean {
   return (
     previous.pullRequestsEnabled === next.pullRequestsEnabled &&
-    previous.issuesEnabled === next.issuesEnabled &&
     previous.serverBrowser === next.serverBrowser &&
     previous.isMacOS === next.isMacOS &&
     previous.windowsDrivePaths === next.windowsDrivePaths &&
@@ -549,7 +536,6 @@ interface PrefixFileLinkSources {
 
 interface PrefixTextFlags {
   readonly hasInsight: boolean;
-  readonly mayHaveIssueLink: boolean;
 }
 
 const EMPTY_STRINGS: ReadonlyArray<string> = [];
@@ -561,7 +547,6 @@ const EMPTY_PREFIX_FILE_LINK_SOURCES: PrefixFileLinkSources = {
 };
 const EMPTY_PREFIX_TEXT_FLAGS: PrefixTextFlags = {
   hasInsight: false,
-  mayHaveIssueLink: false,
 };
 
 function blockFileLinkSources(
@@ -610,15 +595,9 @@ function getPrefixTextFlags(finishedBlocks: ReadonlyArray<string>): PrefixTextFl
   if (finishedBlocks.length === 0) return EMPTY_PREFIX_TEXT_FLAGS;
   const cached = prefixTextFlagsByBlocks.get(finishedBlocks);
   if (cached !== undefined) return cached;
-  let hasInsight = false;
-  let mayHaveIssueLink = false;
-  for (let index = 0; index < finishedBlocks.length; index += 1) {
-    const block = finishedBlocks[index]!;
-    if (!hasInsight && block.includes("★ Insight")) hasInsight = true;
-    if (!mayHaveIssueLink && mayContainStandaloneIssueLink(block)) mayHaveIssueLink = true;
-    if (hasInsight && mayHaveIssueLink) break;
-  }
-  const flags: PrefixTextFlags = { hasInsight, mayHaveIssueLink };
+  const flags: PrefixTextFlags = {
+    hasInsight: finishedBlocks.some((block) => block.includes("★ Insight")),
+  };
   prefixTextFlagsByBlocks.set(finishedBlocks, flags);
   return flags;
 }
@@ -913,7 +892,6 @@ function useChatMarkdownState(
   };
   const {
     pullRequestsEnabled,
-    issuesEnabled,
     availableEditors,
     revealInFileManager,
     isMacOS,
@@ -934,27 +912,12 @@ function useChatMarkdownState(
         ? revealInFileExplorerLabelForKind(revealInFileManager, messages)
         : revealInFileExplorerLabelForOs(revealInFileManager, messages);
   const projects = useProjects();
-  const issueProjects = projects.filter((project) => project.environmentId === environmentId);
   const resolvedStreamingBlocks =
     streamingBlocks !== undefined
       ? streamingBlocks
       : isStreaming
         ? splitMarkdownStreamBlocks(text)
         : null;
-  // Only text naming a standalone tracker asks for its bindings, whose read probes the tracker.
-  const hasStandaloneIssueLink =
-    issuesEnabled &&
-    environmentId !== null &&
-    (resolvedStreamingBlocks !== null
-      ? getPrefixTextFlags(resolvedStreamingBlocks.finished).mayHaveIssueLink ||
-        mayContainStandaloneIssueLink(resolvedStreamingBlocks.tail)
-      : mayContainStandaloneIssueLink(text));
-  const issueTrackers =
-    useEnvironmentQuery(
-      hasStandaloneIssueLink && environmentId !== null
-        ? issueTrackerEnvironment.connections({ environmentId, input: {} })
-        : null,
-    ).data ?? undefined;
   const [preferredEditor] = usePreferredEditor(availableEditors);
   const preferredEditorMenuLabel = openInEditorMenuLabel(preferredEditor, messages);
   const openInPreferredEditor = useOpenInPreferredEditor(environmentId, availableEditors, cwd);
@@ -999,7 +962,6 @@ function useChatMarkdownState(
   const openChangeRequestLink = useOpenChangeRequestLink(threadRef, pullRequestPanelRef);
   const startDeferredLinkOpen = () =>
     startDeferredChangeRequestLinkOpen(pullRequestPanelRef ?? threadRef);
-  const openIssueLink = useOpenIssueLink(threadRef, pullRequestPanelRef);
   const openDeferredMarkdownLink = useOpenLink(threadRef);
   const openInSystemBrowser = useOpenInSystemBrowser(environmentId);
   const openExternalLink = (href: string) =>
@@ -1366,19 +1328,15 @@ function useChatMarkdownState(
     onRunShellCommand,
     openChangeRequestLink,
     startDeferredLinkOpen,
-    openIssueLink,
     openDeferredMarkdownLink,
     openExternalLink,
     openExternalLinkInPreview,
     openMarkdownMedia,
     projects,
-    issueProjects,
-    issueTrackers,
     linkedThreadPullRequestFor,
     resolveThreadPullRequest,
     resolvedTheme,
     pullRequestsEnabled,
-    issuesEnabled,
     skills,
     threadRef,
     updateThreadPullRequestLink,
@@ -1593,18 +1551,14 @@ const CHAT_MARKDOWN_COMPONENTS = {
       openMarkdownMedia,
       openChangeRequestLink,
       startDeferredLinkOpen,
-      openIssueLink,
       openDeferredMarkdownLink,
       linkTargetPreference,
       openExternalLink,
       openExternalLinkInPreview,
       projects,
-      issueProjects,
-      issueTrackers,
       linkedThreadPullRequestFor,
       resolveThreadPullRequest,
       pullRequestsEnabled,
-      issuesEnabled,
       updateThreadPullRequestLink,
       fileLinkChip,
       renderContextReference,
@@ -1693,18 +1647,6 @@ const CHAT_MARKDOWN_COMPONENTS = {
             projectId: threadRef ? readThreadShell(threadRef)?.projectId : undefined,
           })
         : null;
-      const issueTarget =
-        issuesEnabled && environmentId !== null && href
-          ? resolveIssueLinkTarget({
-              url: href,
-              projects: issueProjects,
-              trackers: issueTrackers,
-            })
-          : null;
-      const issuePreviewTarget =
-        issueTarget === null || environmentId === null
-          ? null
-          : { environmentId, input: issueTarget.ref };
       const isSameDocumentLink = href?.startsWith("#") ?? false;
       const onClick = props.onClick;
       const onPointerEnter = props.onPointerEnter;
@@ -1712,20 +1654,18 @@ const CHAT_MARKDOWN_COMPONENTS = {
       const preloadLinkedPanel =
         pullRequestPreviewTarget !== null
           ? preloadPullRequestDetailPanel
-          : issuePreviewTarget !== null
-            ? preloadIssueDetailPanel
-            : !isSameDocumentLink && pullRequestCandidateUrl
-              ? () => {
-                  const target = pullRequestLinkPanelTarget({
-                    url: pullRequestCandidateUrl,
-                    environmentId: environmentId ?? undefined,
-                    projectId: threadRef ? readThreadShell(threadRef)?.projectId : undefined,
-                    primaryEnvironmentId: appAtomRegistry.get(primaryEnvironmentIdAtom),
-                    lendHostProject: threadRef !== undefined,
-                  });
-                  if (target !== null) preloadPullRequestDetailPanel();
-                }
-              : undefined;
+          : !isSameDocumentLink && pullRequestCandidateUrl
+            ? () => {
+                const target = pullRequestLinkPanelTarget({
+                  url: pullRequestCandidateUrl,
+                  environmentId: environmentId ?? undefined,
+                  projectId: threadRef ? readThreadShell(threadRef)?.projectId : undefined,
+                  primaryEnvironmentId: appAtomRegistry.get(primaryEnvironmentIdAtom),
+                  lendHostProject: threadRef !== undefined,
+                });
+                if (target !== null) preloadPullRequestDetailPanel();
+              }
+            : undefined;
       const canOpenInPreview =
         canOperatePreview && Boolean(threadRef && isPreviewAvailableFor(threadRef.environmentId));
       const linkChildren = <MarkdownLinkContext value>{children}</MarkdownLinkContext>;
@@ -1784,8 +1724,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
             }
             if (
               !href ||
-              openChangeRequestLink(event, href, undefined, environmentId ?? undefined) ||
-              openIssueLink(event, href, environmentId ?? undefined, issueTrackers)
+              openChangeRequestLink(event, href, undefined, environmentId ?? undefined)
             ) {
               return;
             }
@@ -1928,31 +1867,11 @@ const CHAT_MARKDOWN_COMPONENTS = {
                 environmentId ?? undefined,
               )
             }
-            // A reference that is not a pull request may still be an issue this app can show.
             onOpenFallback={async (url) => {
-              const opened = openIssueLink(
-                {
-                  metaKey: false,
-                  ctrlKey: false,
-                  preventDefault: () => undefined,
-                  stopPropagation: () => undefined,
-                },
-                url,
-                environmentId ?? undefined,
-                issueTrackers,
-              );
-              if (!opened) await openDeferredMarkdownLink(url);
+              await openDeferredMarkdownLink(url);
             }}
-            fallback={
-              issuePreviewTarget === null ? undefined : (
-                <IssueLinkPreviewFallback originalUrl={href} target={issuePreviewTarget} />
-              )
-            }
           />
         );
-      }
-      if (issuePreviewTarget !== null) {
-        return <IssueLinkPreview link={link} originalUrl={href} target={issuePreviewTarget} />;
       }
       return <SharedTooltipTrigger render={link} label={href} />;
     }

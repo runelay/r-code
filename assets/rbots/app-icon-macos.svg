@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="rbots-silver" gradientUnits="userSpaceOnUse" x1="226" y1="216" x2="798" y2="808">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#9aa1ae"/>
+    </linearGradient>
+    <linearGradient id="rbots-slash" gradientUnits="userSpaceOnUse" x1="226" y1="216" x2="798" y2="808">
+      <stop offset="0" stop-color="#FD923E"/>
+      <stop offset="1" stop-color="#E65909"/>
+    </linearGradient>
+    <filter id="rbots-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="14"/>
+      <feOffset dy="10"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.35"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#0c0d0f" filter="url(#rbots-shadow)"/>
+  <g transform="translate(512 512) scale(0.78) translate(-512 -512)">
+    <path d="M295 732V422h90v45c25-30 65-47 110-47v84c-48 0-85 16-110 58v170Z" fill="url(#rbots-silver)"/>
+    <path d="M500 732h90l140-440h-90Z" fill="url(#rbots-slash)"/>
+  </g>
+</svg>

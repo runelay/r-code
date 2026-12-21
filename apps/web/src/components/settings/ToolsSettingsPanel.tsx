@@ -18,7 +18,7 @@ import { FoldedSettingsSection } from "./FoldedSettingsSection";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { writeAgentMcpServerOff } from "@t3tools/client-runtime/state/server";
 import { isAgentMcpServerOff, isT3McpServer } from "@t3tools/shared/agentTools";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { T, useGT, useMessages } from "gt-react";
 import { BuildingIcon, CheckIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
@@ -597,6 +597,7 @@ function McpGatewayOffRow({
   readonly environmentId: EnvironmentId;
   readonly impact: "sign-in-and-use" | "sign-in" | "use";
 }) {
+  const updateSettings = useAtomCommand(serverEnvironment.updateSettings);
   const m = useMessages();
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5 first:rounded-t-xl">
@@ -604,11 +605,11 @@ function McpGatewayOffRow({
       <Button
         variant="outline"
         size="sm"
-        render={
-          <Link to="/settings/labs" search={{ machine: environmentId }} hash="mcp-gateway-beta" />
+        onClick={() =>
+          void updateSettings({ environmentId, input: { patch: { mcpGatewayEnabled: true } } })
         }
       >
-        <T>Open Labs</T>
+        <T context="verb, enables the MCP gateway">Turn on</T>
       </Button>
     </div>
   );
@@ -678,7 +679,7 @@ function RemoveMcpServer({
         variant={compact ? "ghost" : "outline"}
         size={compact ? "icon-sm" : "sm"}
         disabled={disabled}
-        aria-label={gt`Remove ${{ server: name }} from T3 Code`}
+        aria-label={gt`Remove ${{ server: name }} from r/code`}
         onClick={() => setRemoving("confirm")}
       >
         <Trash2Icon aria-hidden />
@@ -699,13 +700,13 @@ function RemoveMcpServer({
               ) : null}
               {source === "agent" ? (
                 <T>
-                  Agents in T3 Code will stop loading this server. The original config stays in
+                  Agents in r/code will stop loading this server. The original config stays in
                   place. You can turn it back on under Found in your agents.
                 </T>
               ) : source.transport.type === "http" ? (
-                <T>T3 Code signs out unless another configuration uses this sign-in.</T>
+                <T>r/code signs out unless another configuration uses this sign-in.</T>
               ) : (
-                <T>Agents stop getting it from T3 Code.</T>
+                <T>Agents stop getting it from r/code.</T>
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -868,7 +869,7 @@ function McpGatewayServerRow({
               size="sm"
               variant="outline"
               disabled={!canEdit}
-              aria-label={gt`Turn ${{ server: server.name }} back on for agents in T3 Code`}
+              aria-label={gt`Turn ${{ server: server.name }} back on for agents in r/code`}
               onClick={() =>
                 void save({
                   environmentId,
@@ -1107,7 +1108,7 @@ function AgentMcpServerRows({
       <Button
         size="sm"
         variant="outline"
-        aria-label={gt`Turn ${{ server: name }} back on for agents in T3 Code`}
+        aria-label={gt`Turn ${{ server: name }} back on for agents in r/code`}
         disabled={!canSwitch || switchLockedReason !== undefined}
         onClick={() => {
           if (perServerUpdates) {
@@ -1136,7 +1137,7 @@ function AgentMcpServerRows({
       title={gt`Found in your agents`}
       description={
         <T>
-          Servers from your agents' own configs. Adding one copies it to T3 Code without changing
+          Servers from your agents' own configs. Adding one copies it to r/code without changing
           their files.
         </T>
       }
@@ -1316,7 +1317,7 @@ function AgentMcpServerRows({
                     render={
                       <span className="inline-flex cursor-default items-center gap-1 text-xs leading-5 text-muted-foreground" />
                     }
-                    label={gt`Already in T3 Code.`}
+                    label={gt`Already in r/code.`}
                   >
                     <CheckIcon aria-hidden className="size-3.5 shrink-0" />
                     <T context="agent MCP server already added to T3 Code">Added</T>
@@ -1329,7 +1330,7 @@ function AgentMcpServerRows({
                         className="inline-flex cursor-default items-center gap-1.5 rounded-xs text-xs leading-5 text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                       />
                     }
-                    label={gt`Uses SSE, which T3 Code doesn't support.`}
+                    label={gt`Uses SSE, which r/code doesn't support.`}
                   >
                     <span aria-hidden className="size-2 shrink-0 rounded-full bg-warning" />
                     <T context="agent MCP server uses unsupported transport">Unsupported</T>
@@ -1339,7 +1340,7 @@ function AgentMcpServerRows({
                     <Button
                       size="sm"
                       variant="outline"
-                      aria-label={gt`Add ${{ server: server.name }} to T3 Code`}
+                      aria-label={gt`Add ${{ server: server.name }} to r/code`}
                       disabled={!canAdd}
                       onClick={() => onImport(server, suggestMcpServerName(server.name, names))}
                     >

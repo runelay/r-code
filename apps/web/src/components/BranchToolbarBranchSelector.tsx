@@ -50,7 +50,6 @@ import { vcsEnvironment } from "../state/vcs";
 import { cn } from "../lib/utils";
 import { THREAD_DETAILS_PANEL_ICON_CLASS } from "./chat/threadDetailsPanelStyles";
 import { ThreadDetailsThreadPrRows } from "./chat/ThreadDetailsPrRows";
-import { ThreadDetailsThreadIssueRows } from "./chat/ThreadDetailsIssueRows";
 import { parsePullRequestReference } from "@t3tools/client-runtime/pull-request-link-input";
 import { getSourceControlPresentation } from "../sourceControlPresentation";
 import { changeRequestTermKind } from "./pullRequest/changeRequestTerm";
@@ -74,7 +73,6 @@ import {
   toBranchActionErrorMessage,
 } from "./BranchToolbar.logic";
 import {
-  ThreadLinkedIssueBadgeControl,
   ThreadPullRequestBadgeControl,
   resolveDisplayedThreadPr,
   useThreadDisplayedPullRequest,
@@ -823,7 +821,6 @@ export function BranchToolbarBranchSelector({
     branchStatusQuery.data?.sourceControlProvider,
   );
   const openPrLink = useOpenPrLink(threadRef);
-  const linkedIssues = serverThread?.issues ?? [];
 
   function selectPickerItem(itemValue: string) {
     if (itemValue === checkoutPullRequestItemValue && prReference && onCheckoutPullRequestRequest) {
@@ -979,15 +976,6 @@ export function BranchToolbarBranchSelector({
             }}
           />
         ) : null}
-        {displayMode !== "panel" && linkedIssues.length > 0 ? (
-          <ThreadLinkedIssueBadgeControl
-            render={<ComposerControl size="xs" className="min-w-0 max-w-28 shrink" />}
-            environmentId={environmentId}
-            threadRef={threadRef}
-            issues={linkedIssues}
-            onOpenList={() => useRightPanelStore.getState().open(threadRef, "pull-requests")}
-          />
-        ) : null}
         <span
           className="flex min-w-0"
           onMouseDownCapture={(event) => {
@@ -1036,7 +1024,6 @@ export function BranchToolbarBranchSelector({
             composerTarget={composerTarget}
           />
         ) : null}
-        {displayMode === "panel" ? <ThreadDetailsThreadIssueRows threadRef={threadRef} /> : null}
       </div>
     </BranchPicker>
   );

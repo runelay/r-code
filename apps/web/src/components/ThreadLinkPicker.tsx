@@ -11,13 +11,7 @@ import {
   threadPullRequestKeysEqual,
   visibleThreadPullRequests,
 } from "@t3tools/client-runtime/thread-pull-requests";
-import {
-  type EnvironmentId,
-  type ThreadId,
-  type ThreadIssueLink,
-  type ThreadPullRequestLink,
-  threadIssueKeysEqual,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId, ThreadPullRequestLink } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
 import { CheckIcon, MessageSquareIcon } from "lucide-react";
 import { T, useGT, Var } from "gt-react";
@@ -31,20 +25,6 @@ import { textDirection } from "~/textDirection";
 
 import { Command, CommandInput, CommandItem, CommandList } from "./ui/command";
 import { PickerRowContent } from "./ui/picker-row-content";
-
-function sameThreadIssues(
-  previous: readonly ThreadIssueLink[] | undefined,
-  next: readonly ThreadIssueLink[] | undefined,
-): boolean {
-  if (previous === next) return true;
-  const a = previous ?? [];
-  const b = next ?? [];
-  if (a.length !== b.length) return false;
-  return a.every((item, index) => {
-    const other = b[index];
-    return other !== undefined && threadIssueKeysEqual(item, other);
-  });
-}
 
 function sameThreadPullRequests(
   previous: readonly ThreadPullRequestLink[] | undefined,
@@ -91,8 +71,7 @@ const threadLinkPickerThreadsAtomFamily = Atom.family((environmentId: Environmen
             thread.projectId === other.projectId &&
             thread.title === other.title &&
             (thread.environmentId !== environmentId ||
-              (sameThreadIssues(thread.issues, other.issues) &&
-                sameThreadPullRequests(thread.pullRequests, other.pullRequests)))
+              sameThreadPullRequests(thread.pullRequests, other.pullRequests))
           );
         }),
     ),
@@ -100,7 +79,7 @@ const threadLinkPickerThreadsAtomFamily = Atom.family((environmentId: Environmen
   ),
 );
 
-/** Search over an environment's unarchived threads, to link one to a pull request or an issue. */
+/** Search over an environment's unarchived threads, to link one to a pull request. */
 export function ThreadLinkPicker({
   environmentId,
   pending,

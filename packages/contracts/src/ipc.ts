@@ -1125,6 +1125,27 @@ export const DesktopAppleSpeechTranscribeInputSchema = Schema.Struct({
   pcm: Schema.Uint8Array,
 });
 
+export const DesktopSpotifyTrackSchema = Schema.Struct({
+  id: Schema.String,
+  name: Schema.String,
+  artist: Schema.String,
+  album: Schema.String,
+  artworkUrl: Schema.NullOr(Schema.String),
+  durationMs: Schema.Number,
+  positionMs: Schema.Number,
+  isPlaying: Schema.Boolean,
+});
+export type DesktopSpotifyTrack = typeof DesktopSpotifyTrackSchema.Type;
+
+export const DesktopSpotifyStateSchema = Schema.Union([
+  Schema.Struct({ phase: Schema.Literals(["unavailable", "closed", "denied", "idle"]) }),
+  Schema.Struct({ phase: Schema.Literal("track"), track: DesktopSpotifyTrackSchema }),
+]);
+export type DesktopSpotifyState = typeof DesktopSpotifyStateSchema.Type;
+
+export const DesktopSpotifyCommandSchema = Schema.Literals(["playpause", "next", "previous"]);
+export type DesktopSpotifyCommand = typeof DesktopSpotifyCommandSchema.Type;
+
 export const SystemSettingsPaneSchema = Schema.Literals(["full-disk-access"]);
 export type SystemSettingsPane = typeof SystemSettingsPaneSchema.Type;
 
@@ -1301,6 +1322,12 @@ export interface DesktopBridge {
     supportedLocales: () => Promise<readonly string[]>;
     prepare: (locale: string) => Promise<DesktopAppleSpeechResult>;
     transcribe: (input: { locale: string; pcm: Uint8Array }) => Promise<DesktopAppleSpeechResult>;
+  };
+  spotify?: {
+    getState: () => Promise<DesktopSpotifyState>;
+    sendCommand: (command: DesktopSpotifyCommand) => Promise<DesktopSpotifyState>;
+    open: () => Promise<void>;
+    openAutomationSettings: () => Promise<void>;
   };
 }
 

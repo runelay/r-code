@@ -11,9 +11,6 @@ import { CircleCheckIcon, CircleDotIcon, ExternalLinkIcon, LinkIcon } from "luci
 import { isElectron } from "~/env";
 import { isTerminalFocused } from "../../lib/terminalFocus";
 import { cn } from "../../lib/utils";
-import { ISSUES_PANEL_REF, useRightPanelStore } from "../../rightPanelStore";
-import { IssueDetailPanel } from "../issue/IssueDetailPanel";
-import { readIssueListPreferences } from "../issue/issueListPreferences";
 import { PullRequestDetailPanel } from "../pullRequest/PullRequestDetailPanel";
 import { PULL_REQUEST_STATE_PRESENTATION } from "../pullRequest/pullRequestIcons";
 import { Button } from "../ui/button";
@@ -103,33 +100,6 @@ export function useOpenReferencePage(
 ): (reference: WorkflowRunReference) => (() => void) | null {
   const navigate = useNavigate();
   return (reference) => {
-    const issue = workflowReferenceIssue(reference);
-    if (issue !== null) {
-      return () => {
-        // The Issues page shows the issue its panel has open; the address keeps the list's place.
-        useRightPanelStore.getState().openIssue(ISSUES_PANEL_REF, {
-          environmentId,
-          projectId: issue.projectId,
-          tracker: issue.tracker,
-          ...(issue.host === undefined ? {} : { host: issue.host }),
-          scope: issue.scope,
-          key: issue.key,
-          ...(reference.url === null ? {} : { url: reference.url }),
-        });
-        void navigate({
-          to: "/issues",
-          search: {
-            ...readIssueListPreferences(),
-            selectedEnvironmentId: environmentId,
-            selectedProjectId: issue.projectId,
-            ...(issue.host === undefined ? {} : { selectedHost: issue.host }),
-            tracker: issue.tracker,
-            scope: issue.scope,
-            key: issue.key,
-          },
-        });
-      };
-    }
     const pullRequest = workflowReferencePullRequest(reference);
     if (pullRequest !== null) {
       return () =>
@@ -150,7 +120,7 @@ export function useOpenReferencePage(
   };
 }
 
-/** A reference opened beside its run: the Issues or Pull requests page's own view of it. */
+/** A reference opened beside its run: the Pull requests page's own view of it, or its link. */
 export function WorkflowReferencePanel({
   environmentId,
   reference,
@@ -158,16 +128,6 @@ export function WorkflowReferencePanel({
   readonly environmentId: EnvironmentId;
   readonly reference: WorkflowRunReference;
 }) {
-  const issue = workflowReferenceIssue(reference);
-  if (issue !== null) {
-    return (
-      <IssueDetailPanel
-        environmentId={environmentId}
-        reference={issue}
-        url={reference.url ?? undefined}
-      />
-    );
-  }
   const pullRequest = workflowReferencePullRequest(reference);
   if (pullRequest !== null) {
     return (
@@ -179,7 +139,7 @@ export function WorkflowReferencePanel({
       />
     );
   }
-  // A kind this client does not know yet: what the run knows of it, and where it lives.
+  // A kind with no view of its own here: what the run knows of it, and where it lives.
   return (
     <div className="space-y-2 p-4">
       <h3 className="text-base font-semibold break-words">

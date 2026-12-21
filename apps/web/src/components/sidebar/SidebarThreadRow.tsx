@@ -3,6 +3,7 @@ import { useSharedThreadPullRequestBadge } from "~/state/pullRequests";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import { asLaunchingThread } from "@t3tools/client-runtime/state/thread-inbox";
 import { ThreadHoverCard, ThreadHoverCardTrigger } from "../ThreadHoverCard";
+import { ThreadQuestionCard, threadAsksQuestion } from "../ThreadQuestionCard";
 import { ThreadTerminalStatusButton } from "../ThreadStatusIndicators";
 import { discardComposerDraft } from "../../lib/discardComposerDraft";
 import { formatWorktreePathForDisplay } from "../../worktreeCleanup";
@@ -128,7 +129,6 @@ import {
 } from "../Sidebar.logic";
 import { resolveLocalCheckoutBranchMismatch } from "../BranchToolbar.logic";
 import {
-  ThreadLinkedIssueBadgeControl,
   ThreadPullRequestBadgeControl,
   ThreadPullRequestsMiniList,
   ThreadWorktreeIndicator,
@@ -950,7 +950,7 @@ type SidebarThreadRowProps = {
   onUnpin: (threadRef: ScopedThreadRef) => void;
   onAcknowledgeWoke: (threadRef: ScopedThreadRef, visitedAt: string) => void;
   onFileDropThreads?: ((threadRef: ScopedThreadRef, files: File[]) => void) | undefined;
-  /** A sample row in the layout editor: no live git, pull request or issue lookups, no hover card. */
+  /** A sample row in the layout editor: no live git or pull request lookups, no hover card. */
   preview?: boolean | undefined;
 };
 
@@ -1158,7 +1158,15 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     : formatModelSlugName(thread.modelSelection.model);
 
   const projectIconFallbacks = props.projectIconFallbacks ?? [];
-  const detailsTooltip = (
+  const asking = threadAsksQuestion(thread);
+  const detailsTooltip = asking ? (
+    <ThreadQuestionCard
+      key={threadKey}
+      threadRef={threadRef}
+      title={thread.title}
+      asksItself={thread.hasPendingUserInput}
+    />
+  ) : (
     <SidebarThreadTooltip
       thread={checkoutThread}
       project={props.project}
@@ -1460,28 +1468,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         side="right"
       />
     ) : null;
-  // The line folds on rows with no issues, so the badge must stay null outside the component.
-  const issueBadge =
-    (thread.issues?.length ?? 0) > 0 ? (
-      <ThreadLinkedIssueBadgeControl
-        render={
-          <InlineButton
-            // Starts from the old capped width (icon and 4rem of key) and grows only into room the
-            // line's text (grow-[100]) leaves over, so a long key never squeezes a label.
-            className="min-w-0 max-w-max shrink basis-[4.875rem] grow"
-          />
-        }
-        environmentId={thread.environmentId}
-        threadRef={threadRef}
-        issues={thread.issues ?? []}
-        liveStatus={leaseLiveStatus}
-        onOpenList={openLinkedItems}
-        side="right"
-        onActivate={() => {
-          if (!props.isRouteThread) onThreadActivate(threadRef);
-        }}
-      />
-    ) : null;
   const terminalStatusIcon = (
     <ThreadTerminalStatusButton
       threadRef={threadRef}
@@ -1701,7 +1687,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       case "pullRequest":
         return prBadge;
       case "issues":
-        return issueBadge;
+        return null;
       case "agents":
         return (
           <span aria-hidden className="pointer-events-none inline-flex shrink-0 items-center gap-1">
@@ -1942,6 +1928,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         ) : null}
         <ThreadHoverCardTrigger
           card={detailsTooltip}
+          asking={asking}
           disabled={isRenaming || snoozeMenuOpen || sortable?.isDragging || props.preview}
           render={
             <div
@@ -2012,7 +1999,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             {pinIndicator}
             {hostPressureIcon}
             {multiline || !shows("terminals") ? null : terminalStatusIcon}
-            {multiline || !shows("issues") ? null : issueBadge}
             {isRegeneratingTitle ? (
               <span role="status" className="sr-only">
                 <T>Regenerating title</T>
@@ -2183,6 +2169,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     >
       <ThreadHoverCardTrigger
         card={detailsTooltip}
+        asking={asking}
         disabled={isRenaming || snoozeMenuOpen || sortable?.isDragging || props.preview}
         render={
           <div

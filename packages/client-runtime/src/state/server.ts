@@ -1552,6 +1552,18 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:agent-mcp-servers",
       tag: WS_METHODS.toolsAgentMcpServers,
     }),
+    runelayList: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:runelay-list",
+      tag: WS_METHODS.runelayList,
+    }),
+    runelayRead: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:runelay-read",
+      tag: WS_METHODS.runelayRead,
+    }),
+    runelayGraph: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:runelay-graph",
+      tag: WS_METHODS.runelayGraph,
+    }),
     mcpGatewaySignInStart: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:mcp-gateway-sign-in-start",
       tag: WS_METHODS.mcpGatewaySignInStart,

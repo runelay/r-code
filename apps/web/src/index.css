@@ -271,6 +271,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --color-info-foreground: var(--info-foreground);
   --color-info: var(--info);
   --color-guest: var(--guest);
+  --color-question: var(--question);
   --color-guest-foreground: var(--guest-foreground);
   --color-guest-surface: var(--guest-surface);
   --color-destructive-foreground: var(--destructive-foreground);
@@ -315,6 +316,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
+  --radius-composer: 1.125rem;
+  --radius-tile: 27.5%;
   @keyframes skeleton {
     /* The single loading-bar breath used by every skeleton: one opacity pulse
        per container, stepped so however many bars sit under it, the compositor
@@ -1244,6 +1247,9 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   color-scheme: light;
   --radius: 0.5rem;
   --background: var(--color-zinc-25);
+  --app-shell: var(--color-zinc-100);
+  --sidebar-panel: var(--color-zinc-50);
+  --composer-input-surface: var(--color-white);
   --app-chrome-background: var(--background);
   --toolbar-background: var(--app-chrome-background);
   --toolbar-foreground: var(--foreground);
@@ -1257,7 +1263,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --card-foreground: var(--color-zinc-900);
   --popover: var(--color-white);
   --popover-foreground: var(--color-zinc-900);
-  --primary: oklch(0.488 0.217 264);
+  --primary: #bb3f00;
   --primary-foreground: var(--color-white);
   --secondary: var(--color-zinc-50);
   --secondary-foreground: var(--color-zinc-800);
@@ -1290,6 +1296,10 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --read-aloud-word: color-mix(in srgb, var(--info) 32%, transparent);
   /* Messages from a guest link, and the sidebar Request status. */
   --guest: var(--color-fuchsia-500);
+  --question: var(--color-indigo-500);
+  --runelay-ink: #0c0d0f;
+  --runelay-silver: #9aa1ae;
+  --runelay-reader-inset: calc(min(34rem, 50%) + 1.75rem);
   --guest-foreground: var(--color-fuchsia-600);
   --guest-surface: color-mix(in srgb, var(--guest) 14%, var(--message-surface));
   --success: var(--color-emerald-500);
@@ -1319,17 +1329,21 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
 
   @variant dark {
     color-scheme: dark;
-    /* The canvas is true black, matching the sidebar. Raised surfaces keep the tone they had
-       over neutral-950, so cards, popovers, and the composer still lift. Borders and hover
-       states provide separation without milky gray fills. */
-    --background: #000;
+    /* The shell and sidebar are true black; the canvas is a rounded panel one step above it.
+       Raised surfaces keep the tone they had over neutral-950, so cards, popovers, and the
+       composer still lift. */
+    --background: #131415;
+    --app-shell: #050606;
+    --sidebar-panel: #0e0e0f;
+    --composer-input-surface: #1e1f21;
     --surface-raised: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
     --foreground: var(--color-neutral-100);
     --card: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
     --card-foreground: var(--color-neutral-100);
     --popover: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
     --popover-foreground: var(--color-neutral-100);
-    --primary: oklch(0.571 0.21 264);
+    --primary: #fd923e;
+    --primary-foreground: #0c0c0d;
     --secondary: --alpha(var(--color-white) / 3%);
     --secondary-foreground: var(--color-neutral-100);
     --muted: --alpha(var(--color-white) / 3%);
@@ -1348,6 +1362,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     --read-aloud-block: color-mix(in srgb, var(--info) 22%, transparent);
     --read-aloud-word: color-mix(in srgb, var(--info) 55%, transparent);
     --guest-foreground: var(--color-fuchsia-300);
+    --question: var(--color-indigo-300);
     --success-foreground: var(--color-emerald-400);
     --warning-foreground: var(--color-amber-400);
     --warning-surface: color-mix(in srgb, var(--warning) 16%, transparent);
@@ -1388,9 +1403,9 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --sidebar-stage-fade: var(--sidebar);
 
   @variant dark {
-    --background: #000;
+    --background: #050606;
     --foreground: #f1f3f7;
-    --card: #000;
+    --card: #050606;
     --card-foreground: var(--foreground);
     --accent: #191a1d;
     --accent-foreground: #f7f9ff;
@@ -1507,6 +1522,7 @@ html[data-theme-id]:not([data-theme-id=""]) {
   --input: var(--app-theme-input);
   --ring: var(--app-theme-focus);
   --sidebar: var(--app-theme-sidebar);
+  --app-shell: var(--app-theme-sidebar);
   --sidebar-foreground: var(--app-theme-sidebar-foreground);
   --sidebar-muted-foreground: var(--app-theme-sidebar-muted-foreground);
   --sidebar-control-surface: var(--app-theme-sidebar-control-surface);
@@ -1699,6 +1715,7 @@ html[data-theme-id] [data-app-sidebar] {
   --border: var(--app-theme-border);
   --input: var(--app-theme-input);
   --sidebar: var(--app-theme-sidebar);
+  --app-shell: var(--app-theme-sidebar);
   --sidebar-foreground: var(--app-theme-sidebar-foreground);
   --sidebar-muted-foreground: var(--app-theme-sidebar-muted-foreground);
   --sidebar-control-surface: var(--app-theme-sidebar-control-surface);
@@ -2927,4 +2944,165 @@ code {
 
 .messages-timeline-scroll:focus-visible {
   outline: none;
+}
+
+[data-composer-variant] [data-chat-composer-surface] {
+  border-radius: 1.125rem;
+}
+
+[data-composer-variant] [data-chat-composer-footer] {
+  color: var(--foreground);
+}
+
+[data-composer-variant]
+  [data-chat-composer-footer]
+  :is([data-chat-composer-footer-controls], div)
+  > button {
+  color: var(--foreground);
+}
+
+[data-composer-variant="thread"] {
+  --chat-composer-glass-surface: var(--composer-input-surface) !important;
+}
+
+[data-composer-variant="thread"]
+  [data-chat-composer-footer]
+  :is([data-composer-send-slot] > button, [data-composer-stop]) {
+  border-radius: 0.5rem;
+}
+
+[data-composer-variant="home"] [data-chat-composer-surface] {
+  padding: 0.25rem;
+}
+
+[data-composer-variant="home"] [data-chat-composer-surface] > :not([data-chat-composer-footer]) {
+  background: var(--composer-input-surface);
+}
+
+[data-composer-variant="home"] [data-chat-composer-surface] > :first-child {
+  border-start-start-radius: 0.875rem;
+  border-start-end-radius: 0.875rem;
+}
+
+[data-composer-variant="home"] [data-chat-composer-surface] > :has(+ [data-chat-composer-footer]) {
+  border-end-start-radius: 0.875rem;
+}
+
+[data-composer-variant="home"]
+  [data-chat-composer-surface]
+  > :last-child:not([data-chat-composer-footer]) {
+  border-end-start-radius: 0.875rem;
+  border-end-end-radius: 0.875rem;
+}
+
+[data-composer-variant="home"] [data-chat-composer-surface] > [data-chat-composer-footer] {
+  position: relative;
+  min-height: 2.125rem;
+  padding: 0 0 0 0.5rem;
+}
+
+[data-composer-variant="home"] [data-chat-composer-footer] [data-chat-composer-actions] {
+  position: static;
+}
+
+[data-composer-variant="home"]
+  [data-chat-composer-footer]:has([data-composer-send-slot])
+  [data-chat-composer-actions] {
+  padding-inline-end: 3.25rem;
+}
+
+[data-composer-variant="home"] [data-chat-composer-footer] [data-composer-send-slot] {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  z-index: 1;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.625rem;
+}
+
+[data-composer-variant="home"] [data-chat-composer-footer] [data-composer-send-slot]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block-end: 2.125rem;
+  inset-inline-end: 0;
+  width: 56px;
+  height: 14px;
+  background: var(--app-shell);
+  clip-path: path(
+    "M9.27 14 A5 5 0 0 0 13.67 11.37 A14 14 0 0 1 26 4 H52 C54.2 4 56 2.2 56 0 V14 Z"
+  );
+  pointer-events: none;
+}
+
+[data-composer-variant="home"] [data-chat-composer-footer] [data-composer-send-slot] > button {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.625rem;
+  scale: 1;
+}
+
+[data-composer-variant="home"]
+  [data-chat-composer-footer]
+  [data-composer-send-slot]
+  > button:disabled {
+  background: var(--background);
+}
+
+[data-chat-composer-context-slot] [data-slot="composer-context-strip"] {
+  padding-inline: 0;
+  color: var(--foreground);
+}
+
+[data-chat-composer-context-slot]
+  [data-slot="composer-context-strip"]
+  :is(button, button span, svg) {
+  color: var(--foreground);
+}
+
+[data-chat-composer-context-slot] .lucide-folder {
+  fill: currentColor;
+}
+
+[data-chat-composer-context-slot] [data-slot="composer-context-strip"] > * {
+  flex: 0 1 auto;
+  margin-inline-start: 0;
+}
+
+[data-chat-composer-footer]:has([data-chat-composer-context-slot]:not(:empty))
+  [data-chat-composer-actions] {
+  flex: 0 1 auto;
+}
+
+[data-chat-composer-context-slot] [data-composer-label-motion] {
+  max-width: 7.5rem;
+}
+
+[data-chat-composer-context-slot] [data-composer-shortcut="composer.host"] [data-composer-label] {
+  display: none;
+}
+
+[data-chat-composer-context-slot] [data-slot="separator"] {
+  display: none;
+}
+
+@layer base {
+  :where(
+    a[href],
+    button,
+    summary,
+    select,
+    label:has(input:is([type="checkbox"], [type="radio"])),
+    input:is([type="checkbox"], [type="radio"], [type="file"], [type="color"]),
+    [role="button"],
+    [role="tab"],
+    [role="option"],
+    [role="switch"],
+    [role="checkbox"],
+    [role="radio"],
+    [role^="menuitem"]
+  ):not(:disabled, [aria-disabled="true"], [data-disabled]) {
+    cursor: pointer;
+  }
 }

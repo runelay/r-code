@@ -11,7 +11,6 @@ import { flushSync } from "react-dom";
 import {
   CircleAlertIcon,
   ArchiveIcon,
-  FlaskConicalIcon,
   BotIcon,
   PlugIcon,
   createLucideIcon,
@@ -56,6 +55,7 @@ import {
   SidebarMenuItem,
   SidebarInput,
 } from "../ui/sidebar";
+import { SettingsTile, type SettingsTileTint } from "./SettingsTile";
 import { scrollToSettingsTarget } from "./settingsLayout";
 import { useSettingsSectionPrefetch } from "./useSettingsSectionPrefetch";
 import {
@@ -122,9 +122,34 @@ const SETTINGS_SECTION_ICONS: Readonly<
   "/settings/access": ShieldCheckIcon,
   "/settings/secrets": KeyRoundIcon,
   "/settings/maintenance": WrenchIcon,
-  "/settings/labs": FlaskConicalIcon,
   "/settings/about": InfoIcon,
   "/settings/archived": ArchiveIcon,
+};
+
+const SETTINGS_SECTION_TINTS: Readonly<Record<SettingsPath, SettingsTileTint>> = {
+  "/settings/general": "graphite",
+  "/settings/diagnostics": "slate",
+  "/settings/voice": "pink",
+  "/settings/appearance": "purple",
+  "/settings/chat": "green",
+  "/settings/diffs": "orange",
+  "/settings/projects": "blue",
+  "/settings/keybindings": "slate",
+  "/settings/snap-shot": "teal",
+  "/settings/providers": "orange",
+  "/settings/tools": "indigo",
+  "/settings/threads": "green",
+  "/settings/browser": "blue",
+  "/settings/devices": "slate",
+  "/settings/scheduled-tasks": "red",
+  "/settings/source-control": "orange",
+  "/settings/worktrees": "teal",
+  "/settings/connections": "indigo",
+  "/settings/access": "blue",
+  "/settings/secrets": "amber",
+  "/settings/maintenance": "graphite",
+  "/settings/about": "graphite",
+  "/settings/archived": "amber",
 };
 
 // Detail pages without a nav entry highlight the page that links to them.
@@ -138,8 +163,7 @@ function scrollResultIntoView(row: HTMLElement | null) {
 }
 
 function SettingsSectionIcon({ to }: { to: SettingsPath }) {
-  const Icon = SETTINGS_SECTION_ICONS[to];
-  return <Icon className="size-4 shrink-0 text-(--sidebar-icon-color)" />;
+  return <SettingsTile icon={SETTINGS_SECTION_ICONS[to]} tint={SETTINGS_SECTION_TINTS[to]} />;
 }
 
 export function SettingsSidebarNav({ pathname }: { pathname: string }) {
@@ -528,7 +552,6 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                       <div role="group" aria-labelledby={`settings-nav-group-${index}`}>
                         <SidebarMenu>
                           {group.paths.map((to) => {
-                            const Icon = SETTINGS_SECTION_ICONS[to];
                             const isActive = activePath === to || activePath.startsWith(`${to}/`);
                             return (
                               <SidebarMenuItem key={to}>
@@ -540,7 +563,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
                                   onFocus={() => preloadSection(to)}
                                   onClick={() => handleSectionClick(to)}
                                 >
-                                  <Icon />
+                                  <SettingsSectionIcon to={to} />
                                   <span
                                     className={cn(
                                       "truncate",

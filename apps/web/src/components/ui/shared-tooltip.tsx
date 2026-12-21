@@ -46,6 +46,7 @@ interface SharedTooltipContent {
   readonly sideOffset?: number;
   readonly collisionAvoidance?: ComponentProps<typeof TooltipPopup>["collisionAvoidance"];
   readonly holdPositionOnExit?: boolean;
+  readonly openDelay?: number;
   readonly variant?: TooltipVariant;
   readonly className?: string;
 }
@@ -204,7 +205,7 @@ export function SharedTooltipProvider({ children }: { children: ReactNode }) {
         const next = pending.current;
         pending.current = null;
         if (next) commit(next);
-      }, OPEN_DELAY_MS);
+      }, content.openDelay ?? OPEN_DELAY_MS);
     };
     const hover: SharedTooltipApi["hover"] = (anchor, content, onHover) => {
       hovered.current.set(anchor, { content, onHover });
@@ -568,6 +569,7 @@ export function SharedTooltipTrigger({
   sideOffset,
   collisionAvoidance,
   holdPositionOnExit = false,
+  openDelay,
   variant,
   className,
   disabled,
@@ -580,6 +582,7 @@ export function SharedTooltipTrigger({
   sideOffset?: SharedTooltipContent["sideOffset"];
   collisionAvoidance?: SharedTooltipContent["collisionAvoidance"];
   holdPositionOnExit?: boolean;
+  openDelay?: number | undefined;
   variant?: SharedTooltipContent["variant"];
   className?: SharedTooltipContent["className"];
   disabled?: boolean | undefined;
@@ -594,6 +597,7 @@ export function SharedTooltipTrigger({
       holdPositionOnExit,
       ...(align ? { align } : {}),
       ...(sideOffset === undefined ? {} : { sideOffset }),
+      ...(openDelay === undefined ? {} : { openDelay }),
       ...(variant ? { variant } : {}),
       ...(className ? { className } : {}),
     },

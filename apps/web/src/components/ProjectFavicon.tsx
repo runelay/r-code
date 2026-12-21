@@ -11,7 +11,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { projectFaviconCache } from "../assets/projectFaviconCache";
 import { projectFaviconUrlAtom, refreshProjectFaviconUrl } from "../state/assets";
 import { deriveProjectIdentity } from "../projectIdentity";
-import { projectIconColorClassName } from "../projectIconColors";
+import { projectIconTileClassName } from "../projectIconColors";
 import { ProjectMonogram } from "./ProjectMonogram";
 import { observeIntersection } from "~/lib/observeIntersection";
 import { cn } from "~/lib/utils";
@@ -63,17 +63,21 @@ function renderExplicitProjectIcon(
     );
   }
   if (icon?.kind === "lucide") {
-    const colorClassName = projectIconColorClassName(icon.color);
-    const iconClassName = cn(
-      "inline-flex size-3.5 shrink-0 items-center justify-center",
-      colorClassName,
-      className,
-    );
     return (
-      <span aria-hidden="true" className={iconClassName}>
-        <Suspense fallback={<DynamicProjectIconFallback />}>
-          <LucideProjectIcon name={icon.name} className={cn("size-full", colorClassName)} />
-        </Suspense>
+      <span
+        aria-hidden="true"
+        className={cn("inline-flex size-3.5 shrink-0 items-center justify-center", className)}
+      >
+        <span
+          className={cn(
+            "flex size-full items-center justify-center rounded-tile",
+            projectIconTileClassName(icon.color),
+          )}
+        >
+          <Suspense fallback={<DynamicProjectIconFallback />}>
+            <LucideProjectIcon name={icon.name} className="size-2/3 text-white" />
+          </Suspense>
+        </span>
       </span>
     );
   }

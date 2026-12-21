@@ -1971,7 +1971,7 @@ function RunLayer({
 }
 
 /**
- * A linked item in the Issues, Pull requests or chat view's own panel, over the question it
+ * A linked item in the Pull requests or chat view's own panel, over the question it
  * belongs to, with the way back above it.
  */
 function LinkedViewer({

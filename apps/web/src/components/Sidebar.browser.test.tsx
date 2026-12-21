@@ -18,7 +18,6 @@ import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell
 import {
   DEFAULT_CLIENT_SETTINGS,
   EnvironmentId,
-  IssueTrackerKind,
   ProjectId,
   ProviderInstanceId,
   SourceControlProviderKind,
@@ -1299,27 +1298,13 @@ describe("sidebar thread card layout", () => {
               stack: null,
             },
           ],
-          issues: [
-            {
-              tracker: IssueTrackerKind.make("linear"),
-              host: "linear.app",
-              scope: "example",
-              key: "ABCDE-1234",
-              projectId: shortProject.id,
-              url: "https://linear.app/example/issue/ABCDE-1234",
-              source: "manual" as const,
-              linkedAt: "2026-01-01T00:00:00.000Z",
-              displayKey: "ABCDE-1234",
-              title: "Login redirect loops",
-            },
-          ],
         }),
       });
     vi.mocked(useThreadRunningTerminalIds).mockImplementation(({ threadId }) =>
       threadId === ThreadId.make("thread-linked") ? RUNNING_TERMINALS : [],
     );
     stack.defer(() => vi.mocked(useThreadRunningTerminalIds).mockRestore());
-    // A server config is what lets rows show linked pull requests and issues.
+    // A server config is what lets rows show linked pull requests.
     vi.mocked(useServerConfigEnvironmentIds).mockReturnValue(new Set([environmentId, remoteId]));
     vi.mocked(useProjects).mockReturnValue([shortProject, longProject]);
     vi.mocked(useQuietThreadShells).mockReturnValue(states.map(thread));
@@ -1361,34 +1346,6 @@ describe("sidebar thread card layout", () => {
         ("reserved" in row ? row.reserved : heights)[index],
       );
       expect(overflowingParts(card), state).toEqual([]);
-      const issueKey = card.querySelector<HTMLElement>(
-        '[aria-label^="Issue ABCDE-1234"] span > span',
-      );
-      if (issueKey) {
-        const button = issueKey.closest("button")!;
-        const siblings = [...button.parentElement!.children].filter((child) => child !== button);
-        // Past its old 64px cap (78px with the icon) the key takes only room the line's other
-        // text leaves over.
-        const grown = button.getBoundingClientRect().width / scale - 78;
-        const clippedText = siblings.filter(
-          (child) =>
-            child.classList.contains("basis-0") &&
-            [child, ...child.querySelectorAll("*")].some(
-              (node) => node.scrollWidth > node.clientWidth,
-            ),
-        );
-        if (clippedText.length > 0)
-          expect(grown, `${state}: issue key took a label's room`).toBeLessThan(1.5);
-        // And it is clipped only when it got at least the spacers' share of that room.
-        if (issueKey.scrollWidth > issueKey.clientWidth) {
-          const freeRoom = siblings
-            .filter((child) => child.classList.contains("flex-1"))
-            .reduce((sum, child) => sum + child.getBoundingClientRect().width / scale, 0);
-          expect(freeRoom, `${state}: issue key clipped beside free room`).toBeLessThanOrEqual(
-            Math.max(grown, 0) + 1,
-          );
-        }
-      }
       if ("top" in layout && layout.top.at(-1) === "time") {
         const inlineTime = card.querySelector(":scope > div:first-child > .tabular-nums");
         expect(inlineTime, `${state}: time outside the status slot`).toBeNull();

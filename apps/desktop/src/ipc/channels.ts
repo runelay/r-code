@@ -149,6 +149,10 @@ export const CHECK_SYSTEM_PERMISSION_CHANNEL = "desktop:check-system-permission"
 export const APPLE_SPEECH_AVAILABLE_CHANNEL = "desktop:apple-speech-available";
 export const APPLE_SPEECH_PREPARE_CHANNEL = "desktop:apple-speech-prepare";
 export const APPLE_SPEECH_TRANSCRIBE_CHANNEL = "desktop:apple-speech-transcribe";
+export const SPOTIFY_GET_STATE_CHANNEL = "desktop:spotify-get-state";
+export const SPOTIFY_SEND_COMMAND_CHANNEL = "desktop:spotify-send-command";
+export const SPOTIFY_OPEN_CHANNEL = "desktop:spotify-open";
+export const SPOTIFY_OPEN_AUTOMATION_SETTINGS_CHANNEL = "desktop:spotify-open-automation-settings";
 
 export const PREVIEW_RECORDING_INPUT_CHANNEL = "desktop:preview-recording-input";
 

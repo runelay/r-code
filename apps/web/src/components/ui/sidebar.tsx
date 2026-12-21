@@ -1,4 +1,5 @@
 import { mergeProps } from "@base-ui/react/merge-props";
+import { WorkspaceTabStrip } from "../WorkspaceTabStrip";
 import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 import { useStableCallback } from "~/hooks/useStableCallback";
@@ -33,6 +34,7 @@ import { announceSidebarVisibility } from "~/lib/accessibilityAnnouncements";
 const SIDEBAR_WIDTH = "16rem";
 const SIDEBAR_WIDTH_MOBILE = "calc(100vw - var(--spacing) * 3)";
 const SIDEBAR_WIDTH_ICON = "3rem";
+const COLLAPSED_RAIL_WIDTH_PX = 48;
 const SIDEBAR_RESIZE_DEFAULT_MIN_WIDTH = 16 * 16;
 const SIDEBAR_COLLAPSE_DRAG_RATIO = 0.75;
 
@@ -407,7 +409,7 @@ function Sidebar({
           className={cn(
             "relative w-(--sidebar-width) bg-transparent",
             "[[data-panel-animations=true]_&]:transition-[width] [[data-panel-animations=true]_&]:[transition-duration:var(--panel-animation-duration)] [[data-panel-animations=true]_&]:ease-out",
-            "group-data-[collapsible=offcanvas]:w-0",
+            "group-data-[collapsible=offcanvas]:w-(--sidebar-width-icon)",
             "group-data-[side=right]:rotate-180",
             variant === "floating" || variant === "inset"
               ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]"
@@ -424,7 +426,7 @@ function Sidebar({
               : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
             variant === "floating" || variant === "inset"
               ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
-              : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l",
+              : "group-data-[collapsible=icon]:w-(--sidebar-width-icon)",
             className,
           )}
           data-slot="sidebar-container"
@@ -523,7 +525,7 @@ function SidebarRestoreHandle({ options }: { options: SidebarResolvedResizableOp
         const width = clampSidebarWidth(nextWidth, options);
         container.style.left = restorePending ? "0px" : `${-width}px`;
         for (const element of [container, gap]) {
-          element.style.width = `${restorePending || element === container ? width : 0}px`;
+          element.style.width = `${restorePending || element === container ? width : COLLAPSED_RAIL_WIDTH_PX}px`;
           element.style.transitionDuration = "0ms";
         }
         return width;
@@ -548,7 +550,7 @@ function SidebarRestoreHandle({ options }: { options: SidebarResolvedResizableOp
   const { ref: handleRef, ...drag } = resize;
   return (
     <div
-      className="fixed top-1/2 left-[8px] z-41 h-16 w-[16px] -translate-y-1/2 [-webkit-app-region:no-drag]"
+      className="fixed top-1/2 left-(--sidebar-width-icon) z-41 h-16 w-[16px] -translate-y-1/2 [-webkit-app-region:no-drag]"
       data-slot="sidebar-restore-edge"
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") setNear(true);
@@ -627,7 +629,7 @@ function SidebarRail({
       widthTargets.forEach((element) => {
         element.style.setProperty(
           "width",
-          `${collapsePending && element !== sidebarContainer ? 0 : value}px`,
+          `${collapsePending && element !== sidebarContainer ? COLLAPSED_RAIL_WIDTH_PX : value}px`,
         );
       });
       // Match the offcanvas left offset so releasing a drag cannot restart the slide.
@@ -775,17 +777,25 @@ function SidebarInput({ className, ...props }: Omit<InputProps, "unstyled" | "va
   );
 }
 
-function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
+function SidebarInset({ className, children, ...props }: React.ComponentProps<"main">) {
   return (
     <main
       className={cn(
-        "relative flex min-w-0 w-full flex-1 flex-col bg-background surface-grain",
-        "md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ms-2 md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ms-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm/5",
+        "relative flex min-w-0 w-full flex-1 flex-col bg-(--app-shell)",
+        "md:p-2 md:pt-0 md:peer-data-[slot=sidebar]:ps-0",
         className,
       )}
       data-slot="sidebar-inset"
       {...props}
-    />
+    >
+      <WorkspaceTabStrip />
+      <div
+        className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background surface-grain [--workspace-titlebar-content-left:var(--workspace-gutter-start)] md:rounded-xl"
+        data-slot="sidebar-inset-panel"
+      >
+        {children}
+      </div>
+    </main>
   );
 }
 

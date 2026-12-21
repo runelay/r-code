@@ -676,6 +676,7 @@ function useLabelsOverflow(): readonly [
       needed += stripGap * Math.max(0, groups - 1);
       const range = document.createRange();
       for (const label of current.querySelectorAll<HTMLElement>("[data-composer-label]")) {
+        if (getComputedStyle(label).display === "none") continue;
         needed += Math.max(0, labelTextWidth(label, range) - label.getBoundingClientRect().width);
       }
       const nextOverflows = resolveContextStripLabelsCompact({

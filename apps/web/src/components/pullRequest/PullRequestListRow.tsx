@@ -91,8 +91,7 @@ export function PullRequestRowLines({
         className={cn(
           "flex min-w-0 items-center gap-1.5",
           // A narrow list gives the title its own line or two; the number and signals follow it.
-          page &&
-            "@max-md/issue-list:flex-wrap @max-md/issue-list:gap-y-1 @max-md/pr-list:flex-wrap @max-md/pr-list:gap-y-1",
+          page && "@max-md/pr-list:flex-wrap @max-md/pr-list:gap-y-1",
         )}
       >
         {page ? null : number}
@@ -100,7 +99,7 @@ export function PullRequestRowLines({
           className={cn(
             "min-w-0 truncate text-sm",
             page &&
-              "@max-md/issue-list:w-full @max-md/issue-list:line-clamp-2 @max-md/issue-list:whitespace-normal @max-md/issue-list:wrap-anywhere @max-md/pr-list:w-full @max-md/pr-list:line-clamp-2 @max-md/pr-list:whitespace-normal @max-md/pr-list:wrap-anywhere",
+              "@max-md/pr-list:w-full @max-md/pr-list:line-clamp-2 @max-md/pr-list:whitespace-normal @max-md/pr-list:wrap-anywhere",
           )}
           dir={textDirection(title)}
         >

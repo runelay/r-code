@@ -587,6 +587,7 @@ export interface ChatComposerProps {
   onComposerOverlayHeightChange: (height: number) => void;
   /** The new-thread strip names the permissions, so the controls row hides its chip. */
   permissionsShownInStrip: boolean;
+  contextSlotRef?: (element: HTMLDivElement | null) => void;
 
   promptRef: React.RefObject<string>;
   composerImagesRef: React.RefObject<ComposerImageAttachment[]>;
@@ -5438,7 +5439,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     "hidden sm:flex",
                 )}
               >
-                {composerAttachButton ? <div className="me-2">{composerAttachButton}</div> : null}
+                {composerAttachButton ? <div className="me-1">{composerAttachButton}</div> : null}
+                <div
+                  ref={props.contextSlotRef}
+                  data-chat-composer-context-slot="true"
+                  className="flex min-w-0 flex-1 items-center empty:hidden"
+                />
                 {keys.length > 0 ? (
                   <Button
                     type="button"

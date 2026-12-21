@@ -49,6 +49,13 @@ import {
   ChatGptHandoffState,
 } from "./providerSetup.ts";
 import * as Schema from "effect/Schema";
+import {
+  RunelayDocument,
+  RunelayGraph,
+  RunelayList,
+  RunelayListInput,
+  RunelayReadInput,
+} from "./runelay.ts";
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
 import * as RpcMiddleware from "effect/rpc/RpcMiddleware";
@@ -649,6 +656,9 @@ export const WS_METHODS = {
   serverRefreshProviders: "server.refreshProviders",
   toolsList: "tools.list",
   toolsAgentMcpServers: "tools.agentMcpServers",
+  runelayList: "runelay.list",
+  runelayRead: "runelay.read",
+  runelayGraph: "runelay.graph",
   serverGetProviderRuntimeModeLimits: "server.getProviderRuntimeModeLimits",
   serverUpdateProvider: "server.updateProvider",
   serverUpdateServer: "server.updateServer",
@@ -1033,6 +1043,24 @@ const WsToolsListRpc = Rpc.make(WS_METHODS.toolsList, {
 const WsToolsAgentMcpServersRpc = Rpc.make(WS_METHODS.toolsAgentMcpServers, {
   payload: Schema.Struct({}),
   success: AgentMcpServers,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsRunelayListRpc = Rpc.make(WS_METHODS.runelayList, {
+  payload: RunelayListInput,
+  success: RunelayList,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsRunelayReadRpc = Rpc.make(WS_METHODS.runelayRead, {
+  payload: RunelayReadInput,
+  success: RunelayDocument,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsRunelayGraphRpc = Rpc.make(WS_METHODS.runelayGraph, {
+  payload: Schema.Struct({}),
+  success: RunelayGraph,
   error: EnvironmentAuthorizationError,
 });
 
@@ -2798,6 +2826,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsServerRefreshProvidersRpc,
   WsToolsListRpc,
   WsToolsAgentMcpServersRpc,
+  WsRunelayListRpc,
+  WsRunelayReadRpc,
+  WsRunelayGraphRpc,
   WsServerUpdateProviderRpc,
   WsProviderConsumeResetCreditRpc,
   WsProviderAuthStartRpc,

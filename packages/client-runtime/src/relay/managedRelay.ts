@@ -108,9 +108,9 @@ export const ManagedRelayRequestAction = Schema.Literals([
   "unregister relay mobile device",
   "register relay live activity",
   "read relay agent activity snapshot",
-  "read linked T3 Chat account",
-  "start T3 Chat linking",
-  "unlink T3 Chat account",
+  "read linked r/code Chat account",
+  "start r/code Chat linking",
+  "unlink r/code Chat account",
   "list relay host requests",
   "approve relay host request",
   "reject relay host request",
@@ -130,9 +130,9 @@ export const ManagedRelayRequestActivity = Schema.Literals([
   "Relay mobile device unregistration",
   "Relay Live Activity registration",
   "Relay agent activity snapshot",
-  "Relay T3 Chat link lookup",
-  "Relay T3 Chat link request",
-  "Relay T3 Chat unlinking",
+  "Relay r/code Chat link lookup",
+  "Relay r/code Chat link request",
+  "Relay r/code Chat unlinking",
   "Relay host request listing",
   "Relay host request approval",
   "Relay host request rejection",
@@ -152,9 +152,9 @@ const REQUEST_TIMED_OUT_TEXT: Record<ManagedRelayRequestActivity, string> = {
   "Relay mobile device unregistration": msg("Relay mobile device unregistration timed out."),
   "Relay Live Activity registration": msg("Relay Live Activity registration timed out."),
   "Relay agent activity snapshot": msg("Relay agent activity snapshot timed out."),
-  "Relay T3 Chat link lookup": msg("Relay T3 Chat link lookup timed out."),
-  "Relay T3 Chat link request": msg("Relay T3 Chat link request timed out."),
-  "Relay T3 Chat unlinking": msg("Relay T3 Chat unlinking timed out."),
+  "Relay r/code Chat link lookup": msg("Relay r/code Chat link lookup timed out."),
+  "Relay r/code Chat link request": msg("Relay r/code Chat link request timed out."),
+  "Relay r/code Chat unlinking": msg("Relay r/code Chat unlinking timed out."),
   "Relay host request listing": msg("Loading machine requests timed out."),
   "Relay host request approval": msg("Adding the machine timed out."),
   "Relay host request rejection": msg("Rejecting the machine timed out."),
@@ -244,17 +244,17 @@ const REQUEST_FAILED_TEXT: Record<
     failed: msg("Could not read relay agent activity snapshot."),
     failedWithDetail: msg("Could not read relay agent activity snapshot:"),
   },
-  "read linked T3 Chat account": {
-    failed: msg("Could not read linked T3 Chat account."),
-    failedWithDetail: msg("Could not read linked T3 Chat account:"),
+  "read linked r/code Chat account": {
+    failed: msg("Could not read linked r/code Chat account."),
+    failedWithDetail: msg("Could not read linked r/code Chat account:"),
   },
-  "start T3 Chat linking": {
-    failed: msg("Could not start T3 Chat linking."),
-    failedWithDetail: msg("Could not start T3 Chat linking:"),
+  "start r/code Chat linking": {
+    failed: msg("Could not start r/code Chat linking."),
+    failedWithDetail: msg("Could not start r/code Chat linking:"),
   },
-  "unlink T3 Chat account": {
-    failed: msg("Could not unlink T3 Chat account."),
-    failedWithDetail: msg("Could not unlink T3 Chat account:"),
+  "unlink r/code Chat account": {
+    failed: msg("Could not unlink r/code Chat account."),
+    failedWithDetail: msg("Could not unlink r/code Chat account:"),
   },
   "list relay host requests": {
     failed: msg("Could not load machine requests."),
@@ -1062,8 +1062,8 @@ export const make = Effect.fn("ManagedRelayClient.make")(function* (
         return yield* client.client
           .getT3ChatLink({ headers: bearerHeaders(input.clerkToken) })
           .pipe(
-            Effect.mapError(relayRequestError("read linked T3 Chat account")),
-            timeoutRelayRequest("Relay T3 Chat link lookup"),
+            Effect.mapError(relayRequestError("read linked r/code Chat account")),
+            timeoutRelayRequest("Relay r/code Chat link lookup"),
           );
       },
       Effect.withSpan("clientRuntime.managedRelay.getT3ChatLink"),
@@ -1074,8 +1074,8 @@ export const make = Effect.fn("ManagedRelayClient.make")(function* (
         return yield* client.client
           .createT3ChatLinkRequest({ headers: bearerHeaders(input.clerkToken) })
           .pipe(
-            Effect.mapError(relayRequestError("start T3 Chat linking")),
-            timeoutRelayRequest("Relay T3 Chat link request"),
+            Effect.mapError(relayRequestError("start r/code Chat linking")),
+            timeoutRelayRequest("Relay r/code Chat link request"),
           );
       },
       Effect.withSpan("clientRuntime.managedRelay.createT3ChatLinkRequest"),
@@ -1086,8 +1086,8 @@ export const make = Effect.fn("ManagedRelayClient.make")(function* (
         return yield* client.client
           .unlinkT3Chat({ headers: bearerHeaders(input.clerkToken) })
           .pipe(
-            Effect.mapError(relayRequestError("unlink T3 Chat account")),
-            timeoutRelayRequest("Relay T3 Chat unlinking"),
+            Effect.mapError(relayRequestError("unlink r/code Chat account")),
+            timeoutRelayRequest("Relay r/code Chat unlinking"),
           );
       },
       Effect.withSpan("clientRuntime.managedRelay.unlinkT3Chat"),

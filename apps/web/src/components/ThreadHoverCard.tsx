@@ -5,6 +5,7 @@ import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 
 const HOVER_CARD_CLASS_NAME = "max-w-80 text-left whitespace-normal";
+const ASKING_OPEN_DELAY_MS = 160;
 
 export function ThreadHoverCardPopup({ className, ...props }: ComponentProps<typeof TooltipPopup>) {
   return (
@@ -18,9 +19,11 @@ export function ThreadHoverCardTrigger({
   side = "right",
   align = "start",
   sideOffset = 4,
+  asking = false,
   ...props
 }: Omit<ComponentProps<typeof SharedTooltipTrigger>, "label" | "variant" | "className"> & {
   card: ReactNode;
+  asking?: boolean;
 }) {
   return (
     <SharedTooltipTrigger
@@ -29,7 +32,8 @@ export function ThreadHoverCardTrigger({
       side={side}
       align={align}
       sideOffset={sideOffset}
-      variant="glass"
+      openDelay={asking ? ASKING_OPEN_DELAY_MS : undefined}
+      variant={asking ? "question" : "glass"}
       className={HOVER_CARD_CLASS_NAME}
     />
   );
