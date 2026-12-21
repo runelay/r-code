@@ -11,7 +11,6 @@ import {
 import { cn } from "../../lib/utils";
 import { primaryServerKeybindingsAtom } from "../../state/server";
 import { InlineButton } from "../ui/button";
-import { SidebarMenuItem } from "../ui/sidebar";
 
 const SHORT_SUMMARY = {
   Settled: ({ count }: { count: number }) =>
@@ -56,7 +55,7 @@ const SHORT_SUMMARY = {
     )}`,
 };
 
-/** Fills the free space in the sidebar footer's utility row, so it never moves or covers the list. */
+/** A row between the thread list and the player that opens and closes with its text. */
 export function SidebarThreadUndoNotice() {
   const notice = useThreadUndoNotice((state) => state.notice);
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
@@ -71,11 +70,7 @@ export function SidebarThreadUndoNotice() {
   if (!text) return null;
 
   return (
-    <SidebarMenuItem
-      className="@container flex min-w-0 flex-1"
-      aria-hidden={!summary}
-      inert={!summary}
-    >
+    <div className="@container flex min-w-0 shrink-0 px-4" aria-hidden={!summary} inert={!summary}>
       <div
         onTransitionEnd={(event) => {
           if (!summary && event.target === event.currentTarget) setShownSummary(null);
@@ -84,8 +79,8 @@ export function SidebarThreadUndoNotice() {
         // second line that overflow hides, instead of truncating mid-word. Browse mode
         // reads the button first; the live announcement carries the full sentence.
         className={cn(
-          "flex h-6 min-w-0 flex-1 flex-row-reverse flex-wrap gap-x-1 overflow-hidden text-2xs leading-6 whitespace-nowrap text-sidebar-muted-foreground transition-opacity duration-200 ease-out starting:opacity-0",
-          !summary && "opacity-0",
+          "flex h-7 min-w-0 flex-1 flex-row-reverse flex-wrap items-baseline justify-end gap-x-1 overflow-hidden text-xs leading-6 whitespace-nowrap text-sidebar-muted-foreground transition-[height,opacity] duration-300 ease-drawer starting:h-0 starting:opacity-0 motion-reduce:transition-none",
+          !summary && "h-0 opacity-0",
         )}
       >
         <InlineButton className="min-w-0 shrink" onClick={undoLatestThreadAction}>
@@ -98,6 +93,6 @@ export function SidebarThreadUndoNotice() {
         </InlineButton>
         <span>{text}</span>
       </div>
-    </SidebarMenuItem>
+    </div>
   );
 }

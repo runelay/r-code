@@ -271,6 +271,7 @@ import {
   useSidebarOutlines,
 } from "./sidebar/SidebarThreadGroup";
 import { SidebarChromeFooter, SidebarChromeHeader, SidebarRailNav } from "./sidebar/SidebarChrome";
+import { SidebarThreadUndoNotice } from "./sidebar/SidebarThreadUndoNotice";
 import { SpotifyMiniPlayer } from "./sidebar/SpotifyMiniPlayer";
 import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
@@ -4486,7 +4487,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                     workingThreads.length + snoozedThreads.length === 0 &&
                                       "mt-auto",
                                   )}
-                                  label={gt({ context: "sidebar section" })`Archived`}
+                                  label={gt({ context: "sidebar section" })`Settled`}
                                   count={settledCount}
                                   dragging={from !== null}
                                   isDropTarget={dragTargetSection === "settled"}
@@ -4502,7 +4503,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                 <SidebarSectionPlaceholder
                                   key="settled-placeholder"
                                   marker="settled-placeholder"
-                                  label={gt({ context: "sidebar section" })`Archived`}
+                                  label={gt({ context: "sidebar section" })`Settled`}
                                   showHint={
                                     from !== null &&
                                     (renderedSettledThreads.length === 0 ||
@@ -4561,6 +4562,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               ) : null}
             </SidebarGroup>
           </SidebarContent>
+          <SidebarThreadUndoNotice />
           <SpotifyMiniPlayer />
           <SidebarChromeFooter />
         </div>
