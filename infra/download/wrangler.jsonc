@@ -1,0 +1,10 @@
+{
+  "name": "rcode-download",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "rcode.runelay.com", "custom_domain": true }],
+  "assets": { "directory": "public", "binding": "ASSETS" },
+  "r2_buckets": [{ "binding": "RELEASES", "bucket_name": "rcode-releases" }],
+}
