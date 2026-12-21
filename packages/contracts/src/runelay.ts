@@ -32,6 +32,7 @@ export const RunelayItem = Schema.Struct({
   toolCount: Schema.optionalKey(Schema.Number),
   icon: Schema.optionalKey(Schema.String),
   iconData: Schema.optionalKey(Schema.String),
+  url: Schema.optionalKey(Schema.String),
   updatedAt: Schema.optionalKey(Schema.String),
 });
 export type RunelayItem = typeof RunelayItem.Type;
@@ -57,6 +58,34 @@ export const RunelayDocument = Schema.Struct({
   body: Schema.String,
 });
 export type RunelayDocument = typeof RunelayDocument.Type;
+
+export const RunelayAddConnectorInput = Schema.Struct({
+  name: TrimmedNonEmptyString,
+  url: TrimmedNonEmptyString,
+});
+export type RunelayAddConnectorInput = typeof RunelayAddConnectorInput.Type;
+
+export const RunelayAddConnectorResult = Schema.Struct({
+  outcome: Schema.Literals(["connected", "needs-sign-in", "already-there", "failed"]),
+  workspaceUrl: Schema.optionalKey(Schema.String),
+  message: Schema.optionalKey(Schema.String),
+});
+export type RunelayAddConnectorResult = typeof RunelayAddConnectorResult.Type;
+
+export const runelayConnectorName = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+
+const PRIVATE_HOST =
+  /^(localhost|0\.0\.0\.0|\[.*\]|127\..*|10\..*|192\.168\..*|169\.254\..*|172\.(1[6-9]|2\d|3[01])\..*)$|\.(local|localhost|internal|ts\.net)$/i;
+
+export function isRunelayPortable(url: string): boolean {
+  if (!URL.canParse(url)) return false;
+  const { protocol, hostname } = new URL(url);
+  return protocol === "https:" && hostname.includes(".") && !PRIVATE_HOST.test(hostname);
+}
 
 export const RunelayGraphNode = Schema.Struct({
   id: Schema.String,

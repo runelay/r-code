@@ -50,6 +50,8 @@ import {
 } from "./providerSetup.ts";
 import * as Schema from "effect/Schema";
 import {
+  RunelayAddConnectorInput,
+  RunelayAddConnectorResult,
   RunelayDocument,
   RunelayGraph,
   RunelayList,
@@ -659,6 +661,7 @@ export const WS_METHODS = {
   runelayList: "runelay.list",
   runelayRead: "runelay.read",
   runelayGraph: "runelay.graph",
+  runelayAddConnector: "runelay.addConnector",
   serverGetProviderRuntimeModeLimits: "server.getProviderRuntimeModeLimits",
   serverUpdateProvider: "server.updateProvider",
   serverUpdateServer: "server.updateServer",
@@ -1055,6 +1058,12 @@ const WsRunelayListRpc = Rpc.make(WS_METHODS.runelayList, {
 const WsRunelayReadRpc = Rpc.make(WS_METHODS.runelayRead, {
   payload: RunelayReadInput,
   success: RunelayDocument,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsRunelayAddConnectorRpc = Rpc.make(WS_METHODS.runelayAddConnector, {
+  payload: RunelayAddConnectorInput,
+  success: RunelayAddConnectorResult,
   error: EnvironmentAuthorizationError,
 });
 
@@ -2829,6 +2838,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsRunelayListRpc,
   WsRunelayReadRpc,
   WsRunelayGraphRpc,
+  WsRunelayAddConnectorRpc,
   WsServerUpdateProviderRpc,
   WsProviderConsumeResetCreditRpc,
   WsProviderAuthStartRpc,

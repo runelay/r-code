@@ -1,5 +1,9 @@
 import {
+  isRunelayPortable,
   RUNELAY_MCP_SERVER_NAME,
+  runelayConnectorName,
+  type RunelayAddConnectorInput,
+  type RunelayAddConnectorResult,
   type RunelayDocument,
   type RunelayGraph,
   type RunelayItem,
@@ -18,6 +22,7 @@ import * as ServerSettings from "../serverSettings.ts";
 
 const REQUEST_TIMEOUT = Duration.seconds(10);
 const PAGE_SIZE = 50;
+const ADD_TIMEOUT = Duration.seconds(45);
 const ICON_TIMEOUT = Duration.seconds(4);
 const ICON_MAX_BYTES = 256 * 1024;
 const HOSTED_ICON = /^\/logos\/[\w./-]+\.(png|svg)$/;
@@ -33,6 +38,18 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
+function addressOf(config: unknown): string | undefined {
+  const url = isRecord(config) ? text(config.url) : "";
+  if (!URL.canParse(url)) return undefined;
+  const { origin, pathname } = new URL(url);
+  return `${origin}${pathname}`;
+}
+
+const sameAddress = (a: string | undefined, b: string | undefined) =>
+  a !== undefined &&
+  b !== undefined &&
+  a.replace(/\/+$/, "").toLowerCase() === b.replace(/\/+$/, "").toLowerCase();
+
 function itemOf(collection: RunelayListInput["collection"], value: unknown): RunelayItem[] {
   if (!isRecord(value)) return [];
   const updatedAt = text(value.updatedAt);
@@ -40,6 +57,7 @@ function itemOf(collection: RunelayListInput["collection"], value: unknown): Run
   if (collection === "connectors") {
     const name = text(value.name);
     if (name === "") return [];
+    const url = addressOf(value.config);
     return [
       {
         id: name,
@@ -48,6 +66,7 @@ function itemOf(collection: RunelayListInput["collection"], value: unknown): Run
         tag: text(value.status),
         ...(text(value.icon) === "" ? {} : { icon: text(value.icon) }),
         healthy: value.status === "ok",
+        ...(url === undefined ? {} : { url }),
         ...(typeof value.toolCount === "number" ? { toolCount: value.toolCount } : {}),
         ...dated,
       },
@@ -95,6 +114,9 @@ export class Runelay extends Context.Service<
     readonly list: (input: RunelayListInput) => Effect.Effect<RunelayList>;
     readonly read: (input: RunelayReadInput) => Effect.Effect<RunelayDocument>;
     readonly graph: Effect.Effect<RunelayGraph>;
+    readonly addConnector: (
+      input: RunelayAddConnectorInput,
+    ) => Effect.Effect<RunelayAddConnectorResult>;
   }
 >()("t3/runelay/Runelay") {}
 
@@ -269,7 +291,61 @@ export const make = Effect.gen(function* () {
     } satisfies RunelayGraph;
   }).pipe(Effect.withSpan("Runelay.graph"));
 
-  return Runelay.of({ list, read, graph });
+  const addConnector = Effect.fn("Runelay.addConnector")(function* (
+    input: RunelayAddConnectorInput,
+  ) {
+    const target = yield* connection;
+    if (typeof target === "string") {
+      return { outcome: "failed" } satisfies RunelayAddConnectorResult;
+    }
+    const workspaceUrl = target.origin;
+    const failed = (message = ""): RunelayAddConnectorResult => ({
+      outcome: "failed",
+      workspaceUrl,
+      ...(message === "" ? {} : { message }),
+    });
+    const name = runelayConnectorName(input.name);
+    if (name === "" || !isRunelayPortable(input.url)) return failed();
+    const existing = yield* request(target, "/v1/sources");
+    if (typeof existing === "string") return failed();
+    const rows = isRecord(existing.data) ? existing.data.items : existing.data;
+    if (!Array.isArray(rows)) return failed();
+    const address = addressOf({ url: input.url });
+    if (
+      rows
+        .filter(isRecord)
+        .some((row) => text(row.name) === name || sameAddress(addressOf(row.config), address))
+    ) {
+      return { outcome: "already-there", workspaceUrl } satisfies RunelayAddConnectorResult;
+    }
+    return yield* http
+      .execute(
+        HttpClientRequest.post(`${target.origin}/v1/sources`, {
+          headers: { authorization: target.authorization, accept: "application/json" },
+        }).pipe(
+          HttpClientRequest.bodyJsonUnsafe({ name, config: { kind: "mcp", url: input.url } }),
+        ),
+      )
+      .pipe(
+        Effect.flatMap((response) =>
+          response.json.pipe(
+            Effect.map((body): RunelayAddConnectorResult => {
+              if (response.status < 200 || response.status >= 300) {
+                const error = isRecord(body) ? body.error : undefined;
+                return failed(isRecord(error) ? text(error.message) : "");
+              }
+              const view = isRecord(body) ? body.data : undefined;
+              const connected = isRecord(view) && view.status === "ok";
+              return { outcome: connected ? "connected" : "needs-sign-in", workspaceUrl };
+            }),
+          ),
+        ),
+        Effect.timeout(ADD_TIMEOUT),
+        Effect.orElseSucceed(() => failed()),
+      );
+  });
+
+  return Runelay.of({ list, read, graph, addConnector });
 });
 
 export const layer = Layer.effect(Runelay, make);

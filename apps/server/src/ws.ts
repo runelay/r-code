@@ -4238,6 +4238,7 @@ const layerWsRpc = (
           [WS_METHODS.runelayList]: (input) => runelay.list(input),
           [WS_METHODS.runelayRead]: (input) => runelay.read(input),
           [WS_METHODS.runelayGraph]: () => runelay.graph,
+          [WS_METHODS.runelayAddConnector]: (input) => runelay.addConnector(input),
           [WS_METHODS.toolsList]: Effect.fnUntraced(function* (input) {
             const thread =
               input.threadId === undefined

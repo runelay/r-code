@@ -56,6 +56,12 @@ import { useMcpServerDialog } from "./McpServerDialog";
 import { SettingsPageContainer, SettingsRow, SettingsSection } from "./settingsLayout";
 import { useSettingsScope } from "./SettingsScopeContext";
 import {
+  RunelayServerAction,
+  RunelayToolsCallout,
+  useRunelayTransfer,
+  type RunelayTransfer,
+} from "./RunelayTransfer";
+import {
   classifyMcpServerGroup,
   configOf,
   formatAgentSourcesCompact,
@@ -114,6 +120,7 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
   const canManage = useAtomValue(
     serverEnvironment.mcpGatewaySignInStart.permissionAtom(environmentId),
   );
+  const transfer = useRunelayTransfer(environmentId, canManage);
   const projectScoped = scope.kind === "project" || scope.kind === "checkout";
   const failures =
     useAtomValue(mcpFailuresByEnvironmentAtom)
@@ -187,6 +194,7 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
 
   return (
     <SettingsPageContainer>
+      {canManage ? <RunelayToolsCallout environmentId={environmentId} transfer={transfer} /> : null}
       {canManage && settings && failures.length > 0 ? (
         <SettingsSection id="mcp-failures" title={gt`Needs attention`}>
           {failures.map(
@@ -346,6 +354,7 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
           switchLockedReason={agentServersLockedReason}
           editDisabledReason={editDisabledReason}
           onImport={servers.importServer}
+          transfer={transfer}
         />
       ) : null}
       {rememberedApprovals.length > 0 ? (
@@ -1068,6 +1077,7 @@ function AgentMcpServerRows({
   switchLockedReason,
   editDisabledReason,
   onImport,
+  transfer,
 }: {
   readonly environmentId: EnvironmentId;
   readonly configs: Readonly<Record<string, McpServerConfig>>;
@@ -1081,6 +1091,7 @@ function AgentMcpServerRows({
   readonly switchLockedReason: string | undefined;
   readonly editDisabledReason: string | undefined;
   readonly onImport: (server: AgentMcpServer, name: string) => void;
+  readonly transfer: RunelayTransfer;
 }) {
   const gt = useGT();
   const query = useEnvironmentQuery(
@@ -1137,8 +1148,8 @@ function AgentMcpServerRows({
       title={gt`Found in your agents`}
       description={
         <T>
-          Servers from your agents' own configs. Adding one copies it to r/code without changing
-          their files.
+          Servers from your agents' own configs. The ones that run on this computer can only be
+          added to r/code.
         </T>
       }
       headerAction={filter}
@@ -1258,7 +1269,9 @@ function AgentMcpServerRows({
           const added = isAgentMcpServerInT3(server, configs);
           const unsupported = server.transport === undefined;
           const off = isOff(server.name);
-          const quiet = added || unsupported || off;
+          const runelay = transfer.stateOf(server);
+          const inRunelay = runelay === "in-runelay";
+          const quiet = added || unsupported || off || inRunelay;
           const compactSources = formatAgentSourcesCompact(server.sources);
           const detailSources = formatAgentSourcesDetail(server.sources);
           const summary =
@@ -1310,7 +1323,14 @@ function AgentMcpServerRows({
               </div>
 
               <div className="col-start-2 row-span-3 row-start-1 flex items-center justify-end @min-[42rem]/tools-table:col-start-4 @min-[42rem]/tools-table:row-span-1">
-                {off ? (
+                {runelay === "in-runelay" ? (
+                  <RunelayServerAction
+                    server={server}
+                    state={runelay}
+                    busy={transfer.busy}
+                    onSend={() => void transfer.send([server])}
+                  />
+                ) : off ? (
                   turnedOff(server.name)
                 ) : added ? (
                   <SharedTooltipTrigger
@@ -1335,6 +1355,13 @@ function AgentMcpServerRows({
                     <span aria-hidden className="size-2 shrink-0 rounded-full bg-warning" />
                     <T context="agent MCP server uses unsupported transport">Unsupported</T>
                   </SharedTooltipTrigger>
+                ) : runelay !== "local" ? (
+                  <RunelayServerAction
+                    server={server}
+                    state={runelay}
+                    busy={transfer.busy}
+                    onSend={() => void transfer.send([server])}
+                  />
                 ) : (
                   <EditControl lockedReason={addLockedReason} disabledReason={editDisabledReason}>
                     <Button

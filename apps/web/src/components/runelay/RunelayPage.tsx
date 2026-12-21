@@ -45,6 +45,8 @@ import { ConnectorIcon } from "./ConnectorIcon";
 import { maskName, toggleHiddenNames, useHiddenNamesStore } from "./hiddenNamesStore";
 import { createMemoryGraph } from "./memoryGraph";
 
+const RUNELAY_SIGN_UP_URL =
+  "https://runelay.cloud/start?utm_source=rcode&utm_medium=app&utm_campaign=connect";
 const COLLECTIONS = ["memories", "skills", "connectors"] as const;
 
 const COLLECTION_TILES: Record<
@@ -932,6 +934,14 @@ function RunelayConnect({
             </Button>
           ) : null}
         </div>
+        <a
+          href={RUNELAY_SIGN_UP_URL}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="rounded-md text-sm text-muted-foreground outline-hidden transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-foreground/25"
+        >
+          <T>No account yet? Create one</T>
+        </a>
       </form>
     </div>
   );

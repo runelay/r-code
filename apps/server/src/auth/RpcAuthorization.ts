@@ -110,6 +110,7 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.runelayList]: AuthProvidersManageScope,
   [WS_METHODS.runelayRead]: AuthProvidersManageScope,
   [WS_METHODS.runelayGraph]: AuthProvidersManageScope,
+  [WS_METHODS.runelayAddConnector]: AuthProvidersManageScope,
   [WS_METHODS.peerLinksList]: AuthAccessReadScope,
   // Names only, so a client that reads threads can open a linked environment's.
   [WS_METHODS.peerLinksNames]: AuthOrchestrationReadScope,

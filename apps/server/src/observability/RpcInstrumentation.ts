@@ -45,6 +45,7 @@ const RPC_AGGREGATES = {
   [WS_METHODS.runelayList]: "server",
   [WS_METHODS.runelayRead]: "server",
   [WS_METHODS.runelayGraph]: "server",
+  [WS_METHODS.runelayAddConnector]: "server",
   [WS_METHODS.serverUpdateProvider]: "server",
   [WS_METHODS.providerAuthStart]: "provider",
   [WS_METHODS.providerConsumeResetCredit]: "provider",
