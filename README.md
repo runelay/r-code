@@ -117,25 +117,12 @@ Os dados do app ficam em `~/.rbots/userdata`.
 
 ## 🔌 Conectar a runelay
 
-1. Na primeira abertura, entre com Google ou GitHub. Quem ainda não tem conta cria uma ali mesmo.
+1. Na primeira abertura, entre com Google, GitHub ou e-mail. Quem ainda não tem conta cria uma ali mesmo.
 2. Confirme a conexão no navegador.
 
 Depois, dá para conectar ou trocar de conta em **runelay**, na barra lateral.
 
 Já usa servidores MCP nos seus agentes? Em **Configurações → Ferramentas**, você leva para a runelay os que têm endereço público.
-
-## 🛠️ Rodar a partir do código
-
-Você precisa do Node na versão indicada em [`package.json`](./package.json) e do [Vite+](https://viteplus.dev), que instala o comando `vp`.
-
-```bash
-git clone https://github.com/runelay/r-code.git
-cd r-code
-vp i
-vp run dev:desktop
-```
-
-Para abrir no navegador, use `vp run dev` e o link de pareamento que aparece no terminal. Os dados de desenvolvimento ficam em `~/.rbots/dev`.
 
 ## 📁 Onde fica cada coisa
 
