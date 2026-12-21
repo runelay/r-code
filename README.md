@@ -124,6 +124,22 @@ Depois, dá para conectar ou trocar de conta em **runelay**, na barra lateral.
 
 Já usa servidores MCP nos seus agentes? Em **Configurações → Ferramentas**, você leva para a runelay os que têm endereço público.
 
+### Runelay self-hosted
+
+O login da tela inicial é só para a runelay cloud. Se você hospeda a sua:
+
+1. Na primeira abertura, clique em **Pular por enquanto**.
+2. Crie uma chave de API no painel da sua runelay.
+3. Em **Configurações → Ferramentas**, adicione um servidor MCP por **URL**:
+
+| Campo     | Valor                                                                    |
+| --------- | ------------------------------------------------------------------------ |
+| Nome      | `runelay`, exatamente assim                                              |
+| URL       | `https://sua-runelay.exemplo.com/v1/mcp`                                 |
+| Cabeçalho | `Authorization` com o valor `Bearer SUA_CHAVE`, marcado como **Secreto** |
+
+O r/code reconhece a runelay por esse nome. A página **runelay** do app precisa de um endereço `https` ou `localhost`.
+
 ## 📁 Onde fica cada coisa
 
 | Pasta                     | O que tem                                        |
