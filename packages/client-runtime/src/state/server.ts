@@ -1568,6 +1568,14 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:runelay-add-connector",
       tag: WS_METHODS.runelayAddConnector,
     }),
+    runelaySignInStart: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:runelay-sign-in-start",
+      tag: WS_METHODS.runelaySignInStart,
+    }),
+    runelaySignInPoll: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:runelay-sign-in-poll",
+      tag: WS_METHODS.runelaySignInPoll,
+    }),
     mcpGatewaySignInStart: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:mcp-gateway-sign-in-start",
       tag: WS_METHODS.mcpGatewaySignInStart,

@@ -2,6 +2,7 @@ import {
   isRunelayPortable,
   RUNELAY_MCP_SERVER_NAME,
   runelayConnectorName,
+  runelayWorkspaceOrigin,
   type RunelayAddConnectorInput,
   type RunelayAddConnectorResult,
   type RunelayDocument,
@@ -10,8 +11,15 @@ import {
   type RunelayList,
   type RunelayListInput,
   type RunelayReadInput,
+  type RunelaySignInPollInput,
+  type RunelaySignInPollResult,
+  type RunelaySignInStartInput,
+  type RunelaySignInStartResult,
   type RunelayStatus,
 } from "@t3tools/contracts";
+import * as NodeOS from "node:os";
+
+import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -25,7 +33,14 @@ const PAGE_SIZE = 50;
 const ADD_TIMEOUT = Duration.seconds(45);
 const ICON_TIMEOUT = Duration.seconds(4);
 const ICON_MAX_BYTES = 256 * 1024;
+const SIGN_IN_LIFETIME_MS = 6 * 60_000;
 const HOSTED_ICON = /^\/logos\/[\w./-]+\.(png|svg)$/;
+
+interface PendingSignIn {
+  readonly origin: string;
+  readonly pollToken: string;
+  readonly deadline: number;
+}
 
 interface Connection {
   readonly origin: string;
@@ -117,6 +132,10 @@ export class Runelay extends Context.Service<
     readonly addConnector: (
       input: RunelayAddConnectorInput,
     ) => Effect.Effect<RunelayAddConnectorResult>;
+    readonly signInStart: (
+      input: RunelaySignInStartInput,
+    ) => Effect.Effect<RunelaySignInStartResult>;
+    readonly signInPoll: (input: RunelaySignInPollInput) => Effect.Effect<RunelaySignInPollResult>;
   }
 >()("t3/runelay/Runelay") {}
 
@@ -345,7 +364,96 @@ export const make = Effect.gen(function* () {
       );
   });
 
-  return Runelay.of({ list, read, graph, addConnector });
+  const pendingSignIns = new Map<string, PendingSignIn>();
+
+  const signInStart = Effect.fn("Runelay.signInStart")(function* (input: RunelaySignInStartInput) {
+    const origin = runelayWorkspaceOrigin(input.workspace);
+    if (origin === null) {
+      return { outcome: "unknown-workspace" } satisfies RunelaySignInStartResult;
+    }
+    const now = yield* Clock.currentTimeMillis;
+    for (const [code, pending] of pendingSignIns) {
+      if (pending.deadline <= now) pendingSignIns.delete(code);
+    }
+    return yield* http
+      .execute(
+        HttpClientRequest.post(`${origin}/v1/cli/auth`, {
+          headers: { accept: "application/json", "user-agent": "r-code" },
+        }).pipe(
+          HttpClientRequest.bodyJsonUnsafe({
+            device: `r/code ${NodeOS.hostname().replace(/\.local$/, "")}`.slice(0, 80),
+          }),
+        ),
+      )
+      .pipe(
+        Effect.flatMap((response): Effect.Effect<unknown, HttpClientError.HttpClientError> =>
+          response.status === 404 || response.status === 429
+            ? Effect.succeed(response.status)
+            : response.json,
+        ),
+        Effect.timeout(REQUEST_TIMEOUT),
+        Effect.map((body): RunelaySignInStartResult => {
+          if (body === 404) return { outcome: "unknown-workspace" };
+          if (body === 429) return { outcome: "busy" };
+          const data = isRecord(body) && isRecord(body.data) ? body.data : {};
+          const code = text(data.code);
+          const pollToken = text(data.pollToken);
+          if (code === "" || pollToken === "") return { outcome: "failed" };
+          pendingSignIns.set(code, { origin, pollToken, deadline: now + SIGN_IN_LIFETIME_MS });
+          return { outcome: "started", code, verificationUrl: `${origin}/cli/authorize` };
+        }),
+        Effect.orElseSucceed((): RunelaySignInStartResult => ({ outcome: "failed" })),
+      );
+  });
+
+  const signInPoll = Effect.fn("Runelay.signInPoll")(function* (input: RunelaySignInPollInput) {
+    const pending = pendingSignIns.get(input.code);
+    if (pending === undefined || pending.deadline <= (yield* Clock.currentTimeMillis)) {
+      pendingSignIns.delete(input.code);
+      return { outcome: "expired" } satisfies RunelaySignInPollResult;
+    }
+    const body = yield* http
+      .execute(
+        HttpClientRequest.get(
+          `${pending.origin}/v1/cli/auth/${encodeURIComponent(pending.pollToken)}`,
+          { headers: { accept: "application/json", "user-agent": "r-code" } },
+        ),
+      )
+      .pipe(
+        Effect.flatMap((response) => response.json),
+        Effect.timeout(REQUEST_TIMEOUT),
+        Effect.orElseSucceed(() => undefined),
+      );
+    const data = isRecord(body) && isRecord(body.data) ? body.data : {};
+    if (data.status === "expired") {
+      pendingSignIns.delete(input.code);
+      return { outcome: "expired" } satisfies RunelaySignInPollResult;
+    }
+    const apiKey = text(data.apiKey);
+    if (data.status !== "approved" || apiKey === "") {
+      return { outcome: "pending" } satisfies RunelaySignInPollResult;
+    }
+    pendingSignIns.delete(input.code);
+    return yield* settings
+      .updateSettings({
+        mcpServers: {
+          [RUNELAY_MCP_SERVER_NAME]: {
+            enabled: true,
+            transport: {
+              type: "http",
+              url: `${pending.origin}/v1/mcp`,
+              headers: [{ name: "Authorization", value: `Bearer ${apiKey}`, sensitive: true }],
+            },
+          },
+        },
+      })
+      .pipe(
+        Effect.as({ outcome: "connected" } satisfies RunelaySignInPollResult),
+        Effect.orElseSucceed((): RunelaySignInPollResult => ({ outcome: "failed" })),
+      );
+  });
+
+  return Runelay.of({ list, read, graph, addConnector, signInStart, signInPoll });
 });
 
 export const layer = Layer.effect(Runelay, make);

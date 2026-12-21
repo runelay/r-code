@@ -72,6 +72,43 @@ export const RunelayAddConnectorResult = Schema.Struct({
 });
 export type RunelayAddConnectorResult = typeof RunelayAddConnectorResult.Type;
 
+export const RunelaySignInStartInput = Schema.Struct({
+  workspace: TrimmedNonEmptyString,
+});
+export type RunelaySignInStartInput = typeof RunelaySignInStartInput.Type;
+
+export const RunelaySignInStartResult = Schema.Union([
+  Schema.Struct({
+    outcome: Schema.Literal("started"),
+    code: TrimmedNonEmptyString,
+    verificationUrl: TrimmedNonEmptyString,
+  }),
+  Schema.Struct({ outcome: Schema.Literals(["unknown-workspace", "busy", "failed"]) }),
+]);
+export type RunelaySignInStartResult = typeof RunelaySignInStartResult.Type;
+
+export const RunelaySignInPollInput = Schema.Struct({ code: TrimmedNonEmptyString });
+export type RunelaySignInPollInput = typeof RunelaySignInPollInput.Type;
+
+export const RunelaySignInPollResult = Schema.Struct({
+  outcome: Schema.Literals(["pending", "connected", "expired", "failed"]),
+});
+export type RunelaySignInPollResult = typeof RunelaySignInPollResult.Type;
+
+export function runelayWorkspaceOrigin(value: string): string | null {
+  const trimmed = value.trim().replace(/\/+$/, "");
+  if (trimmed === "") return null;
+  const candidate = /^[a-z0-9-]+$/i.test(trimmed)
+    ? `https://${trimmed}.runelay.cloud`
+    : /^https?:\/\//i.test(trimmed)
+      ? trimmed
+      : `https://${trimmed}`;
+  if (!URL.canParse(candidate)) return null;
+  const url = new URL(candidate);
+  if (url.protocol !== "https:" && url.hostname !== "localhost") return null;
+  return url.origin;
+}
+
 export const runelayConnectorName = (name: string) =>
   name
     .toLowerCase()
