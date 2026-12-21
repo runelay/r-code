@@ -588,7 +588,7 @@ export function LinkEnvironmentDialog({
           <DialogDescription>
             <T>
               Agents here can then launch, message and wait on threads there. It appears under
-              Authorized clients in that environment's Sharing & access, where it can be revoked.
+              Authorized clients in that environment's Access, where it can be revoked.
             </T>
           </DialogDescription>
         </DialogHeader>
@@ -673,9 +673,7 @@ export function LinkEnvironmentDialog({
                   value={pairingCode}
                   onChange={(event) => setPasted({ key: targetKey, code: event.target.value })}
                   placeholder={
-                    machine === null
-                      ? gt`From Sharing & access there, or t3 pair`
-                      : gt`Paste the code`
+                    machine === null ? gt`From Access there, or t3 pair` : gt`Paste the code`
                   }
                   disabled={busy}
                   autoComplete="one-time-code"
@@ -692,8 +690,8 @@ export function LinkEnvironmentDialog({
                 {machine !== null ? (
                   <span className="block text-xs text-muted-foreground">
                     <T>
-                      Create a link on <Var>{machine.label}</Var>: Settings → Sharing & access →
-                      Authorized clients → Create link, then paste its code here.
+                      Create a link on <Var>{machine.label}</Var>: Settings → Access → Authorized
+                      clients → Create link, then paste its code here.
                     </T>
                   </span>
                 ) : null}
@@ -778,7 +776,7 @@ export function useForgetPeerLink(environmentId: EnvironmentId, link: PeerLinkSu
         toastManager.add({
           type: "warning",
           title: gt`${{ label: link.label }} did not answer`,
-          description: gt`Revoke "r/code · …" in ${{ label: link.label }}'s Sharing & access to end the session there too.`,
+          description: gt`Revoke "r/code · …" in ${{ label: link.label }}'s Access to end the session there too.`,
         });
       }
     } else if (!isAtomCommandInterrupted(result)) {

@@ -248,10 +248,6 @@
       "types": "./src/hostStorage.ts",
       "default": "./src/hostStorage.ts"
     },
-    "./github-star-prompt": {
-      "types": "./src/githubStarPrompt.ts",
-      "default": "./src/githubStarPrompt.ts"
-    },
     "./environment": {
       "types": "./src/environment/index.ts",
       "default": "./src/environment/index.ts"

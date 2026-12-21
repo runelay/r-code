@@ -150,21 +150,19 @@ describe("MuseAdapter", () => {
         yield* harness.session.startTurn({
           appThread: thread.appThread,
           threadId: thread.threadId,
-          runId: RunId.make("run-feedback-1"),
+          runId: RunId.make("run-mcp-1"),
           runOrdinal: 1,
           providerTurnOrdinal: 1,
-          attemptId: RunAttemptId.make("attempt-feedback-1"),
-          rootNodeId: NodeId.make("root-feedback-1"),
+          attemptId: RunAttemptId.make("attempt-mcp-1"),
+          rootNodeId: NodeId.make("root-mcp-1"),
           providerThread: thread.currentProviderThread(),
           message: AdapterHarness.turnMessage("Hello Muse", {
-            messageId: MessageId.make("message-feedback-1"),
+            messageId: MessageId.make("message-mcp-1"),
           }),
           modelSelection: MODEL_SELECTION,
           runtimePolicy: harness.defaultRuntimePolicy,
-          agentFeedback: "auto",
         });
         const turnInputJson = JSON.stringify((yield* fake.takeCall("turn/start")).params.input);
-        assert.match(turnInputJson, /t3_feedback/);
         assert.equal(turnInputJson.includes("## T3 Code browser"), browser);
       }
     }).pipe(Effect.scoped, Effect.provide(MUSE_TEST_LAYER)),

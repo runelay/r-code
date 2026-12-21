@@ -39,7 +39,7 @@
   "4f12f349194f1c68": "WSL 后端仍不可用",
   "fc9eaaf275a4bb0e": "本次启动 r/code 将使用 Windows 后端，并在下次启动应用时重试 WSL。",
   "1d2cdba7f33a334f": "WSL 后端无法启动",
-  "bc3916788021e319": "正在回退到 Windows 后端，以便打开 r/code。修复 WSL 发行版后，请在“设置 > 共享与访问”中重新启用 WSL 后端。",
+  "c56416b9b6d53214": "Falling back to the Windows backend so r/code can open. Re-enable the WSL backend from Settings > Access once the WSL distro is fixed.",
   "ec24fb3e721c9019": "另一个 r/code 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `t3 update`。如果旧版启动器无法更新，请运行 `t3 service uninstall`，并可使用当前 CLI 运行 `t3 service install` 重新安装。如果 `t3` 缺失或过旧，请使用 `npx t3@latest`，并在每条命令中通过 `--base-dir` 指定该服务的 r/code 主目录。然后重新打开 r/code。你也可以设置单独的 T3CODE_HOME，并与正在运行的服务器配对。",
   "788c0124f71744e1": [
     "另一个 r/code 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `t3 update`。如果旧版启动器无法更新，请运行 `t3 service uninstall`，并可使用当前 CLI 运行 `t3 service install` 重新安装。如果 `t3` 缺失或过旧，请使用 `npx t3@latest`，并在每条命令中传入 `",
@@ -222,7 +222,6 @@
   "65f3b974446a77d7": "复制链接",
   "699e785bd8e7ccee": "复制邮箱地址",
   "7b82ecc522028dbb": "复制图片",
-  "a99041bf11de0677": "桌面配置",
   "4188ef53a7b02ef1": "图片",
   "c38ec1ad5100c82e": "需要手动更新",
   "39af0ef3c4dc44c8": ["r/code ", ["version"], " 可用。"],

@@ -35,7 +35,6 @@ import {
 import * as McpInvocationContext from "./McpInvocationContext.ts";
 import { resolveInteractionMode, resolveRuntimeMode } from "./delegatedTaskModes.ts";
 import {
-  assertBroadestAccess,
   assertFullAccess,
   assertLiveCaller,
   assertTargetWithinLimits,
@@ -180,8 +179,8 @@ export const actsAsCaller = <P, A, E, R>(
   );
 
 /**
- * Changes something that belongs to no thread, such as a pending upload or a
- * scheduled task. Work a linked environment started may not: none of it
+ * Changes something that belongs to no thread, such as a pending upload.
+ * Work a linked environment started may not: none of it
  * carries the link's origin, so none of it is that link's.
  */
 export const writes = <P, A, E, R>(
@@ -199,31 +198,13 @@ export const writes = <P, A, E, R>(
             ? Effect.void
             : assertNotLinked(
                 caller,
-                options?.linkedCallers?.refused ?? "change this environment's scheduled tasks",
+                options?.linkedCallers?.refused ?? "change what belongs to this environment",
               ),
         ),
         Effect.flatMap(() => handle(params)),
       ),
     () => orchestratingCaller,
   );
-
-/**
- * Drives work that runs for this environment's owner in modes its definition picks, such as a
- * workflow run. `what` names it in a refusal, after "can" or "cannot".
- */
-export const writesOwnerWork = <P, A, E, R>(
-  what: string,
-  handle: (params: P) => Effect.Effect<A, E, R>,
-) => {
-  const check = orchestratingCaller.pipe(
-    Effect.tap((caller) => assertNotLinked(caller, what)),
-    Effect.tap((caller) => assertBroadestAccess(caller, what)),
-  );
-  return declare(
-    (params: P) => check.pipe(Effect.flatMap(() => handle(params))),
-    () => check,
-  );
-};
 
 /** Requires handler capability checks, not thread control; linked work is refused the same way. */
 export const writesWithCapability = <P, A, E, R>(handle: (params: P) => Effect.Effect<A, E, R>) =>

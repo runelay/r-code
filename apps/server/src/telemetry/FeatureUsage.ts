@@ -14,16 +14,13 @@ const use = (feature: string, variant?: string): FeatureUsage =>
   variant === undefined ? { feature } : { feature, variant };
 
 /**
- * Exclude housekeeping. `client.turn.requested` counts every `message.dispatch`; only sending a
- * guest's message is also a feature. Record at command dispatch so retries do not count twice.
+ * Exclude housekeeping. `client.turn.requested` counts every `message.dispatch`. Record at command dispatch so retries do not count twice.
  */
 const COMMAND_FEATURES: {
   readonly [Type in OrchestrationV2Command["type"]]?: (
     command: Extract<OrchestrationV2Command, { readonly type: Type }>,
   ) => FeatureUsage | undefined;
 } = {
-  "message.dispatch": (command) =>
-    command.guestMessageId === undefined ? undefined : { feature: "guest_message.send" },
   "checkpoint.rollback": (command) => ({
     feature: "checkpoint.rollback",
     variant: command.restoreFiles === false ? "conversation_only" : "with_files",
@@ -44,8 +41,6 @@ const COMMAND_FEATURES: {
   "run.interrupt": () => ({ feature: "run.interrupt" }),
   "queued-message.promote-to-steer": () => ({ feature: "queue.steer" }),
   "queued-run.edit": () => ({ feature: "queue.edit" }),
-  "thread.guest-share.close": () => ({ feature: "guest_share.close" }),
-  "thread.guest-message.dismiss": () => ({ feature: "guest_message.dismiss" }),
 };
 
 /**
@@ -65,14 +60,11 @@ const METHOD_FEATURES: Readonly<Record<string, (payload: Payload) => FeatureUsag
     use("pull_request.action", literal(payload, "action")),
   [WS_METHODS.pullRequestsSubmitReview]: () => ({ feature: "pull_request.review" }),
   [WS_METHODS.pullRequestsComment]: () => ({ feature: "pull_request.comment" }),
-  [WS_METHODS.scheduledTasksUpsert]: () => ({ feature: "scheduled_task.save" }),
-  [WS_METHODS.scheduledTasksRunNow]: () => ({ feature: "scheduled_task.run_now" }),
   [WS_METHODS.agentSessionsImport]: () => ({ feature: "agent_session.import" }),
   [WS_METHODS.projectCloneStart]: () => ({ feature: "project.clone" }),
   [WS_METHODS.sourceControlPublishRepository]: () => ({ feature: "repository.publish" }),
   [WS_METHODS.sourceControlSignInStart]: () => ({ feature: "source_control.sign_in" }),
   [WS_METHODS.serverUpsertKeybinding]: () => ({ feature: "keybinding.customize" }),
-  [WS_METHODS.guestShareCreate]: () => ({ feature: "guest_share.create" }),
 };
 
 /** The feature a dispatched command uses, or undefined when it is not a tracked feature. */

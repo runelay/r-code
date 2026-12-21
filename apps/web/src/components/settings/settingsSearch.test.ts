@@ -148,14 +148,12 @@ describe("searchSettings", () => {
       "review-guide-instructions",
       "source-control-writing-style",
       "t3-connect",
-      "hold-webhooks-while-offline",
       "tailscale-https",
       "wsl-backend",
       "auto-settle-inactive-threads",
       "auto-settle-merged-threads",
       "days-before-auto-settle",
       "linked-environments",
-      "agent-feedback",
     ]);
     expect(available.map((item) => item.id).filter((id) => gatedIds.has(id))).toEqual([]);
   });
@@ -168,34 +166,6 @@ describe("searchSettings", () => {
       id: "keybinding-thread.copyReference",
       to: "/settings/keybindings",
     });
-  });
-
-  it("opens Labs search results under All environments", () => {
-    const labsItems = filterAvailableSettingsSearchItems({
-      hasCloudPublicConfig: true,
-      hasEnvironment: true,
-      hasProviderSettingsEnvironment: true,
-      canManageLocalBackend: true,
-      isWslSettingsRowVisible: true,
-      hasThreadAutoSettlement: true,
-      hasPrimaryEnvironment: true,
-      managedTunnelActive: true,
-      hasPeerLinkHost: true,
-      hasFastWorktreeCheckoutEnvironment: true,
-      hasAgentFeedbackEnvironment: true,
-      hasTextGeneratorsEnvironment: true,
-      hasSecretProvidersEnvironment: true,
-      hasMcpGatewayEnvironment: true,
-    }).filter((item) => item.to === "/settings/labs");
-
-    const blockedInAllScope = labsItems
-      .filter(
-        (item) =>
-          !isSettingsSearchScopeAvailable(getSettingsSearchTargetScope(item.id)!.scope, "all"),
-      )
-      .map((item) => item.id);
-
-    expect(blockedInAllScope).toEqual(["worktree-fast-checkout"]);
   });
 
   it("opens commit and pull request writing targets from project and checkout scopes", () => {

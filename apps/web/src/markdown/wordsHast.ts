@@ -1313,7 +1313,6 @@ const MATH_SCROLL = [
 function mathWrapper(svg: Element): Element {
   const tex = String(svg.properties.ariaLabel ?? "").trim();
   const display = /display:\s*block/.test(String(svg.properties.style ?? ""));
-  // Read aloud tints the formula whose words it is saying by this markdown range.
   const source = svg.position && {
     dataMathStart: svg.position.start.offset,
     dataMathEnd: svg.position.end.offset,

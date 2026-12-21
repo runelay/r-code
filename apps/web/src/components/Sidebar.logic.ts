@@ -1287,15 +1287,6 @@ export function resolveThreadStatusPill(input: {
     };
   }
 
-  if ((thread.pendingGuestMessageCount ?? 0) > 0) {
-    return {
-      label: msg("Guest Request"),
-      colorClass: "text-guest-foreground",
-      dotClass: "bg-guest",
-      pulse: false,
-    };
-  }
-
   const connectionStatus = resolveThreadConnectionStatus(thread);
   if (connectionStatus !== null) {
     return {

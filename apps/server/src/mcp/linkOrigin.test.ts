@@ -450,12 +450,6 @@ it.layer(makeTestLayer())("work a link starts", (it) => {
         assert.equal(failureCode(result), "capability_denied", name);
       }
 
-      // Nor scheduled tasks, which belong to no thread.
-      assert.equal(
-        failureCode(yield* call(laptop, "delete_scheduled_task", { scheduledTaskId: "any" })),
-        "capability_denied",
-      );
-
       // Reads are not fenced.
       const read = yield* call(laptop, "t3_thread_read", { threadId: users });
       assert.equal(read.isError, false);

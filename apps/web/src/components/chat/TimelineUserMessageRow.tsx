@@ -1,5 +1,4 @@
 import type { ProviderMentionSkill } from "@t3tools/client-runtime/providerSkills";
-import { copySnapshot as copySnapshotToClipboard } from "./copySnapshot";
 import { InlineAudioPreview } from "../files/InlineAudioPreview";
 import { filePreviewKind } from "@t3tools/shared/filePreview";
 import { voiceMessageDuration } from "@t3tools/shared/speech";
@@ -11,20 +10,15 @@ import {
   type EnvironmentMachineKind,
   isThreadMoveMessage,
   type MessageId,
-  type ScheduledTaskId,
-  ThreadId,
 } from "@t3tools/contracts";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
   resolveUserMessagePresentation,
   splitUserMessageFileQuotes,
 } from "@t3tools/client-runtime/user-message";
-import { Link } from "@tanstack/react-router";
 import { useQuietThreadShellSelector } from "../../state/entities";
 import { useEnvironmentLabel, useEnvironmentMachine } from "../../state/environments";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
-import { useEnvironmentQuery } from "../../state/query";
-import { serverEnvironment } from "../../state/server";
 import { replaceComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 import { composerFileLinksToPlainText } from "@t3tools/shared/composerInlineTokens";
 import { memo, use, useState, type ReactNode } from "react";
@@ -63,11 +57,6 @@ import {
   buildAttachmentVideoPreview,
   buildExpandedImagePreview,
 } from "./ExpandedImagePreview";
-import {
-  SNAP_SHOT_ATTACHMENT_FRAME_CLASS,
-  SnapShotAttachmentDetails,
-} from "./SnapShotAttachmentDetails";
-import { GuestMessageName, guestBubbleClassName } from "./guestMessageStyle";
 import { MessageCopyButton } from "./MessageCopyButton";
 import { promptLinkFor } from "../promptLinks/copyPromptLink";
 import { PierreEntryIcon } from "./PierreEntryIcon";
@@ -92,7 +81,6 @@ import { cn } from "~/lib/utils";
 import { markdownProseDirection, textDirection } from "~/textDirection";
 import { useMediaQuery } from "~/hooks/useMediaQuery";
 import { formatChatTimestampTooltip, formatDayAwareTimestamp } from "../../timestampFormat";
-import { WorkflowOpeningBlock } from "./WorkflowOpeningBlock";
 import { useTallEnoughToFold } from "./useTallEnoughToFold";
 import { TimelineRowCtx, TimelineRowActivityCtx, type TimelineRow } from "./timelineRowContext";
 import {
@@ -391,21 +379,12 @@ export function UserMessageRow({ row }: { row: Extract<TimelineRow, { kind: "mes
   const item = row.projectedItem?.item;
   const modelSwitch = item?.type === "user_message" ? item.modelSwitch : undefined;
   const note = useModelSwitchNote(ctx.activeThreadEnvironmentId, modelSwitch);
-  const specialRow =
-    ctx.workflowOpening?.messageId === row.message.id ? (
-      <WorkflowOpeningBlock
-        opening={ctx.workflowOpening}
-        environmentId={ctx.activeThreadEnvironmentId}
-        onOpenThread={(threadId, intent) =>
-          ctx.onOpenThread(ThreadId.make(threadId), undefined, intent)
-        }
-      />
-    ) : isThreadMoveMessage(row.message) ? (
-      <ThreadMovedRow
-        fromEnvironmentId={row.message.linkedSender?.environmentId ?? null}
-        toEnvironmentId={ctx.activeThreadEnvironmentId}
-      />
-    ) : null;
+  const specialRow = isThreadMoveMessage(row.message) ? (
+    <ThreadMovedRow
+      fromEnvironmentId={row.message.linkedSender?.environmentId ?? null}
+      toEnvironmentId={ctx.activeThreadEnvironmentId}
+    />
+  ) : null;
   return (
     <>
       {item?.type === "user_message" && item.freshContext ? <FreshSessionRow /> : null}
@@ -478,11 +457,8 @@ function AutomationMessageRow({
   const gt = useGT();
   const [expanded, setExpanded] = useState(false);
   const revealRef = findRevealRef(() => setExpanded(true));
-  const { text, scheduledTaskId } = resolveUserMessagePresentation(row.message);
-  const summary =
-    useScheduledTaskTitle(ctx.activeThreadEnvironmentId, scheduledTaskId) ??
-    text.trim().split(/\r?\n/, 1)[0] ??
-    "";
+  const { text } = resolveUserMessagePresentation(row.message);
+  const summary = text.trim().split(/\r?\n/, 1)[0] ?? "";
 
   const revertTurnCount = row.revertTurnCount;
   const promptLink = promptLinkFor(text);
@@ -534,15 +510,6 @@ function AutomationMessageRow({
       {expanded ? (
         <div className="flex w-full max-w-[80%] items-center justify-end pe-1 text-xs tabular-nums opacity-0 transition-opacity duration-200 pointer-coarse:opacity-100 focus-within:opacity-100 group-hover:opacity-100">
           <div className="flex shrink-0 items-center gap-2">
-            {scheduledTaskId ? (
-              <Link
-                to="/settings/scheduled-tasks"
-                search={{ environmentId: ctx.activeThreadEnvironmentId, taskId: scheduledTaskId }}
-                className="rounded-sm text-xs text-muted-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                <T>Open automation</T>
-              </Link>
-            ) : null}
             <TimelineRowTimestamp
               createdAt={row.message.createdAt}
               timestampFormat={ctx.timestampFormat}
@@ -567,16 +534,6 @@ function AutomationMessageRow({
       ) : null}
     </div>
   );
-}
-
-export function useScheduledTaskTitle(
-  environmentId: EnvironmentId,
-  scheduledTaskId: ScheduledTaskId | undefined,
-): string | undefined {
-  const tasksQuery = useEnvironmentQuery(
-    scheduledTaskId ? serverEnvironment.scheduledTasksLive({ environmentId, input: {} }) : null,
-  );
-  return tasksQuery.data?.tasks.find((task) => task.id === scheduledTaskId)?.title;
 }
 
 export function FoldedMessageHeader(props: {
@@ -743,27 +700,18 @@ function UserTimelineRow({
   // Images or videos sent without words show as media, not as a bubble around them.
   const mediaOnly =
     !folded &&
-    userMessage.attribution !== "guest" &&
     resolvedContext.text.trim() === "" &&
     userAudio.length === 0 &&
     unchippedFiles.length === 0 &&
     unknownAttachments.length === 0 &&
     regularImages.length + userVideos.length > 0;
   // Media sent with words sits above the bubble as its own shape, like a chat app.
-  const mediaAboveText =
-    !folded &&
-    userMessage.attribution !== "guest" &&
-    !mediaOnly &&
-    regularImages.length + userVideos.length > 0;
+  const mediaAboveText = !folded && !mediaOnly && regularImages.length + userVideos.length > 0;
   const standaloneMedia = mediaOnly || mediaAboveText;
   // A lone image keeps its own shape; a 4:3 crop hides most of a wide screenshot.
   const loneImage = standaloneMedia && userVideos.length === 0 && regularImages.length === 1;
   // Several images share one rounded shape, split by hairlines.
-  const collage =
-    standaloneMedia &&
-    userVideos.length === 0 &&
-    regularImages.length > 1 &&
-    regularImages.every((image) => image.source?.kind !== "snap-shot");
+  const collage = standaloneMedia && userVideos.length === 0 && regularImages.length > 1;
   // Corners that touch the bubble or a neighbouring message tighten, like the bubble's.
   const mediaCornerClassName = cn(
     row.groupedWithPrevious && "rounded-tr-md",
@@ -772,7 +720,6 @@ function UserTimelineRow({
   // Files sent without words show as cards, not as a bubble around a name chip.
   const fileCardsOnly =
     !folded &&
-    userMessage.attribution !== "guest" &&
     otherUserFiles.length > 0 &&
     regularImages.length + userVideos.length + userAudio.length + unknownAttachments.length === 0 &&
     replaceComposerContextReferences(resolvedContext.text, (reference) =>
@@ -786,7 +733,6 @@ function UserTimelineRow({
     ).trim() === "";
   const audioOnly =
     !folded &&
-    userMessage.attribution !== "guest" &&
     userAudio.length > 0 &&
     regularImages.length + userVideos.length + otherUserFiles.length + unknownAttachments.length ===
       0 &&
@@ -800,12 +746,7 @@ function UserTimelineRow({
         : reference.label,
     ).trim() === "";
   // Files sent with words sit above the bubble as cards, as media does; the words keep their names.
-  const filesAboveText =
-    !folded &&
-    userMessage.attribution !== "guest" &&
-    !fileCardsOnly &&
-    !audioOnly &&
-    otherUserFiles.length > 0;
+  const filesAboveText = !folded && !fileCardsOnly && !audioOnly && otherUserFiles.length > 0;
   const fileCopyMarkdown = (file: ChatFileAttachment) =>
     attachmentReferences.find((reference) => reference.attachmentId === file.id)?.source;
   const plainText = replaceComposerContextReferences(
@@ -846,25 +787,6 @@ function UserTimelineRow({
         });
   const copyText =
     resolvedContext.text || mediaCopyRecords.map(formatComposerContextReference).join("\n");
-  const copySnapshot = async (id: string) => {
-    const image = userImages.find((candidate) => candidate.id === id);
-    const record = resolvedContext.records
-      .map(asKnownContextRecord)
-      .find((candidate) => candidate?.kind === "image" && candidate.attachmentId === id);
-    if (!image?.previewUrl || record?.kind !== "image")
-      throw new Error(gt`Snapshot is no longer available.`);
-    const fragment = encodeComposerContextFragment({
-      version: 1,
-      source: { environmentId: ctx.activeThreadEnvironmentId, messageId: row.message.id },
-      records: [{ ...record, ...(image.source ? { source: image.source } : {}) }],
-    });
-    if (!fragment) throw new Error(gt`The snapshot is too large to copy.`);
-    await copySnapshotToClipboard(
-      image.previewUrl,
-      formatComposerContextReference(record),
-      fragment,
-    );
-  };
   const onBodyCopyCapture = (event: React.ClipboardEvent<HTMLDivElement>) => {
     if (resolvedContext.records.length === 0 || !event.clipboardData) return;
     const ownerDocument = event.currentTarget.ownerDocument;
@@ -928,7 +850,7 @@ function UserTimelineRow({
           annotationImage={annotationImage}
           attachment={attachment}
           onExpandImage={(image) => {
-            const preview = buildExpandedImagePreview(userImages, image.id, copySnapshot);
+            const preview = buildExpandedImagePreview(userImages, image.id);
             if (preview) onImageExpand(preview);
           }}
           onOpenFile={onFileOpen}
@@ -971,31 +893,20 @@ function UserTimelineRow({
             key={image.id}
             className={cn(
               "bg-background/70",
-              image.source?.kind === "snap-shot" && image.previewUrl
-                ? cn(
-                    "col-span-2",
-                    standaloneMedia
-                      ? cn(
-                          MEDIA_EDGE_CLASS_NAME,
-                          "min-h-16 justify-self-end overflow-hidden rounded-2xl",
-                          loneImage && mediaCornerClassName,
-                        )
-                      : SNAP_SHOT_ATTACHMENT_FRAME_CLASS,
-                  )
-                : loneImage
-                  ? cn(MEDIA_EDGE_CLASS_NAME, "overflow-hidden rounded-2xl", mediaCornerClassName)
-                  : collage
-                    ? cn(
-                        "overflow-hidden bg-background",
-                        regularImages.length === 3 && index === 0 && "row-span-2",
-                        regularImages.length > 3 &&
-                          regularImages.length % 2 === 1 &&
-                          index === regularImages.length - 1 &&
-                          "col-span-2",
-                      )
-                    : standaloneMedia
-                      ? cn(MEDIA_EDGE_CLASS_NAME, "aspect-[4/3] overflow-hidden rounded-2xl")
-                      : "aspect-[4/3] overflow-hidden rounded-lg border border-border/80",
+              loneImage
+                ? cn(MEDIA_EDGE_CLASS_NAME, "overflow-hidden rounded-2xl", mediaCornerClassName)
+                : collage
+                  ? cn(
+                      "overflow-hidden bg-background",
+                      regularImages.length === 3 && index === 0 && "row-span-2",
+                      regularImages.length > 3 &&
+                        regularImages.length % 2 === 1 &&
+                        index === regularImages.length - 1 &&
+                        "col-span-2",
+                    )
+                  : standaloneMedia
+                    ? cn(MEDIA_EDGE_CLASS_NAME, "aspect-[4/3] overflow-hidden rounded-2xl")
+                    : "aspect-[4/3] overflow-hidden rounded-lg border border-border/80",
             )}
           >
             {image.previewUrl ? (
@@ -1004,13 +915,13 @@ function UserTimelineRow({
                 className="block h-full w-full cursor-zoom-in"
                 aria-label={gt`Preview ${{ label: image.name }}`}
                 onClick={() => {
-                  const preview = buildExpandedImagePreview(regularImages, image.id, copySnapshot);
+                  const preview = buildExpandedImagePreview(regularImages, image.id);
                   if (!preview) return;
                   ctx.onImageExpand(preview);
                 }}
               >
                 {/* Isolate the thumbnail raster from nearby activity repaints in Chromium. */}
-                {loneImage && image.source?.kind !== "snap-shot" ? (
+                {loneImage ? (
                   <LoneMessageImage
                     name={image.name}
                     mimeType={image.mimeType}
@@ -1024,12 +935,7 @@ function UserTimelineRow({
                     alt={image.name}
                     decoding="async"
                     loading="lazy"
-                    className={cn(
-                      "block transform-gpu",
-                      standaloneMedia && image.source?.kind === "snap-shot"
-                        ? "h-auto max-h-48 w-auto min-w-24 max-w-full object-contain"
-                        : "size-full object-cover",
-                    )}
+                    className="block size-full transform-gpu object-cover"
                   />
                 )}
               </button>
@@ -1044,12 +950,6 @@ function UserTimelineRow({
                 {image.name}
               </div>
             )}
-            {image.previewUrl && image.source?.kind === "snap-shot" ? (
-              <SnapShotAttachmentDetails
-                source={image.source}
-                onCopySnapshot={() => copySnapshot(image.id)}
-              />
-            ) : null}
           </div>
         ))}
         {userVideos.map((file) => (
@@ -1151,9 +1051,9 @@ function UserTimelineRow({
       ) : null}
       {/* The row's heading already names the guest for screen readers. */}
       {userMessage.guestName !== undefined ? (
-        <div aria-hidden>
-          <GuestMessageName name={userMessage.guestName} />
-        </div>
+        <p aria-hidden className="me-1 text-2xs text-muted-foreground/70">
+          {userMessage.guestName}
+        </p>
       ) : null}
       {(row.message.inputIntent === "steer" ||
         row.message.inputIntent === "promoted_queued_to_steer") &&
@@ -1189,9 +1089,7 @@ function UserTimelineRow({
           (mediaAboveText || filesAboveText || row.groupedWithPrevious) && "rounded-tr-md",
           row.groupedWithNext && "rounded-br-md",
           BUBBLE_CHIP_CLASS_NAME,
-          userMessage.attribution === "guest"
-            ? guestBubbleClassName(false)
-            : !mediaOnly && !fileCardsOnly && !audioOnly && "bg-message",
+          !mediaOnly && !fileCardsOnly && !audioOnly && "bg-message",
           !folded && !mediaOnly && !fileCardsOnly && !audioOnly && "p-3",
           folded && expanded && "w-full",
         )}

@@ -2,7 +2,6 @@ import * as Schema from "effect/Schema";
 import type { DatabaseMigrationProgress } from "./server.ts";
 import type { PreviewCaptureFailureEncoded } from "./previewCapture.ts";
 
-import { SnapShotSource } from "./chatAttachment.ts";
 import { EnvironmentId, PortSchema, TrimmedNonEmptyString } from "./baseSchemas.ts";
 import { BrowserProfileId } from "./browserProfile.ts";
 import type {
@@ -13,9 +12,9 @@ import type {
 import { AuthAccessTokenResult, AuthSessionState } from "./auth.ts";
 import { AdvertisedEndpoint } from "./remoteAccess.ts";
 import { ExecutionEnvironmentDescriptor } from "./environment.ts";
-import { type ClientSettings, type QuitConfirmationMode, SnapShotShortcut } from "./settings.ts";
+import { type ClientSettings, type QuitConfirmationMode } from "./settings.ts";
 import type { EditorId } from "./editor.ts";
-import { KeybindingShortcut, type PreviewForwardedShortcut } from "./keybindings.ts";
+import { type PreviewForwardedShortcut } from "./keybindings.ts";
 
 import type {
   DesktopAppActivationRequest,
@@ -121,157 +120,6 @@ export const DesktopAppBrandingSchema = Schema.Struct({
   stageLabel: DesktopAppStageLabelSchema,
   displayName: Schema.String,
 });
-
-export const DesktopSnapShotMode = Schema.Literals(["direct", "portal", "unavailable"]);
-export type DesktopSnapShotMode = typeof DesktopSnapShotMode.Type;
-
-export const DesktopCaptureExtensionState = Schema.Struct({
-  status: Schema.Literals([
-    "not-installed",
-    "disabled",
-    "enabled",
-    "restart-required",
-    "update-required",
-    "extensions-disabled",
-    "unsupported",
-    "error",
-  ]),
-  message: Schema.String,
-});
-export type DesktopCaptureExtensionState = typeof DesktopCaptureExtensionState.Type;
-
-export const DesktopCaptureHelperState = Schema.Struct({
-  status: Schema.Literals(["not-installed", "update-required", "ready", "error"]),
-  message: Schema.String,
-  feedbackAvailable: Schema.optional(Schema.Boolean),
-});
-export type DesktopCaptureHelperState = typeof DesktopCaptureHelperState.Type;
-
-export const DesktopSnapShotSetupAction = Schema.Literals([
-  "install-extension",
-  "enable-extension",
-  "disable-extension",
-  "install-kde-helper",
-  "remove-kde-helper",
-  "install-hyprland-helper",
-  "remove-hyprland-helper",
-  "test-mac-capture",
-  "allow-screen-recording",
-  "allow-accessibility",
-  "retry-shortcut",
-]);
-export type DesktopSnapShotSetupAction = typeof DesktopSnapShotSetupAction.Type;
-
-export const DesktopCaptureConfigRequest = Schema.Struct({
-  operation: Schema.Literals(["install", "remove"]),
-  chooseFile: Schema.Boolean,
-  shortcut: Schema.optional(Schema.String.check(Schema.isMaxLength(80))),
-});
-export type DesktopCaptureConfigRequest = typeof DesktopCaptureConfigRequest.Type;
-
-export const DesktopCaptureConfigPreview = Schema.Struct({
-  id: Schema.String,
-  path: Schema.String,
-  resolvedPath: Schema.String,
-  before: Schema.String,
-  after: Schema.String,
-  shortcut: Schema.String,
-  operation: Schema.Literals(["install", "remove"]),
-});
-export type DesktopCaptureConfigPreview = typeof DesktopCaptureConfigPreview.Type;
-
-export const DesktopCaptureConfigApplied = Schema.Struct({
-  backupPath: Schema.NullOr(Schema.String),
-  warning: Schema.NullOr(Schema.String),
-});
-export type DesktopCaptureConfigApplied = typeof DesktopCaptureConfigApplied.Type;
-
-export const DesktopSnapShotState = Schema.Struct({
-  mode: DesktopSnapShotMode,
-  windows: Schema.optional(Schema.Boolean),
-  linuxDesktop: Schema.optional(Schema.Literals(["gnome", "kde", "niri", "hyprland"])),
-  linuxBackend: Schema.optional(
-    Schema.Literals(["screenshot-portal", "gnome-extension", "niri", "kde", "hyprland", "picker"]),
-  ),
-  linuxFeedbackAvailable: Schema.optional(Schema.Boolean),
-  shortcut: SnapShotShortcut,
-  shortcutRegistered: Schema.Boolean,
-  shortcutPending: Schema.optional(Schema.Boolean),
-  shortcutCanRetry: Schema.optional(Schema.Boolean),
-  shortcutLabel: Schema.optional(Schema.String),
-  shortcutMessage: Schema.NullOr(Schema.String),
-  shortcutBinding: Schema.optional(Schema.String),
-  shortcutConfigPath: Schema.optional(Schema.String),
-  shortcutActionRegistered: Schema.optional(Schema.Boolean),
-  gnomeExtension: Schema.optional(DesktopCaptureExtensionState),
-  kdeHelper: Schema.optional(DesktopCaptureHelperState),
-  hyprlandHelper: Schema.optional(DesktopCaptureHelperState),
-  macPermissions: Schema.optional(
-    Schema.Struct({ screenRecording: Schema.Boolean, accessibility: Schema.Boolean }),
-  ),
-  shortcutVerified: Schema.optional(Schema.Boolean),
-  message: Schema.NullOr(Schema.String),
-});
-export type DesktopSnapShotState = typeof DesktopSnapShotState.Type;
-
-export const DesktopSnapShotShortcutAvailability = Schema.Struct({
-  available: Schema.Boolean,
-  message: Schema.NullOr(Schema.String),
-});
-export type DesktopSnapShotShortcutAvailability = typeof DesktopSnapShotShortcutAvailability.Type;
-
-export const DesktopSnapShotId = TrimmedNonEmptyString.check(
-  Schema.isMaxLength(64),
-  Schema.isPattern(/^[a-f0-9-]+$/i),
-);
-export type DesktopSnapShotId = typeof DesktopSnapShotId.Type;
-
-/** `id` is absent for failures before a capture exists. */
-export const DesktopSnapShotEvent = Schema.Union([
-  Schema.Struct({ type: Schema.Literal("requested"), id: DesktopSnapShotId }),
-  Schema.Struct({ type: Schema.Literal("started"), id: DesktopSnapShotId }),
-  Schema.Struct({ type: Schema.Literal("ready"), id: DesktopSnapShotId }),
-  Schema.Struct({ type: Schema.Literal("failed"), id: Schema.optional(DesktopSnapShotId) }),
-  Schema.Struct({ type: Schema.Literal("shortcut-changed") }),
-]);
-export type DesktopSnapShotEvent = typeof DesktopSnapShotEvent.Type;
-
-export const DesktopPendingSnapShot = Schema.Struct({
-  id: DesktopSnapShotId,
-  name: Schema.String,
-  mimeType: Schema.Literal("image/png"),
-  sizeBytes: Schema.Int,
-  source: SnapShotSource,
-});
-export type DesktopPendingSnapShot = typeof DesktopPendingSnapShot.Type;
-
-export const DesktopSnapShot = Schema.Struct({
-  ...DesktopPendingSnapShot.fields,
-  dataUrl: Schema.String,
-});
-export type DesktopSnapShot = typeof DesktopSnapShot.Type;
-
-export const DesktopSnapShotAnimationDestination = Schema.Struct({
-  id: DesktopSnapShotId,
-  viewportFrame: Schema.Struct({
-    x: Schema.Number,
-    y: Schema.Number,
-    width: Schema.Number,
-    height: Schema.Number,
-  }),
-  backgroundColor: Schema.String,
-  borderColor: Schema.String,
-  borderWidth: Schema.Number,
-  cornerRadius: Schema.Number,
-  details: Schema.optional(
-    Schema.Struct({
-      appName: SnapShotSource.fields.appName,
-      windowTitle: SnapShotSource.fields.windowTitle,
-      appIconDataUrl: SnapShotSource.fields.appIconDataUrl,
-    }),
-  ),
-});
-export type DesktopSnapShotAnimationDestination = typeof DesktopSnapShotAnimationDestination.Type;
 
 export interface DesktopRuntimeInfo {
   hostArch: DesktopRuntimeArch;
@@ -1109,22 +957,6 @@ export const DesktopMediaReadSchema = Schema.Struct({
 });
 export type DesktopMediaRead = typeof DesktopMediaReadSchema.Type;
 
-/** `value` is the resolved locale from `prepare` and the transcript from `transcribe`. */
-export const DesktopAppleSpeechResultSchema = Schema.Union([
-  Schema.Struct({ ok: Schema.Literal(true), value: Schema.String }),
-  Schema.Struct({
-    ok: Schema.Literal(false),
-    code: Schema.Literals(["unavailable", "unsupported-locale", "failed"]),
-  }),
-]);
-export type DesktopAppleSpeechResult = typeof DesktopAppleSpeechResultSchema.Type;
-
-export const DesktopAppleSpeechTranscribeInputSchema = Schema.Struct({
-  locale: Schema.String.check(Schema.isMaxLength(64)),
-  // 16 kHz mono Float32 PCM.
-  pcm: Schema.Uint8Array,
-});
-
 export const DesktopSpotifyTrackSchema = Schema.Struct({
   id: Schema.String,
   name: Schema.String,
@@ -1204,24 +1036,6 @@ export interface DesktopBridge {
   setConnectionCatalog: (catalog: string, sshTunnelClaim?: string) => Promise<boolean>;
   discoverSshHosts: () => Promise<readonly DesktopDiscoveredSshHost[]>;
   resolveSshHost: (alias: string) => Promise<DesktopSshEnvironmentTarget>;
-  requestSnapShotPermissions: (includeAccessibility: boolean) => Promise<void>;
-  getSnapShotState: () => Promise<DesktopSnapShotState>;
-  setupSnapShot: (action: DesktopSnapShotSetupAction) => Promise<void>;
-  previewSnapShotConfig: (
-    request: DesktopCaptureConfigRequest,
-  ) => Promise<DesktopCaptureConfigPreview | null>;
-  applySnapShotConfig: (previewId: string) => Promise<DesktopCaptureConfigApplied>;
-  checkSnapShotShortcut: (
-    shortcut: SnapShotShortcut,
-  ) => Promise<DesktopSnapShotShortcutAvailability>;
-  setSnapShotShortcutSuppressed: (suppressed: boolean) => Promise<void>;
-  listPendingSnapShots: () => Promise<readonly DesktopPendingSnapShot[]>;
-  readSnapShot: (id: string) => Promise<DesktopSnapShot>;
-  setSnapShotAnimationDestination: (
-    destination: DesktopSnapShotAnimationDestination,
-  ) => Promise<void>;
-  dismissSnapShotAnimation: (id: DesktopSnapShotId) => Promise<void>;
-  acknowledgeSnapShot: (id: string) => Promise<void>;
   ensureSshEnvironment: (
     target: DesktopSshEnvironmentTarget,
     options?: DesktopSshEnvironmentEnsureOptions,
@@ -1279,7 +1093,6 @@ export interface DesktopBridge {
    */
   pasteAsText: (threadPopoutName?: string) => Promise<void>;
   onMenuAction: (listener: (action: string) => void) => () => void;
-  onSnapShotEvent: (listener: (event: DesktopSnapShotEvent) => void) => () => void;
   onQuitShortcut: (listener: (event: QuitShortcutHintEvent) => void) => () => void;
   getWindowFullscreenState: () => boolean;
   /** Hears the main window, or only the thread pop-out `threadPopoutName`. */
@@ -1317,12 +1130,6 @@ export interface DesktopBridge {
     onRequest: (listener: (request: DesktopAppActivationRequest) => void) => () => void;
   };
   preview: DesktopPreviewBridge;
-  /** On-device dictation through macOS 26 SpeechAnalyzer; absent in older desktop builds. */
-  appleSpeech?: {
-    supportedLocales: () => Promise<readonly string[]>;
-    prepare: (locale: string) => Promise<DesktopAppleSpeechResult>;
-    transcribe: (input: { locale: string; pcm: Uint8Array }) => Promise<DesktopAppleSpeechResult>;
-  };
   spotify?: {
     getState: () => Promise<DesktopSpotifyState>;
     sendCommand: (command: DesktopSpotifyCommand) => Promise<DesktopSpotifyState>;
@@ -1334,77 +1141,8 @@ export interface DesktopBridge {
 /** Renderer callback invoked by Electron with a fresh user gesture before display-media capture. */
 export const DESKTOP_PREVIEW_RECORDING_CAPTURE_TRIGGER = "__t3DesktopPreviewRecordingCapture";
 
-/**
- * Dictation for the annotation editor drawn inside a preview guest. The guest only shows
- * controls and forwards trusted user gestures; the renderer records, with its consent
- * checks, and publishes state back. `shortcuts` are the dictation chords in effect.
- */
-export const DesktopPreviewAnnotationVoiceConfigSchema = Schema.Struct({
-  sessionId: Schema.String.check(Schema.isMaxLength(64)),
-  shortcuts: Schema.Array(KeybindingShortcut).check(Schema.isMaxLength(16)),
-});
-export type DesktopPreviewAnnotationVoiceConfig =
-  typeof DesktopPreviewAnnotationVoiceConfigSchema.Type;
-
-export const DesktopPreviewAnnotationVoiceEventSchema = Schema.Struct({
-  sessionId: Schema.String.check(Schema.isMaxLength(64)),
-  text: Schema.String.check(Schema.isMaxLength(100_000)),
-  cursor: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
-  selectionEnd: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))),
-  action: Schema.Literals([
-    "sync",
-    "start",
-    "stop",
-    "cancel",
-    "skip",
-    "settings",
-    "key",
-    "focus",
-    "blur",
-  ]),
-  keyboard: Schema.optional(
-    Schema.Struct({
-      type: Schema.Literals(["keydown", "keyup"]),
-      key: Schema.String.check(Schema.isMaxLength(32)),
-      code: Schema.String.check(Schema.isMaxLength(64)),
-      metaKey: Schema.Boolean,
-      ctrlKey: Schema.Boolean,
-      shiftKey: Schema.Boolean,
-      altKey: Schema.Boolean,
-      repeat: Schema.Boolean,
-    }),
-  ),
-});
-export type DesktopPreviewAnnotationVoiceEvent =
-  typeof DesktopPreviewAnnotationVoiceEventSchema.Type;
-
-export const DesktopPreviewAnnotationVoiceStateSchema = Schema.Struct({
-  tabId: DesktopPreviewTabIdSchema,
-  sessionId: Schema.String.check(Schema.isMaxLength(64)),
-  available: Schema.Boolean,
-  phase: Schema.Literals([
-    "idle",
-    "preparing",
-    "recording",
-    "transcribing",
-    "post-processing",
-    "error",
-  ]),
-  status: Schema.NullOr(Schema.String),
-  errorAction: Schema.NullOr(Schema.Literals(["retry", "settings"])),
-  preview: Schema.NullOr(Schema.String),
-  level: Schema.Number,
-  shortcutLabel: Schema.NullOr(Schema.String),
-  freezesEditor: Schema.Boolean,
-  blocksSubmission: Schema.Boolean,
-  draft: Schema.NullOr(Schema.Struct({ text: Schema.String, cursor: Schema.Int })),
-});
-export type DesktopPreviewAnnotationVoiceState =
-  typeof DesktopPreviewAnnotationVoiceStateSchema.Type;
-
 export const DesktopPreviewPickElementInputSchema = Schema.Struct({
   tabId: DesktopPreviewTabIdSchema,
-  voice: Schema.optional(DesktopPreviewAnnotationVoiceConfigSchema),
 });
 
 export interface DesktopPreviewBridge {
@@ -1463,17 +1201,8 @@ export interface DesktopPreviewBridge {
   }) => Promise<BrowserImportResult>;
   setAnnotationTheme: (theme: DesktopPreviewAnnotationTheme) => Promise<void>;
   setAnnotationSendEnabled: (tabId: string, enabled: boolean) => Promise<void>;
-  annotationVoice: {
-    onEvent: (
-      listener: (tabId: string, event: DesktopPreviewAnnotationVoiceEvent) => void,
-    ) => () => void;
-    update: (state: DesktopPreviewAnnotationVoiceState) => Promise<void>;
-  };
   /** Resolves with the annotation and attach/send intent, or null on cancellation. Rejects if activation fails. */
-  pickElement: (
-    tabId: string,
-    voice?: DesktopPreviewAnnotationVoiceConfig,
-  ) => Promise<PreviewAnnotationSubmissionResult | null>;
+  pickElement: (tabId: string) => Promise<PreviewAnnotationSubmissionResult | null>;
   cancelPickElement: (tabId: string) => Promise<void>;
   captureScreenshot: (
     tabId: string,

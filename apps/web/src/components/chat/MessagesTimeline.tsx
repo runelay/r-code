@@ -1,8 +1,4 @@
 import type { ProviderMentionSkill } from "@t3tools/client-runtime/providerSkills";
-import { readAloudController } from "../../speech/readAloud";
-import { setReadAloudRevealer } from "../../speech/readAloudHighlight";
-import { readAloudSourceAt } from "../../speech/readAloudHighlight";
-import { toastReadAloudError } from "./ReadAloudButton";
 import { T, useGT, useMessages, Var } from "gt-react";
 import type { SideThreadOpenIntent } from "@t3tools/client-runtime/side-thread";
 import type { ThreadRunSummary } from "@t3tools/client-runtime/state/models";
@@ -39,7 +35,6 @@ import {
 } from "@t3tools/contracts";
 import { parseScopedThreadKey } from "@t3tools/client-runtime/environment";
 import { resolveWorkGroupScrollAnchor } from "@t3tools/client-runtime/work-log/scroll-anchor";
-import type { WorkflowOpening } from "@t3tools/client-runtime/state/subagentRuntime";
 import { flushSync } from "react-dom";
 import { observeResize } from "~/lib/observeResize";
 import { preserveReadingPosition } from "~/lib/preserveReadingPosition";
@@ -335,11 +330,8 @@ interface MessagesTimelineProps {
     readonly sideChat?: boolean;
     /** Where it runs, when that is another environment. */
     readonly environmentLabel?: string;
-    /** What this thread is to it, when not its subagent or side chat: `Step of`, say. */
-    readonly relation?: { readonly label: string; readonly actionLabel: string };
     readonly open?: () => void;
   } | null;
-  workflowOpening?: WorkflowOpening | null;
   onForkFromRun?: (input: {
     readonly sourceThreadId: ThreadId;
     readonly runId: RunId;
@@ -392,14 +384,6 @@ export interface TimelineTurnNavigation {
 }
 
 export function MessagesTimeline(props: MessagesTimelineProps) {
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Speech follows the displayed thread rather than the lifetime of virtualized message rows.
-  useEffect(
-    () => () => {
-      if (readAloudController.getSnapshot().id?.startsWith(`${props.routeThreadKey}:`))
-        readAloudController.stop();
-    },
-    [props.routeThreadKey],
-  );
   const find = useContext(ThreadFindTimelineContext);
   const findOpen = find?.findOpen ?? props.findOpen;
   return (
@@ -465,7 +449,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
   renderHtmlRender,
   turnItemSource,
   parentThreadLink = null,
-  workflowOpening = null,
   onForkFromRun,
   supportsConversationRollback,
   threadStartCheckpointAvailable = false,
@@ -817,53 +800,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
     });
   }
   const insetSettling = insetShrink.rows === rows;
-  const readAloudSettings = useClientSettings((settings) => settings.readAloud);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Lends the read-aloud player a way back to a reply that virtualization unmounted.
-  useEffect(
-    () =>
-      setReadAloudRevealer((id) => {
-        const index = rows.findIndex(
-          (row) => row.kind === "message" && `${routeThreadKey}:${row.message.id}` === id,
-        );
-        if (index === -1) return false;
-        void listRef.current?.scrollToIndex({
-          index,
-          animated: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-          viewOffset: TIMELINE_MINIMAP_TARGET_OFFSET,
-        });
-        return true;
-      }),
-    [rows, routeThreadKey, listRef],
-  );
-  // Read aloud reads only finished replies, as the reply's own button does.
-  const readableText = (messageId: string) => {
-    const row = rows.find(
-      (candidate) => candidate.kind === "message" && candidate.message.id === messageId,
-    );
-    return row?.kind === "message" &&
-      row.message.role === "assistant" &&
-      !row.message.streaming &&
-      row.message.text.trim()
-      ? row.message.text
-      : null;
-  };
-  const readFromHere =
-    readAloudSettings.provider === "off"
-      ? undefined
-      : {
-          canRead: (messageId: string) => readableText(messageId) !== null,
-          read: (messageId: string, node: Node, offset: number) => {
-            const markdown = readableText(messageId);
-            if (markdown === null) return;
-            const id = `${routeThreadKey}:${messageId}`;
-            const from = readAloudSourceAt(id, markdown, node, offset);
-            void readAloudController
-              .start(id, markdown, readAloudSettings, from ?? undefined, from !== null, undefined, {
-                windowsDrivePaths,
-              })
-              .then(() => toastReadAloudError(id, gt`Could not read aloud`));
-          },
-        };
   const matchedApprovalRequestIds = new Set<string>();
   for (const row of pendingApprovalRequestIds.size > 0 ? rows : []) {
     const entries =
@@ -1516,7 +1452,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
     timestampFormat,
     routeThreadKey,
     threadRef: citationThreadRef,
-    readAloudEnabled: readAloudSettings.provider !== "off",
     markdownCwd,
     resolvedTheme,
     workspaceRoot,
@@ -1540,7 +1475,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
     subagentRequests,
     renderHtmlRender,
     turnItemSource,
-    workflowOpening,
     onForkFromRun,
     onToggleTurnFold,
     onToggleAttemptFold,
@@ -1608,14 +1542,13 @@ const ConversationTimeline = memo(function ConversationTimeline({
         <div className="chat-content-lane pt-1 sm:pt-2">
           <TimelineSystemDivider
             label={
-              parentThreadLink.relation?.label ??
-              (parentThreadLink.sideChat
+              parentThreadLink.sideChat
                 ? gt({
                     context: "divider label; the parent thread title follows as a link",
                   })`Context from`
                 : gt({
                     context: "divider label; the parent thread title follows as a link",
-                  })`Subagent of`)
+                  })`Subagent of`
             }
             detail={
               parentThreadLink.environmentLabel === undefined
@@ -1626,7 +1559,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
             {...(parentThreadLink.open === undefined
               ? {}
               : {
-                  actionLabel: parentThreadLink.relation?.actionLabel ?? gt`Open parent thread`,
+                  actionLabel: gt`Open parent thread`,
                   onAction: parentThreadLink.open,
                 })}
           />
@@ -1918,8 +1851,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
             // Scopes the find ::highlight rules in index.css to a timeline that is searching.
             data-thread-find-highlights={findActive ? "" : undefined}
           >
-            {(onCiteAssistantText || onAskAssistantTextInSideChat || readFromHere) &&
-            citationThreadRef ? (
+            {(onCiteAssistantText || onAskAssistantTextInSideChat) && citationThreadRef ? (
               <AssistantSelectionToolbar
                 isWorking={isWorking}
                 viewport={timelineViewportElement}
@@ -1929,7 +1861,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
                 {...(onAskAssistantTextInSideChat
                   ? { onAskInSideChat: onAskAssistantTextInSideChat }
                   : {})}
-                {...(readFromHere ? { readFromHere } : {})}
               />
             ) : null}
             <LegendList<MessagesTimelineRow>

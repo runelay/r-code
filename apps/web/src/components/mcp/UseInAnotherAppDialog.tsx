@@ -872,7 +872,7 @@ function LinkedLine({
   );
 }
 
-/** Opens Sharing & access on this environment, where its clients and T3 Connect tunnels live. */
+/** Opens Access on this environment, where its clients and T3 Connect tunnels live. */
 function ManageAccessButton({
   environment,
   label,

@@ -269,7 +269,7 @@ function SortableRouteRow({
           label={
             <T>
               Pair this address so it keeps working without r/code Connect. The host lists this
-              device under Sharing & access.
+              device under Access.
             </T>
           }
         >

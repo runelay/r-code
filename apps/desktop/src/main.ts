@@ -59,7 +59,6 @@ import * as DesktopObservability from "./app/DesktopObservability.ts";
 import * as DesktopServerExposure from "./backend/DesktopServerExposure.ts";
 import * as DesktopClientSettings from "./settings/DesktopClientSettings.ts";
 import * as DesktopSavedEnvironments from "./settings/DesktopSavedEnvironments.ts";
-import * as DesktopSnapShot from "./snapShot/DesktopSnapShot.ts";
 import * as DesktopAppSettings from "./settings/DesktopAppSettings.ts";
 import * as DesktopPreReadyFileSystem from "./app/DesktopPreReadyFileSystem.ts";
 import * as DesktopPreReadyPlatform from "./app/DesktopPreReadyPlatform.ts";
@@ -74,7 +73,6 @@ import * as DesktopUpdatePolicy from "./updates/DesktopUpdatePolicy.ts";
 import * as DesktopUpdates from "./updates/DesktopUpdates.ts";
 import * as BrowserImport from "./preview/BrowserImport/BrowserImport.ts";
 import * as LinuxBrowserSecret from "./preview/BrowserImport/LinuxBrowserSecret.ts";
-import * as AppleSpeech from "./speech/AppleSpeech.ts";
 import * as Spotify from "./spotify/Spotify.ts";
 import * as BrowserSession from "./preview/BrowserSession.ts";
 import * as DesktopBrowserHost from "./preview/DesktopBrowserHost.ts";
@@ -162,7 +160,6 @@ const layerDesktopFoundation = Layer.mergeAll(
   DesktopClockFormat.layer,
   DesktopObservability.layer,
   DesktopRendererHistory.layer,
-  AppleSpeech.layer,
   Spotify.layer,
 ).pipe(Layer.provideMerge(layerDesktopEnvironment));
 
@@ -190,10 +187,6 @@ const layerDesktopWindow = DesktopWindow.layer.pipe(
   Layer.provideMerge(layerDesktopPreview),
 );
 
-const layerDesktopSnapShot = DesktopSnapShot.layer.pipe(
-  Layer.provideMerge(layerDesktopWindow),
-  Layer.provideMerge(layerDesktopFoundation),
-);
 const layerDesktopAppActivation = DesktopAppActivation.layer.pipe(
   Layer.provide(layerDesktopWindow),
 );
@@ -250,7 +243,7 @@ const layerDesktopApplication = Layer.mergeAll(
   ),
 ).pipe(
   Layer.provideMerge(DesktopCustomFrontend.layer),
-  Layer.provideMerge(layerDesktopSnapShot),
+  Layer.provideMerge(layerDesktopWindow),
   Layer.provideMerge(
     DesktopUpdates.layer.pipe(
       Layer.provide(DesktopUpdatePolicy.layer),

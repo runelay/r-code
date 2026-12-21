@@ -4,7 +4,6 @@ import {
   MessageId,
   resolveIdleCompaction,
   resolveProjectProviderInstanceEnabled,
-  scheduledTaskThreadMode,
   type RunId,
   type ThreadId,
 } from "@t3tools/contracts";
@@ -15,7 +14,6 @@ import * as FiberMap from "effect/FiberMap";
 import * as Option from "effect/Option";
 import * as Stream from "effect/Stream";
 
-import * as ScheduledTaskService from "../scheduledTasks/ScheduledTaskService.ts";
 import { forkParked } from "../serverActivation.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import { BackgroundCompactions } from "./BackgroundCompactionService.ts";
@@ -24,44 +22,17 @@ import * as Orchestrator from "./Orchestrator.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 
 /**
- * Sends `/compact` to an idle Claude thread shortly before its prompt cache expires, or right
- * away when its scheduled task fires again after expiry (Codex's cache never expires). Timers
- * live in memory, so a restart skips compactions still waiting.
+ * Sends `/compact` to an idle Claude thread shortly before its prompt cache expires. Timers live
+ * in memory, so a restart skips compactions still waiting.
  */
 export const make = Effect.gen(function* () {
   const orchestrator = yield* Orchestrator.OrchestratorV2;
   const projections = yield* ProjectionStore.ProjectionStoreV2;
   const settings = yield* ServerSettings.ServerSettingsService;
-  const scheduledTasks = yield* ScheduledTaskService.ScheduledTaskService;
   const backgroundCompactions = yield* BackgroundCompactions;
 
-  /** When the scheduled task that sent this run fires again in the same session, or null. */
-  const nextScheduledRunMs = Effect.fn("IdleCompactionService.nextScheduledRunMs")(function* (
-    threadId: ThreadId,
-    userMessageId: MessageId,
-  ) {
-    const message = (yield* projections.getMessagesById(threadId, [userMessageId])).get(
-      userMessageId,
-    );
-    if (message?.scheduledTaskId === undefined) return null;
-    const task = yield* scheduledTasks.findSettled(message.scheduledTaskId);
-    if (
-      task === null ||
-      !task.enabled ||
-      task.threadId !== threadId ||
-      scheduledTaskThreadMode(task) !== "continue" ||
-      task.nextRunAt === null
-    )
-      return null;
-    const nextRunMs = Date.parse(task.nextRunAt);
-    return Number.isFinite(nextRunMs) ? nextRunMs : null;
-  });
-
   const compactWhenDue = Effect.fn("IdleCompactionService.compactWhenDue")(
-    function* (
-      threadId: ThreadId,
-      completedRun: { readonly id: RunId; readonly userMessageId: MessageId },
-    ) {
+    function* (threadId: ThreadId, completedRun: { readonly id: RunId }) {
       let run = completedRun;
       // Loops after the wait or a retarget: the thread may have moved on.
       while (true) {
@@ -73,7 +44,7 @@ export const make = Effect.gen(function* () {
         const mode = resolveIdleCompaction(current, thread.providerInstanceId);
         if (
           !claudeInstance ||
-          mode === "off" ||
+          mode !== "beforeCacheExpires" ||
           !resolveProjectProviderInstanceEnabled(
             current,
             thread.projectId,
@@ -81,8 +52,6 @@ export const make = Effect.gen(function* () {
           )
         )
           return;
-        const nextRunMs = yield* nextScheduledRunMs(threadId, run.userMessageId);
-        if (mode !== "beforeCacheExpires" && nextRunMs === null) return;
         const activeProviderThreadIds =
           thread.activeProviderThreadId === null ? [] : [thread.activeProviderThreadId];
         const records = yield* projections.getThreadRecords(
@@ -113,8 +82,7 @@ export const make = Effect.gen(function* () {
         );
         const recordsMode = resolveIdleCompaction(current, records.thread.providerInstanceId);
         if (
-          recordsMode === "off" ||
-          (recordsMode !== "beforeCacheExpires" && nextRunMs === null) ||
+          recordsMode !== "beforeCacheExpires" ||
           !resolveProjectProviderInstanceEnabled(
             current,
             records.thread.projectId,
@@ -136,10 +104,7 @@ export const make = Effect.gen(function* () {
         const nowMs = DateTime.toEpochMillis(yield* DateTime.now);
         const window = idleCompactionWindow(records, nowMs);
         if (window?.runId !== run.id) return;
-        // The next scheduled run would miss the cache, so compact while it is warm.
-        const compactNow = nextRunMs !== null && nextRunMs > window.endMs;
-        if (!compactNow && recordsMode !== "beforeCacheExpires") return;
-        if (!compactNow && nowMs < window.startMs) {
+        if (nowMs < window.startMs) {
           yield* Effect.sleep(Duration.millis(window.startMs - nowMs));
           continue;
         }

@@ -96,7 +96,6 @@ import { parseAssistantCitationHref } from "@t3tools/shared/assistantCitations";
 import { parseComposerContextHref } from "@t3tools/shared/composerContextReferences";
 import { parseThreadLinkHref } from "@t3tools/shared/threadLinks";
 import { parseWorkflowRunHref } from "@t3tools/shared/workflowRunLinks";
-import { Link } from "@tanstack/react-router";
 import { AssistantCitationEmbed } from "./chat/AssistantCitationChip";
 import { MarkdownThreadLink } from "./chat/MarkdownThreadLink";
 import { configuredHostedAppUrl } from "../hostedPairing";
@@ -257,7 +256,6 @@ const isAssetNotFoundError = Schema.is(AssetWorkspaceAssetNotFoundError);
 
 interface ChatMarkdownProps {
   renderInsights?: boolean;
-  speechOffsets?: boolean;
   previewMarkdownFences?: boolean;
   /** Compact markdown transforms remove blocks before rendering inside a label. */
   inline?: boolean;
@@ -1190,8 +1188,6 @@ function useChatMarkdownState(
   const fileLinkChip = (
     fileLinkMeta: MarkdownFileLinkMeta,
     copyMarkdown: string,
-    // Read aloud says a path in code and a link labelled with its file, not an image.
-    spoken: boolean,
     mediaSource?: string,
     // A link's own descriptive label, which then renders as the link instead of a chip.
     linkLabel?: ReactNode,
@@ -1241,7 +1237,6 @@ function useChatMarkdownState(
           },
           fileLinkParentSuffixByPath,
         )}
-        spoken={spoken}
         copyMarkdown={copyMarkdown}
         theme={resolvedTheme}
         threadRef={threadRef}
@@ -1411,7 +1406,6 @@ function MarkdownCode({
       return fileLinkChip(
         fileLinkMeta,
         `\`${codeText}\``,
-        true,
         inlineCodeFilePathCandidate(codeText) ?? codeText.trim(),
       );
     }
@@ -1601,16 +1595,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
     }
     const workflowRun = href ? parseWorkflowRunHref(href) : null;
     if (workflowRun) {
-      return (
-        <Link
-          to="/workflows"
-          search={{ env: workflowRun.environmentId, run: workflowRun.runId }}
-          className={props.className}
-          data-markdown-image-link={!hastHasText(node) || undefined}
-        >
-          <MarkdownLinkContext value>{children}</MarkdownLinkContext>
-        </Link>
-      );
+      return <span className={props.className}>{children}</span>;
     }
     // Prose is linked by its shape alone. On a host that cannot open drive paths, `C:\x` names a
     // file on another machine, so it stays text instead of a chip that opens nothing.
@@ -1891,7 +1876,6 @@ const CHAT_MARKDOWN_COMPONENTS = {
     return fileLinkChip(
       fileLinkMeta,
       copyMarkdown,
-      labelledWithFile,
       parseMarkdownSandboxFileLink(normalizedHref) ? undefined : normalizedHref,
       labelledWithFile ? undefined : children,
     );
@@ -1978,7 +1962,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
       if (fileLinkMeta && insideLink) {
         return <span data-markdown-copy={copyMarkdown}>{altText || fileLinkMeta.basename}</span>;
       }
-      if (fileLinkMeta) return fileLinkChip(fileLinkMeta, copyMarkdown, false, srcString);
+      if (fileLinkMeta) return fileLinkChip(fileLinkMeta, copyMarkdown, srcString);
     }
     const kind = mediaKind ?? "image";
     const directUri = imageSource._tag === "Direct" ? imageSource.uri : null;
@@ -2273,7 +2257,7 @@ function parseOptions(
 ): MarkdownParseOptions {
   let byFlags = markdownOptions.get(extensions);
   if (!byFlags) markdownOptions.set(extensions, (byFlags = new Map()));
-  const key = `${+flags.math}${+flags.breaks}${+flags.escapeHtml}${+flags.insights}${+flags.speechOffsets}`;
+  const key = `${+flags.math}${+flags.breaks}${+flags.escapeHtml}${+flags.insights}`;
   let options = byFlags.get(key);
   if (!options) byFlags.set(key, (options = { ...flags, extensions }));
   return options;
@@ -2402,18 +2386,16 @@ function markdownIslandOptions(state: ChatMarkdownComponentState): MarkdownIslan
 
 const MarkdownSource = memo(function MarkdownSource({
   text,
-  offset,
   markdown,
   cache,
 }: {
   text: string;
-  offset: number;
   markdown: MarkdownParseOptions;
   /** The text will not change again; streamed text would only fill the cache with prefixes. */
   cache: boolean;
 }) {
   const render = markdownRenderer(markdown);
-  const entry = render.parse(text, offset);
+  const entry = render.parse(text);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Caching during render would make React Compiler rebuild the element when `cache` flips.
   useEffect(() => {
     if (cache) render.remember(entry);
@@ -2443,7 +2425,6 @@ function getFinishedMarkdownElements(
   const cached = byOptions?.get(markdown);
   if (cached !== undefined) return cached;
   const elements: Array<React.ReactElement> = [];
-  let offset = 0;
   for (let index = 0; index < finishedBlocks.length; index += 1) {
     const source = finishedBlocks[index]!;
     elements.push(
@@ -2451,12 +2432,10 @@ function getFinishedMarkdownElements(
         // Blocks only change at the end, so the index keeps every finished block mounted.
         key={index}
         text={source}
-        offset={offset}
         markdown={markdown}
         cache
       />,
     );
-    offset += source.length;
   }
   if (byOptions === undefined) {
     byOptions = new WeakMap();
@@ -2474,7 +2453,6 @@ function ChatMarkdown({
   parseRawHtml = true,
   extensions = NO_EXTENSIONS,
   renderInsights = false,
-  speechOffsets = false,
   ...props
 }: ChatMarkdownProps) {
   const { isStreaming, streamingId } = props;
@@ -2509,7 +2487,6 @@ function ChatMarkdown({
     math: componentState.mathEnabled,
     breaks: lineBreaks,
     escapeHtml: !parseRawHtml,
-    speechOffsets,
     insights:
       renderInsights &&
       (streamingBlocks !== null
@@ -2519,21 +2496,12 @@ function ChatMarkdown({
   });
   const sources =
     streamingBlocks === null
-      ? [
-          <MarkdownSource
-            key={0}
-            text={text}
-            offset={0}
-            markdown={markdown}
-            cache={!props.isStreaming}
-          />,
-        ]
+      ? [<MarkdownSource key={0} text={text} markdown={markdown} cache={!props.isStreaming} />]
       : [
           ...getFinishedMarkdownElements(streamingBlocks.finished, markdown),
           <MarkdownSource
             key={streamingBlocks.finished.length}
             text={streamingBlocks.tail}
-            offset={streamingBlocks.finishedLength}
             markdown={markdown}
             // Every block before the last is finished, so its parse can be reused.
             cache={!props.isStreaming}

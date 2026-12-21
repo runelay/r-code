@@ -239,6 +239,15 @@ function malformedConfigIssue(detail: string): ServerConfigIssue {
   };
 }
 
+function isRetiredKeybindingEntry(entry: unknown): boolean {
+  return (
+    typeof entry === "object" &&
+    entry !== null &&
+    "command" in entry &&
+    entry.command === "composer.dictation"
+  );
+}
+
 function invalidEntryIssue(index: number, detail: string): ServerConfigIssue {
   return {
     kind: "keybindings.invalid-entry",
@@ -385,7 +394,10 @@ const make = Effect.gen(function* () {
 
     const keybindings: KeybindingRule[] = [];
     const issues: ServerConfigIssue[] = [];
+    const entries: unknown[] = [];
     for (const [index, entry] of decodedEntries.value.entries()) {
+      if (isRetiredKeybindingEntry(entry)) continue;
+      entries.push(entry);
       const decodedRule = decodeKeybindingRuleExit(entry);
       if (decodedRule._tag === "Failure") {
         const detail = Cause.pretty(decodedRule.cause);
@@ -414,7 +426,7 @@ const make = Effect.gen(function* () {
       keybindings.push(decodedRule.value);
     }
 
-    return { keybindings, issues, entries: decodedEntries.value };
+    return { keybindings, issues, entries };
   });
 
   const appliedMigrationsPath = path.join(

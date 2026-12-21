@@ -5,7 +5,6 @@ import {
   DEFAULT_SERVER_SETTINGS,
   EnvironmentId,
   EventId,
-  GitRefName,
   MessageId,
   NodeId,
   OrchestratorMcpThreadReadResult,
@@ -13,13 +12,11 @@ import {
   ProviderDriverKind,
   ProviderInstanceId,
   RunId,
-  ScheduledTaskId,
   ThreadId,
   TurnItemId,
   type OrchestrationV2DomainEvent,
   type OrchestrationV2ProjectedTurnItem,
   type OrchestrationV2ThreadShell,
-  type ScheduledTask,
 } from "@t3tools/contracts";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import { formatAssistantCitationHref } from "@t3tools/shared/assistantCitations";
@@ -51,7 +48,6 @@ import * as ThreadManagement from "../../orchestration-v2/ThreadManagementServic
 import * as ThreadViewers from "../../orchestration-v2/ThreadViewers.ts";
 import * as PreviewBrowser from "../../preview/PreviewBrowser.ts";
 import * as DocumentText from "../../provider/DocumentText.ts";
-import * as ScheduledTaskService from "../../scheduledTasks/ScheduledTaskService.ts";
 import * as McpHttpServer from "../McpHttpServer.ts";
 import * as McpInvocationContext from "../McpInvocationContext.ts";
 import * as McpToolAccessTestkit from "../McpToolAccess.testkit.ts";
@@ -118,9 +114,6 @@ interface CoreSupportOptions {
   readonly wrapThreads?: (
     real: ThreadManagement.ThreadManagementService["Service"],
   ) => Partial<ThreadManagement.ThreadManagementService["Service"]>;
-  readonly wrapScheduledTasks?: (
-    real: ScheduledTaskService.ScheduledTaskService["Service"],
-  ) => Partial<ScheduledTaskService.ScheduledTaskService["Service"]>;
 }
 
 const seedThreadsLayer = (shells: ReadonlyArray<OrchestrationV2ThreadShell>) =>
@@ -195,23 +188,10 @@ const layerCoreSupport = (options: CoreSupportOptions = {}) => {
             }),
           ),
         ).pipe(Layer.provide(layerSupport));
-  const layerScheduledTasks =
-    options.wrapScheduledTasks === undefined
-      ? Layer.empty
-      : Layer.effect(
-          ScheduledTaskService.ScheduledTaskService,
-          Effect.map(ScheduledTaskService.ScheduledTaskService, (real) =>
-            ScheduledTaskService.ScheduledTaskService.of({
-              ...real,
-              ...options.wrapScheduledTasks!(real),
-            }),
-          ),
-        ).pipe(Layer.provide(layerSupport));
 
   return Layer.mergeAll(
     layerSupport,
     layerThreads,
-    layerScheduledTasks,
     DocumentText.layer.pipe(Layer.provide(layerSupport)),
     FetchHttpClient.layer,
   );
@@ -789,116 +769,6 @@ it.effect("hides act-as-caller tools from a client caller", () =>
     expect(error.message).toContain("Tool 'delegate_task' not found");
   }).pipe(Effect.provide(layerOrchestratorServer())),
 );
-
-function scheduledTask(id: string, runtimeMode: "auto" | "full-access"): ScheduledTask {
-  return {
-    id: ScheduledTaskId.make(id),
-    title: id,
-    prompt: "Check the build",
-    enabled: true,
-    projectId: ProjectId.make("project-a"),
-    threadId: null,
-    sendMode: "queue",
-    schedule: { type: "interval", everyMs: 3_600_000 },
-    workspaceStrategy: {
-      type: "worktree",
-      baseRef: GitRefName.make("main"),
-      startFromOrigin: true,
-    },
-    modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5" },
-    runtimeMode,
-    interactionMode: "default",
-    createdBy: "user",
-    creationSource: "web",
-    nextRunAt: null,
-    lastRunStatus: "never",
-    lastRunAt: null,
-    lastRunError: null,
-    runCount: 0,
-    createdAt: "2026-10-01T00:00:00.000Z",
-    updatedAt: "2026-10-01T00:00:00.000Z",
-  };
-}
-
-it.effect("a caller cannot rewrite a scheduled task that runs above its own modes", () => {
-  const upserts: Array<unknown> = [];
-  return Effect.gen(function* () {
-    const server = yield* McpServer.McpServer;
-    const call = (name: string, args: Record<string, unknown>) =>
-      server
-        .callTool({ name, arguments: args })
-        .pipe(
-          Effect.provideService(McpInvocationContext.McpInvocationContext, clientScope("auto")),
-          Effect.provideService(McpSchema.McpServerClient, client),
-        );
-    const update = yield* call("schedule_task", {
-      scheduledTaskId: "task-full-access",
-      prompt: "Run something else",
-    });
-    expect(declaredFailure(update)).toMatchObject({ code: "runtime_mode_escalation_denied" });
-    const remove = yield* call("delete_scheduled_task", { scheduledTaskId: "task-full-access" });
-    expect(declaredFailure(remove)).toMatchObject({ code: "runtime_mode_escalation_denied" });
-    const allowed = yield* call("schedule_task", {
-      scheduledTaskId: "task-auto",
-      enabled: false,
-    });
-    expect(allowed.isError).toBe(false);
-    const fresh = yield* call("schedule_task", {
-      scheduledTaskId: "task-auto",
-      freshSession: true,
-    });
-    expect(fresh.structuredContent).toMatchObject({ freshSession: true });
-    const steering = yield* call("schedule_task", {
-      scheduledTaskId: "task-auto",
-      sendMode: "auto",
-    });
-    // Stored for when the task binds a thread; a new thread per run has no turn to steer.
-    expect(upserts.at(-1)).toMatchObject({ sendMode: "auto" });
-    expect(steering.structuredContent).toMatchObject({ sendMode: "queue" });
-    const incomplete = yield* call("schedule_task", { prompt: "Run nightly" });
-    expect(declaredFailure(incomplete)).toMatchObject({ code: "invalid_request" });
-  }).pipe(
-    Effect.provide(
-      layerOrchestratorServer({
-        wrapScheduledTasks: () => ({
-          list: () =>
-            Effect.succeed({
-              tasks: [
-                scheduledTask("task-full-access", "full-access"),
-                scheduledTask("task-auto", "auto"),
-              ],
-            }),
-          upsert: (input) =>
-            Effect.sync(() => {
-              upserts.push(input);
-              const base = scheduledTask(input.id ?? "task-auto", "auto");
-              return {
-                task: {
-                  ...base,
-                  ...(input.title === undefined ? {} : { title: input.title }),
-                  ...(input.prompt === undefined ? {} : { prompt: input.prompt }),
-                  ...(input.enabled === undefined ? {} : { enabled: input.enabled }),
-                  ...(input.threadId === undefined ? {} : { threadId: input.threadId }),
-                  ...(input.threadMode === undefined ? {} : { threadMode: input.threadMode }),
-                  ...(input.sendMode === undefined ? {} : { sendMode: input.sendMode }),
-                  ...(input.workspaceStrategy === undefined
-                    ? {}
-                    : { workspaceStrategy: input.workspaceStrategy }),
-                  ...(input.modelSelection === undefined
-                    ? {}
-                    : { modelSelection: input.modelSelection }),
-                  ...(input.runtimeMode === undefined ? {} : { runtimeMode: input.runtimeMode }),
-                  ...(input.interactionMode === undefined
-                    ? {}
-                    : { interactionMode: input.interactionMode }),
-                },
-              };
-            }),
-        }),
-      }),
-    ),
-  );
-});
 
 it.effect.each([
   { toolName: "t3_thread_interrupt", args: {} },

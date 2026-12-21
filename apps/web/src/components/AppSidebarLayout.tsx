@@ -286,7 +286,7 @@ function registerThreadUndoCommands(
       },
     },
   );
-  // Pastes from a menu, dictation and drops edit text without a keypress.
+  // Pastes from a menu and drops edit text without a keypress.
   const onInput = () => {
     if (threadSidebarShown()) releaseThreadUndoShortcut();
   };

@@ -22,7 +22,6 @@ import type { claudeHistoryCommand } from "./cli/claudeHistory.ts";
 import type { mcpCommand } from "./cli/connect.ts";
 import type { doctorCommand } from "./cli/doctor.ts";
 import type { environmentCommand } from "./cli/environment.ts";
-import type { feedbackCommand } from "./cli/feedback.ts";
 import type { installCommand } from "./cli/install.ts";
 import type { pairCommand } from "./cli/pair.ts";
 import type { policyCommand } from "./cli/policy.ts";
@@ -31,7 +30,6 @@ import type { serveCommand, startCommand } from "./cli/serverCommand.ts";
 import { sharedServerCommandFlags } from "./cli/serverFlags.ts";
 import type { serviceCommand } from "./cli/service.ts";
 import type { servicePreflightCommand } from "./cli/servicePreflight.ts";
-import type { speechWorkerCommand } from "./cli/speechWorker.ts";
 import type { sshHelperCommand } from "./cli/sshHelper.ts";
 import type { themeCommand } from "./cli/theme.ts";
 import type { threadCommand } from "./cli/thread.ts";
@@ -41,7 +39,6 @@ import type { uninstallCommand } from "./cli/uninstall.ts";
 import type { connectCommand, statusCommand, upCommand } from "./cli/up.ts";
 import type { updateCommand } from "./cli/update.ts";
 import type { usageCommand } from "./cli/usage.ts";
-import type { workflowCommand } from "./cli/workflow.ts";
 import { isServerRunning } from "./cli/serverStop.ts";
 import { hasCloudPublicConfig } from "./cloud/hasCloudPublicConfig.ts";
 import {
@@ -131,9 +128,7 @@ type LoadedCliSubcommand =
   | typeof browserCommand
   | typeof projectCommand
   | typeof threadCommand
-  | typeof feedbackCommand
   | typeof usageCommand
-  | typeof workflowCommand
   | typeof upCommand
   | typeof statusCommand
   | typeof serviceCommand
@@ -142,7 +137,6 @@ type LoadedCliSubcommand =
   | typeof uninstallCommand
   | typeof serviceLauncherCommand
   | typeof claudeHistoryCommand
-  | typeof speechWorkerCommand
   | typeof sshHelperCommand
   | typeof servicePreflightCommand
   | typeof themeCommand
@@ -240,17 +234,6 @@ function makeSubcommandEntries(
       load: () => import("./cli/usage.ts").then((m) => m.usageCommand),
     },
     {
-      name: "feedback",
-      description:
-        "Send feedback about r/code to the r/code team. Set Agent feedback to Automatic in Settings > Maintenance to send from the CLI. To review a report first, ask your agent in a thread.",
-      load: () => import("./cli/feedback.ts").then((m) => m.feedbackCommand),
-    },
-    {
-      name: "workflow",
-      description: "Start, inspect and steer durable workflow runs on the running server.",
-      load: () => import("./cli/workflow.ts").then((m) => m.workflowCommand),
-    },
-    {
       name: "up",
       shortDescription: "Set up remote access and the r/code background service.",
       description:
@@ -289,11 +272,6 @@ function makeSubcommandEntries(
       name: "__claude-history",
       unlisted: true,
       load: () => import("./cli/claudeHistory.ts").then((m) => m.claudeHistoryCommand),
-    },
-    {
-      name: "__speech-worker",
-      unlisted: true,
-      load: () => import("./cli/speechWorker.ts").then((m) => m.speechWorkerCommand),
     },
     {
       name: "__ssh-helper",

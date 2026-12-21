@@ -31,7 +31,6 @@ const RIGHT_PANEL_KINDS = [
   "subagents",
   "thread",
   "linked-thread",
-  "workflow-run",
 ] as const;
 export type RightPanelKind = (typeof RIGHT_PANEL_KINDS)[number];
 
@@ -98,15 +97,7 @@ export type RightPanelSurface =
    */
   | ThreadSurface
   /** A linked environment's thread, read through `viaEnvironmentId`; it has no thread here. */
-  | LinkedThreadSurface
-  /** A run opened on the Workflows page, titled as the run is for its tab. */
-  | {
-      id: `workflow-run:${string}`;
-      kind: "workflow-run";
-      environmentId: string;
-      runId: string;
-      title: string;
-    };
+  | LinkedThreadSurface;
 
 export type ThreadSurface = { id: `thread:${string}`; kind: "thread"; threadId: ThreadId };
 
@@ -189,7 +180,7 @@ interface RightPanelStoreState {
     ref: ScopedThreadRef,
     kind: Exclude<
       RightPanelKind,
-      "file" | "terminal" | "pull-request" | "thread" | "linked-thread" | "workflow-run"
+      "file" | "terminal" | "pull-request" | "thread" | "linked-thread"
     >,
   ) => void;
   /** Opens a side chat or subagent of `ref`'s environment as a tab; `ref` itself has no tab. */
@@ -236,14 +227,6 @@ interface RightPanelStoreState {
       revealUrl?: string;
       detailTab?: PullRequestDetailTab;
     },
-  ) => void;
-  /**
-   * Makes `target` the panel's one tab, in place of the run it held. The panel opens only the
-   * first time; after that it stays as the user left it.
-   */
-  openWorkflowRun: (
-    ref: ScopedThreadRef,
-    target: { environmentId: string; runId: string; title: string },
   ) => void;
   setPullRequestDetailTab: (
     ref: ScopedThreadRef,
@@ -317,7 +300,7 @@ const DEFAULT_THREAD_PANEL_VISIBILITY: ThreadPanelVisibility = {
 const singletonSurface = (
   kind: Exclude<
     RightPanelKind,
-    "file" | "preview" | "terminal" | "pull-request" | "thread" | "linked-thread" | "workflow-run"
+    "file" | "preview" | "terminal" | "pull-request" | "thread" | "linked-thread"
   >,
 ): RightPanelSurface => {
   switch (kind) {
@@ -1159,31 +1142,6 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
                 const { revealUrl: _previous, ...rest } = entry;
                 return { ...rest, ...surface, ...(revealUrl ? { revealUrl } : {}) };
               }),
-            };
-          }),
-        ),
-      openWorkflowRun: (ref, target) =>
-        set((state) =>
-          automaticUpdate(state, scopedThreadKey(ref), (current) => {
-            const surface = {
-              id: `workflow-run:${target.environmentId}:${target.runId}`,
-              kind: "workflow-run",
-              ...target,
-            } as const;
-            const [shown] = current.surfaces;
-            if (
-              current.surfaces.length === 1 &&
-              shown?.kind === "workflow-run" &&
-              shown.id === surface.id &&
-              shown.title === surface.title
-            ) {
-              return current;
-            }
-            return {
-              ...current,
-              isOpen: current.isOpen || current.surfaces.length === 0,
-              activeSurfaceId: surface.id,
-              surfaces: [surface],
             };
           }),
         ),

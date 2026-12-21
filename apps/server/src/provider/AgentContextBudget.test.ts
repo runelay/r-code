@@ -93,7 +93,6 @@ import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
 import * as VcsProjectConfig from "../vcs/VcsProjectConfig.ts";
 import * as VcsStatusBroadcaster from "../vcs/VcsStatusBroadcaster.ts";
-import * as WorkflowForge from "../workflows/WorkflowForge.ts";
 import * as LayoutCommandApprovals from "../workspace/LayoutCommandApprovals.ts";
 import * as TaskFolders from "../workspace/TaskFolders.ts";
 import * as TaskFolderStore from "../workspace/TaskFolderStore.ts";
@@ -178,7 +177,6 @@ const layerRoot = Layer.mergeAll(
   McpSessionRegistryTestkit.layer,
   NativeTelemetryClient.layerTest(),
   layerCloudManagedEndpointRuntime,
-  Layer.succeed(WorkflowForge.WorkflowForge, WorkflowForge.unavailable),
 );
 
 const layerBase = Layer.mergeAll(

@@ -36,7 +36,6 @@ function Card({
   inline,
   fixture,
   rows = 1,
-  automationRows = 0,
   serverOverflowRows = 0,
 }: {
   threadRef: ScopedThreadRef;
@@ -44,8 +43,6 @@ function Card({
   fixture: ReturnType<typeof setup>;
   /** Rows of 100px shown at full density. Compact always takes 50px. */
   rows?: number;
-  /** Rows of 100px in an automations list shown at full density. */
-  automationRows?: number;
   /** Rows of 100px that expanded server lists add, which density ignores. */
   serverOverflowRows?: number;
 }) {
@@ -78,9 +75,6 @@ function Card({
               <button type="button" aria-roledescription="sortable" aria-pressed="false">
                 Grip
               </button>
-              {density === "full" && automationRows > 0 ? (
-                <section data-thread-automations-panel style={{ height: automationRows * 100 }} />
-              ) : null}
               {density === "full" && serverOverflowRows > 0 ? (
                 <div
                   data-thread-details-server-overflow

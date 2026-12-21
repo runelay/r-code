@@ -1,6 +1,6 @@
 import { type AnyRouter, useLocation, useRouter } from "@tanstack/react-router";
 import { useGT } from "gt-react";
-import { MessageSquareIcon, PlusIcon, WorkflowIcon, XIcon } from "lucide-react";
+import { MessageSquareIcon, PlusIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { useComposerDraftStore } from "../composerDraftStore";
@@ -44,15 +44,18 @@ export function WorkspaceTabStrip() {
       <div className="me-2 hidden min-w-0 max-w-56 shrink-0 items-center [[data-sidebar-state=collapsed]_&]:flex">
         <SidebarEnvironmentPill />
       </div>
-      {tabs.map((tab) => {
-        const props = { router, tab, active: onTabPage && tab.key === activeKey };
-        return tab.kind === "page" ? (
-          <PageTab key={tab.key} {...props} path={tab.path} />
-        ) : (
-          <ThreadTab key={tab.key} {...props} tab={tab} />
-        );
-      })}
+      <div className="scrollbar-none flex min-w-0 items-center gap-1 overflow-x-auto overscroll-x-contain">
+        {tabs.map((tab) => {
+          const props = { router, tab, active: onTabPage && tab.key === activeKey };
+          return tab.kind === "page" ? (
+            <PageTab key={tab.key} {...props} path={tab.path} />
+          ) : (
+            <ThreadTab key={tab.key} {...props} tab={tab} />
+          );
+        })}
+      </div>
       <NewTabButton />
+      <div aria-hidden className="w-24 shrink-0" />
     </div>
   );
 }
@@ -155,9 +158,12 @@ function PageTab({
       title: gt`Pull requests`,
       icon: <PullRequestGlyph.pullRequest className="size-3.5 shrink-0" />,
     },
-    "/workflows": { title: gt`Workflows`, icon: <WorkflowIcon className="size-3.5 shrink-0" /> },
   };
   return <TabFrame router={router} tab={tab} active={active} {...pages[path]} />;
+}
+
+function revealTab(tab: HTMLDivElement | null) {
+  tab?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
 function TabFrame({
@@ -178,8 +184,9 @@ function TabFrame({
   const gt = useGT();
   const frame = (
     <div
+      ref={active ? revealTab : undefined}
       data-active={active || undefined}
-      className="group/tab relative flex h-8 min-w-10 max-w-52 flex-[0_1_13rem] items-center rounded-lg text-sm font-medium text-muted-foreground transition-colors [-webkit-app-region:no-drag] hover:bg-background/60 hover:text-foreground data-active:bg-background data-active:text-foreground"
+      className="group/tab relative flex h-8 min-w-24 max-w-64 shrink items-center rounded-lg text-sm font-medium text-muted-foreground transition-colors [-webkit-app-region:no-drag] hover:bg-background hover:text-foreground data-active:bg-background data-active:text-foreground"
       onAuxClick={(event) => {
         if (event.button === 1) void closeWorkspaceTab(router, tab.key);
       }}
@@ -188,7 +195,7 @@ function TabFrame({
         type="button"
         aria-current={active ? "page" : undefined}
         onClick={() => void openWorkspaceTab(router, tab)}
-        className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg ps-2.5 pe-7 text-start outline-hidden focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-foreground/25"
+        className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg px-2.5 text-start outline-hidden focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-foreground/25 group-data-active/tab:pe-7"
       >
         <span className="relative flex shrink-0 items-center">
           {icon}
@@ -196,6 +203,10 @@ function TabFrame({
         </span>
         <span className="truncate">{title}</span>
       </button>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 end-0 w-12 rounded-e-lg bg-linear-to-l from-background from-60% to-transparent opacity-0 group-focus-within/tab:opacity-100 group-hover/tab:opacity-100 group-data-active/tab:hidden"
+      />
       <button
         type="button"
         aria-label={gt`Close ${{ title }}`}

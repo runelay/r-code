@@ -173,7 +173,7 @@ export function classifyReachability(
     return fail(
       "dns_failed",
       "The r/code Connect address no longer points to this machine's tunnel (Cloudflare error 1016). r/code Connect may have removed this environment.",
-      "Link this environment again. Turn r/code Connect off and on in Settings > Sharing & access, or run `t3 connect link` and then restart r/code.",
+      "Link this environment again. Turn r/code Connect off and on in Settings > Access, or run `t3 connect link` and then restart r/code.",
     );
   }
   if (status !== null) {

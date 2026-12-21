@@ -35,7 +35,6 @@ import * as McpToolkitSupport from "../../testkit/McpToolkitSupport.ts";
 import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import { descriptorOf } from "../peer/PeerLinks.testkit.ts";
-import * as ScheduledTaskService from "../scheduledTasks/ScheduledTaskService.ts";
 import type * as McpInvocationContext from "./McpInvocationContext.ts";
 import { idleThreadProjection, liveThreadShell } from "./McpToolAccess.testkit.ts";
 import * as OrchestratorMcpService from "./OrchestratorMcpService.ts";
@@ -1075,19 +1074,6 @@ it.layer(layerBase)("OrchestratorMcpService activity", (it) => {
       });
 
       yield* Effect.gen(function* () {
-        const schedules = yield* ScheduledTaskService.ScheduledTaskService;
-        const { task: foreignTask } = yield* schedules.upsert({
-          title: "Foreign schedule",
-          prompt: "Check foreign project",
-          projectId: foreignProjectId,
-          schedule: { type: "interval", everyMs: 3_600_000 },
-          enabled: true,
-          workspaceStrategy: { type: "root" },
-          modelSelection: { instanceId: parentInstanceId, model: "gpt-5.4" },
-          runtimeMode: "approval-required",
-          interactionMode: "default",
-        });
-
         const service = yield* OrchestratorMcpService.OrchestratorMcpService;
         const foreign = yield* service.readThread(makeScope(), { threadId: foreignThreadId });
         expect(foreign.thread.threadId).toBe(foreignThreadId);
@@ -1110,26 +1096,6 @@ it.layer(layerBase)("OrchestratorMcpService activity", (it) => {
           .interruptThread(makeScope(), { threadId: foreignThreadId })
           .pipe(Effect.flip);
         expect(staleInterrupt.code).toBe("parent_not_active");
-
-        const staleSchedule = yield* service
-          .scheduleTask(makeScope(), {
-            projectId: foreignProjectId,
-            prompt: "check in later",
-            schedule: { type: "interval", everyMs: 3_600_000 },
-          })
-          .pipe(Effect.flip);
-        expect(staleSchedule.code).toBe("parent_not_active");
-        const staleUpdate = yield* service
-          .updateScheduledTask(makeScope(), {
-            scheduledTaskId: foreignTask.id,
-            enabled: false,
-          })
-          .pipe(Effect.flip);
-        expect(staleUpdate.code).toBe("parent_not_active");
-        const staleDelete = yield* service
-          .deleteScheduledTask(makeScope(), { scheduledTaskId: foreignTask.id })
-          .pipe(Effect.flip);
-        expect(staleDelete.code).toBe("parent_not_active");
 
         const backgroundTasks = [
           {

@@ -353,7 +353,7 @@ function LinkRequestDialog(props: {
       <WizardPopup>
         <WizardHeader
           title={pickMachine || unnamed ? gt`Link a machine` : gt`Link ${{ targetName }}`}
-          description={gt`Agents here can then launch, message and wait on threads there. Revoke it in that machine's Sharing & access.`}
+          description={gt`Agents here can then launch, message and wait on threads there. Revoke it in that machine's Access.`}
         >
           {steps.length > 1 && !useExisting ? (
             <WizardSteps
@@ -473,13 +473,13 @@ function LinkRequestDialog(props: {
                         <span className="block text-xs text-muted-foreground">
                           {unnamed ? (
                             <T>
-                              Create a link on a machine: Settings → Sharing & access → Authorized
-                              clients → Create link, then paste its code here.
+                              Create a link on a machine: Settings → Access → Authorized clients →
+                              Create link, then paste its code here.
                             </T>
                           ) : (
                             <T>
-                              Create a link on <Var>{targetName}</Var>: Settings → Sharing & access
-                              → Authorized clients → Create link, then paste its code here.
+                              Create a link on <Var>{targetName}</Var>: Settings → Access →
+                              Authorized clients → Create link, then paste its code here.
                             </T>
                           )}
                         </span>

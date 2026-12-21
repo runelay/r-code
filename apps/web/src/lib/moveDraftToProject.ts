@@ -15,14 +15,12 @@ import {
   useComposerDraftStore,
 } from "../composerDraftStore";
 import { getClientSettings } from "../hooks/useSettings";
-import { hasActiveVoiceInput } from "../speech/voiceInputSession";
 import { trackPendingWorkspaceDefault } from "./draftWorkspaceDefaults";
 import { retargetDraftWorkspace } from "./retargetDraftWorkspace";
 import { seedDraftModelSelection } from "./seedDraftModelSelection";
 
 /**
- * Moves an unsent draft with content, pending keys or active dictation to `project`. For an empty draft with
- * no active dictation, the caller should open the project's own draft to avoid replacing it
+ * Moves an unsent draft with content or pending keys to `project`. For an empty draft, the caller should open the project's own draft to avoid replacing it
  * and stranding browser tabs on it.
  */
 export function moveDraftToProject(draftId: DraftId, project: EnvironmentProject): boolean {
@@ -34,9 +32,7 @@ export function moveDraftToProject(draftId: DraftId, project: EnvironmentProject
     session.promotedTo != null ||
     (session.environmentId !== project.environmentId &&
       pastedSecretReferenceFiles(draft?.prompt ?? "").length > 0) ||
-    (!composerDraftHasUserContent(draft) &&
-      !hasPendingKeys(composerTargetKey(draftId)) &&
-      !hasActiveVoiceInput(composerTargetKey(draftId)))
+    (!composerDraftHasUserContent(draft) && !hasPendingKeys(composerTargetKey(draftId)))
   ) {
     return false;
   }

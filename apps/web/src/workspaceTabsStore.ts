@@ -14,7 +14,7 @@ import { readThreadShell } from "./state/entities";
 import { resolveThreadRouteTarget } from "./threadRoutes";
 
 const MAX_TABS = 12;
-const PAGE_TABS = ["/runelay", "/pull-requests", "/workflows"] as const;
+const PAGE_TABS = ["/runelay", "/pull-requests"] as const;
 
 export type WorkspacePageTab = (typeof PAGE_TABS)[number];
 
@@ -36,7 +36,19 @@ interface WorkspaceTabsState {
 export const useWorkspaceTabsStore = create<WorkspaceTabsState>()(
   persist((): WorkspaceTabsState => ({ tabs: [], activeKey: null }), {
     name: "rbots:workspace-tabs:v1",
-    version: 1,
+    version: 2,
+    migrate: (persisted) => {
+      const state = persisted as WorkspaceTabsState | null;
+      const tabs = (state?.tabs ?? []).filter(
+        (tab) => tab.kind !== "page" || PAGE_TABS.includes(tab.path),
+      );
+      return {
+        tabs,
+        activeKey: tabs.some((tab) => tab.key === state?.activeKey)
+          ? (state?.activeKey ?? null)
+          : null,
+      };
+    },
   }),
 );
 

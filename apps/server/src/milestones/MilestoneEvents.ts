@@ -5,7 +5,6 @@ import {
   type MilestoneFilter,
   ProjectId,
   ThreadId,
-  TrimmedNonEmptyString,
 } from "@t3tools/contracts";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
@@ -28,26 +27,23 @@ const includeSubagentChildren = Schema.optional(
     description: "Also subagent threads and runs another run invoked.",
   }),
 );
-const workflowRunIds = Schema.optional(Schema.Array(TrimmedNonEmptyString));
 
 const Parameters = Schema.Struct({
   projectIds: Schema.optional(Schema.Array(ProjectId)),
   threadIds: Schema.optional(Schema.Array(ThreadId)),
-  workflowRunIds: Schema.optional(
-    Schema.Array(TrimmedNonEmptyString).annotate({
-      description: "Workflow runs, for the threads that are their agent steps.",
-    }),
-  ),
   includeSubagentChildren,
 });
 
-const WorkflowParameters = Schema.Struct({
-  workflows: Schema.optional(
-    Schema.Array(TrimmedNonEmptyString).annotate({ description: "Workflow names." }),
-  ),
-  workflowRunIds,
-  includeSubagentChildren,
-});
+const RETIRED_MILESTONE_TYPES: ReadonlySet<MilestoneEventValue["type"]> = new Set([
+  "thread.guest_request",
+  "thread.guest_request_resolved",
+  "workflow.run_started",
+  "workflow.needs_input",
+  "workflow.input_resolved",
+  "workflow.run_paused",
+  "workflow.run_resumed",
+  "workflow.run_ended",
+] as const);
 
 const DESCRIPTIONS: Record<MilestoneEventValue["type"], string> = {
   "thread.run_settled": "A thread's turn ended: completed, failed, interrupted or cancelled.",
@@ -68,8 +64,7 @@ const DESCRIPTIONS: Record<MilestoneEventValue["type"], string> = {
 /**
  * Each milestone type as an MCP event type (SEP-3415), for outside clients to poll, stream or
  * receive by webhook. Cursors are the hub's, so a client that was away catches up on what the
- * hub still keeps. Workflow runs have no project or thread, so their types are narrowed by
- * workflow and run.
+ * hub still keeps.
  */
 export const make = Effect.gen(function* () {
   const hub = yield* MilestoneHub.MilestoneHub;
@@ -103,19 +98,12 @@ export const make = Effect.gen(function* () {
       data: event,
     }));
   const context = { hub, untilRevoked, occurrence };
-  const isWorkflow = (payload: (typeof MilestoneEvent.members)[number]) =>
-    payload.fields.type.literal.startsWith("workflow.");
-  return {
-    threads: MilestoneEvent.members
-      .filter((payload) => !isWorkflow(payload))
-      .map((payload) => eventOf(context, payload, Parameters)),
-    workflows: MilestoneEvent.members
-      .filter(isWorkflow)
-      .map((payload) => eventOf(context, payload, WorkflowParameters)),
-  };
+  return MilestoneEvent.members
+    .filter((payload) => !RETIRED_MILESTONE_TYPES.has(payload.fields.type.literal))
+    .map((payload) => eventOf(context, payload));
 });
 
-const eventOf = <P extends typeof Parameters | typeof WorkflowParameters>(
+const eventOf = (
   {
     hub,
     untilRevoked,
@@ -132,14 +120,13 @@ const eventOf = <P extends typeof Parameters | typeof WorkflowParameters>(
     ) => Effect.Effect<Stream.Stream<A, McpSchema.Forbidden>>;
   },
   payload: (typeof MilestoneEvent.members)[number],
-  parameters: P,
 ) => {
   const type = payload.fields.type.literal;
-  const filterOf = (args: P["Type"]): MilestoneFilter => ({ ...args, types: [type] });
+  const filterOf = (args: typeof Parameters.Type): MilestoneFilter => ({ ...args, types: [type] });
   return {
     name: type,
     description: DESCRIPTIONS[type],
-    parameters,
+    parameters: Parameters,
     payload,
     poll: (args, request) =>
       hub
@@ -158,7 +145,7 @@ const eventOf = <P extends typeof Parameters | typeof WorkflowParameters>(
           ),
         ),
     stream: Effect.fn("MilestoneEvents.stream")(function* (
-      args: P["Type"],
+      args: typeof Parameters.Type,
       request: McpServer.EventStreamRequest,
     ) {
       const { cursor, truncated, items } = yield* hub.follow({
@@ -185,5 +172,5 @@ const eventOf = <P extends typeof Parameters | typeof WorkflowParameters>(
         ),
       };
     }),
-  } satisfies McpServer.EventOptions<P, typeof payload, never>;
+  } satisfies McpServer.EventOptions<typeof Parameters, typeof payload, never>;
 };

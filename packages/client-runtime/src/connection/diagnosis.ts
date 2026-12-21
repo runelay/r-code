@@ -185,7 +185,7 @@ function steps(
   resolve: M,
 ): string[] {
   const checkHost = resolve(
-    msg`On ${{ host }}, check Settings > Sharing & access or run \`t3 connect status\`.`,
+    msg`On ${{ host }}, check Settings > Access or run \`t3 connect status\`.`,
   );
   switch (located.cause) {
     case "offline":
@@ -201,10 +201,10 @@ function steps(
       return [
         code
           ? resolve(
-              msg`On a device already connected to ${{ host }}, open Settings > Sharing & access and approve the device showing ${{ code }}.`,
+              msg`On a device already connected to ${{ host }}, open Settings > Access and approve the device showing ${{ code }}.`,
             )
           : resolve(
-              msg`On a device already connected to ${{ host }}, open Settings > Sharing & access and approve this device.`,
+              msg`On a device already connected to ${{ host }}, open Settings > Access and approve this device.`,
             ),
         resolve(
           msg`Or run \`t3 auth connect-device approve ${{ code: code ?? "<code>" }}\` on ${{ host }}.`,
@@ -266,7 +266,7 @@ function steps(
             "Check that this device is signed in to the same r/code Connect account as the host.",
           ),
         ),
-        resolve(msg`On ${{ host }}, open Settings > Sharing & access and turn r/code Connect on.`),
+        resolve(msg`On ${{ host }}, open Settings > Access and turn r/code Connect on.`),
       ];
     case "tunnel_pending":
       return [resolve(msg("Wait a minute. r/code retries on its own.")), checkHost];
@@ -276,9 +276,7 @@ function steps(
         resolve(msg("If it keeps failing, copy the diagnostics and report it.")),
       ];
     case "tunnel_not_enabled":
-      return [
-        resolve(msg`On ${{ host }}, open Settings > Sharing & access and turn r/code Connect on.`),
-      ];
+      return [resolve(msg`On ${{ host }}, open Settings > Access and turn r/code Connect on.`)];
     case "released":
     case "tunnel_down":
       return [

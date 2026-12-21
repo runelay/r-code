@@ -17,7 +17,6 @@ export interface ComposerShortcutState {
   /** Attached context still on its way into the draft (pasted links, previewed files). */
   readonly pendingDraftWork: boolean;
   /** Dictation is starting, recording or transcribing into the composer. */
-  readonly dictating: boolean;
   readonly prompt: string;
 }
 
@@ -29,7 +28,6 @@ export function composerShortcutEmpty(state: ComposerShortcutState): boolean {
     !state.hasNonPromptContent &&
     !state.preparingImages &&
     !state.pendingDraftWork &&
-    !state.dictating &&
     state.prompt.trim().length === 0
   );
 }
