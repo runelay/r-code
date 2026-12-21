@@ -10175,7 +10175,7 @@
   "34866ffe6c166212": "Deaktivieren",
   "f43fa890850a3e27": "Deaktiviert",
   "6e033e6754f40bdd": "Aktivieren",
-  "2ce35704c4898fc8": "Servers from your agents' own configs. The ones that run on this computer can only be added to r/code.",
+  "9198c3150793ff29": "Servers each agent already has. Turning one off only affects r/code, your agents' files stay the same.",
   "03266c0790a8be16": ["Bei ", ["server"], " angemeldet"],
   "302e2faa49f70ea7": [["server"], " braucht eine Anmeldung in r/code"],
   "40444c5493b45927": "Der Agent braucht diese Anmeldung, um den Server zu nutzen. Du schließt sie in deinem Browser ab.",
@@ -19944,6 +19944,7 @@
   "3945df5ce3096fc9": ["Abmelden von ", ["server"]],
   "ca1bdac0c5379462": [["server"], " erneut prüfen"],
   "80f00cc195b5f477": [["server"], " für Agenten in r/code wieder aktivieren"],
+  "05c9a5c07f9c1e80": ["Use ", ["server"], " in r/code"],
   "68175de4e6df4d1d": [["server"], " entfernen?"],
   "88159ef0732ea254": [
     [
@@ -19961,6 +19962,7 @@
   "ac0e43322ffe0fa7": "Server anzeigen von",
   "57b71ac8ac87a9d0": "Bereits in r/code.",
   "b318e3c74120355a": "Verwendet SSE, das r/code nicht unterstützt.",
+  "660fe976996e5c20": ["Give ", ["server"], " to all agents"],
   "62f675cebd956a18": "Deaktiviert",
   "6dd1cf493827e83f": "In den Einstellungen deaktiviert. r/code ist weiterhin angemeldet.",
   "0462bb0803bc46c8": "Lokal",
@@ -20001,7 +20003,7 @@
   "1c5d25b5c3efcf91": "SSE-Transport",
   "21e94917129d1ec8": "Hinzugefügt",
   "3b7f35692d960ae2": "Nicht unterstützt",
-  "954a6cf2ca4a8afd": "Hinzufügen",
+  "3020a5bd7ccca7ee": "Give to all agents",
   "885c3f0f158e54e3": "System-Monospace",
   "fcb3d30a4941a9ff": "Schrift der Oberfläche auf Standard zurücksetzen",
   "cd06083d34011f56": "Alles außerhalb von Codeblöcken und dem Terminal.",

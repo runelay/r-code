@@ -10089,7 +10089,7 @@
   "34866ffe6c166212": "Desactivar",
   "f43fa890850a3e27": "Desactivado",
   "6e033e6754f40bdd": "Activar",
-  "2ce35704c4898fc8": "Servers from your agents' own configs. The ones that run on this computer can only be added to r/code.",
+  "9198c3150793ff29": "Servers each agent already has. Turning one off only affects r/code, your agents' files stay the same.",
   "03266c0790a8be16": ["Sesión iniciada en ", ["server"]],
   "302e2faa49f70ea7": [["server"], " necesita un inicio de sesión en r/code"],
   "40444c5493b45927": "El agente necesita este inicio de sesión para usar el servidor. Lo terminarás en tu navegador.",
@@ -19875,6 +19875,7 @@
   "3945df5ce3096fc9": ["Cerrar sesión en ", ["server"]],
   "ca1bdac0c5379462": ["Volver a comprobar ", ["server"]],
   "80f00cc195b5f477": ["Volver a activar ", ["server"], " para los agentes en r/code"],
+  "05c9a5c07f9c1e80": ["Use ", ["server"], " in r/code"],
   "68175de4e6df4d1d": ["¿Quitar ", ["server"], "?"],
   "88159ef0732ea254": [
     [
@@ -19892,6 +19893,7 @@
   "ac0e43322ffe0fa7": "Mostrar servidores de",
   "57b71ac8ac87a9d0": "Ya está en r/code.",
   "b318e3c74120355a": "Usa SSE, que r/code no admite.",
+  "660fe976996e5c20": ["Give ", ["server"], " to all agents"],
   "62f675cebd956a18": "Desactivado",
   "6dd1cf493827e83f": "Desactivado en la configuración. r/code mantiene su inicio de sesión.",
   "0462bb0803bc46c8": "Local",
@@ -19932,7 +19934,7 @@
   "1c5d25b5c3efcf91": "Transporte SSE",
   "21e94917129d1ec8": "Añadido",
   "3b7f35692d960ae2": "No compatible",
-  "954a6cf2ca4a8afd": "Añadir",
+  "3020a5bd7ccca7ee": "Give to all agents",
   "885c3f0f158e54e3": "Monoespaciada del sistema",
   "fcb3d30a4941a9ff": "Restablecer la fuente de la interfaz al valor predeterminado",
   "cd06083d34011f56": "Todo lo que está fuera de los bloques de código y la terminal.",

@@ -11105,7 +11105,7 @@
   "34866ffe6c166212": "Wyłącz",
   "f43fa890850a3e27": "Wyłączony",
   "6e033e6754f40bdd": "Włącz",
-  "2ce35704c4898fc8": "Servers from your agents' own configs. The ones that run on this computer can only be added to r/code.",
+  "9198c3150793ff29": "Servers each agent already has. Turning one off only affects r/code, your agents' files stay the same.",
   "03266c0790a8be16": ["Zalogowano do ", ["server"]],
   "302e2faa49f70ea7": [["server"], " wymaga zalogowania w r/code"],
   "40444c5493b45927": "Agent potrzebuje tego logowania, aby korzystać z serwera. Dokończysz je w przeglądarce.",
@@ -21413,6 +21413,7 @@
   "3945df5ce3096fc9": ["Wyloguj z ", ["server"]],
   "ca1bdac0c5379462": ["Sprawdź ponownie ", ["server"]],
   "80f00cc195b5f477": ["Włącz ponownie ", ["server"], " dla agentów w r/code"],
+  "05c9a5c07f9c1e80": ["Use ", ["server"], " in r/code"],
   "68175de4e6df4d1d": ["Usunąć ", ["server"], "?"],
   "88159ef0732ea254": [
     [
@@ -21432,6 +21433,7 @@
   "ac0e43322ffe0fa7": "Pokaż serwery z",
   "57b71ac8ac87a9d0": "Już w r/code.",
   "b318e3c74120355a": "Używa SSE, którego r/code nie obsługuje.",
+  "660fe976996e5c20": ["Give ", ["server"], " to all agents"],
   "62f675cebd956a18": "Wyłączony",
   "6dd1cf493827e83f": "Wyłączony w ustawieniach. r/code nadal przechowuje logowanie.",
   "0462bb0803bc46c8": "Lokalny",
@@ -21472,7 +21474,7 @@
   "1c5d25b5c3efcf91": "Transport SSE",
   "21e94917129d1ec8": "Dodano",
   "3b7f35692d960ae2": "Nieobsługiwany",
-  "954a6cf2ca4a8afd": "Dodaj",
+  "3020a5bd7ccca7ee": "Give to all agents",
   "885c3f0f158e54e3": "Systemowy monospace",
   "fcb3d30a4941a9ff": "Zresetuj czcionkę interfejsu do domyślnej",
   "cd06083d34011f56": "Wszystko poza blokami kodu i terminalem.",

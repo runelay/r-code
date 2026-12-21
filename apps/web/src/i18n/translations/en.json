@@ -9932,7 +9932,7 @@
   "34866ffe6c166212": "Turn off",
   "f43fa890850a3e27": "Turned off",
   "6e033e6754f40bdd": "Turn on",
-  "2ce35704c4898fc8": "Servers from your agents' own configs. The ones that run on this computer can only be added to r/code.",
+  "9198c3150793ff29": "Servers each agent already has. Turning one off only affects r/code, your agents' files stay the same.",
   "03266c0790a8be16": ["Signed in to ", ["server"]],
   "302e2faa49f70ea7": [["server"], " needs a sign-in in r/code"],
   "40444c5493b45927": "The agent needs this sign-in to use the server. You'll finish it in your browser.",
@@ -19638,6 +19638,7 @@
   "3945df5ce3096fc9": ["Sign out of ", ["server"]],
   "ca1bdac0c5379462": ["Check ", ["server"], " again"],
   "80f00cc195b5f477": ["Turn ", ["server"], " back on for agents in r/code"],
+  "05c9a5c07f9c1e80": ["Use ", ["server"], " in r/code"],
   "68175de4e6df4d1d": ["Remove ", ["server"], "?"],
   "88159ef0732ea254": [
     [
@@ -19655,6 +19656,7 @@
   "ac0e43322ffe0fa7": "Show servers from",
   "57b71ac8ac87a9d0": "Already in r/code.",
   "b318e3c74120355a": "Uses SSE, which r/code doesn't support.",
+  "660fe976996e5c20": ["Give ", ["server"], " to all agents"],
   "62f675cebd956a18": "Turned off",
   "6dd1cf493827e83f": "Turned off in settings. r/code still holds its sign-in.",
   "0462bb0803bc46c8": "Local",
@@ -19695,7 +19697,7 @@
   "1c5d25b5c3efcf91": "SSE transport",
   "21e94917129d1ec8": "Added",
   "3b7f35692d960ae2": "Unsupported",
-  "954a6cf2ca4a8afd": "Add",
+  "3020a5bd7ccca7ee": "Give to all agents",
   "885c3f0f158e54e3": "System monospace",
   "fcb3d30a4941a9ff": "Reset interface font to default",
   "cd06083d34011f56": "Everything outside code blocks and the terminal.",

@@ -9573,7 +9573,7 @@
   "34866ffe6c166212": "オフにする",
   "f43fa890850a3e27": "オフ",
   "6e033e6754f40bdd": "オンにする",
-  "2ce35704c4898fc8": "Servers from your agents' own configs. The ones that run on this computer can only be added to r/code.",
+  "9198c3150793ff29": "Servers each agent already has. Turning one off only affects r/code, your agents' files stay the same.",
   "03266c0790a8be16": [["server"], " にサインインしました"],
   "302e2faa49f70ea7": [["server"], " は r/code でのサインインが必要です"],
   "40444c5493b45927": "エージェントがこのサーバーを使うにはサインインが必要です。ブラウザでサインインを完了してください。",
@@ -18968,6 +18968,7 @@
   "3945df5ce3096fc9": ["サインアウト: ", ["server"]],
   "ca1bdac0c5379462": [["server"], " を再確認"],
   "80f00cc195b5f477": ["r/code のエージェントで ", ["server"], " を再びオンにする"],
+  "05c9a5c07f9c1e80": ["Use ", ["server"], " in r/code"],
   "68175de4e6df4d1d": [["server"], " を削除しますか？"],
   "88159ef0732ea254": [
     [
@@ -18985,6 +18986,7 @@
   "ac0e43322ffe0fa7": "表示するサーバーの取得元",
   "57b71ac8ac87a9d0": "r/code に追加済みです。",
   "b318e3c74120355a": "r/code で非対応の SSE を使っています。",
+  "660fe976996e5c20": ["Give ", ["server"], " to all agents"],
   "62f675cebd956a18": "オフ",
   "6dd1cf493827e83f": "設定でオフになっています。r/code はサインインを保持しています。",
   "0462bb0803bc46c8": "ローカル",
@@ -19025,7 +19027,7 @@
   "1c5d25b5c3efcf91": "SSE トランスポート",
   "21e94917129d1ec8": "追加済み",
   "3b7f35692d960ae2": "非対応",
-  "954a6cf2ca4a8afd": "追加",
+  "3020a5bd7ccca7ee": "Give to all agents",
   "885c3f0f158e54e3": "システムの等幅フォント",
   "fcb3d30a4941a9ff": "インターフェイスのフォントをデフォルトにリセット",
   "cd06083d34011f56": "コードブロックとターミナル以外のすべて。",

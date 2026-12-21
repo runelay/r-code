@@ -10046,7 +10046,7 @@
   "34866ffe6c166212": "Stäng av",
   "f43fa890850a3e27": "Avstängd",
   "6e033e6754f40bdd": "Slå på",
-  "2ce35704c4898fc8": "Servers from your agents' own configs. The ones that run on this computer can only be added to r/code.",
+  "9198c3150793ff29": "Servers each agent already has. Turning one off only affects r/code, your agents' files stay the same.",
   "03266c0790a8be16": ["Inloggad på ", ["server"]],
   "302e2faa49f70ea7": [["server"], " behöver en inloggning i r/code"],
   "40444c5493b45927": "Agenten behöver den här inloggningen för att använda servern. Du slutför den i webbläsaren.",
@@ -19780,6 +19780,7 @@
   "3945df5ce3096fc9": ["Logga ut från ", ["server"]],
   "ca1bdac0c5379462": ["Kontrollera ", ["server"], " igen"],
   "80f00cc195b5f477": ["Slå på ", ["server"], " igen för agenter i r/code"],
+  "05c9a5c07f9c1e80": ["Use ", ["server"], " in r/code"],
   "68175de4e6df4d1d": ["Ta bort ", ["server"], "?"],
   "88159ef0732ea254": [
     [
@@ -19797,6 +19798,7 @@
   "ac0e43322ffe0fa7": "Visa servrar från",
   "57b71ac8ac87a9d0": "Redan i r/code.",
   "b318e3c74120355a": "Använder SSE, som r/code inte stöder.",
+  "660fe976996e5c20": ["Give ", ["server"], " to all agents"],
   "62f675cebd956a18": "Avstängd",
   "6dd1cf493827e83f": "Avstängd i inställningarna. r/code har kvar inloggningen.",
   "0462bb0803bc46c8": "Lokal",
@@ -19837,7 +19839,7 @@
   "1c5d25b5c3efcf91": "SSE-transport",
   "21e94917129d1ec8": "Tillagd",
   "3b7f35692d960ae2": "Stöds inte",
-  "954a6cf2ca4a8afd": "Lägg till",
+  "3020a5bd7ccca7ee": "Give to all agents",
   "885c3f0f158e54e3": "Systemets teckensnitt med fast bredd",
   "fcb3d30a4941a9ff": "Återställ gränssnittets typsnitt till standard",
   "cd06083d34011f56": "Allt utanför kodblock och terminalen.",

@@ -10126,7 +10126,7 @@
   "34866ffe6c166212": "Desativar",
   "f43fa890850a3e27": "Desativado",
   "6e033e6754f40bdd": "Ativar",
-  "2ce35704c4898fc8": "Servidores das configurações dos seus agentes. Os que rodam neste computador só podem ser adicionados ao r/code.",
+  "9198c3150793ff29": "Servidores que cada agente já tem. Desligar um vale só no r/code, os arquivos dos seus agentes não mudam.",
   "03266c0790a8be16": ["Você entrou em ", ["server"]],
   "302e2faa49f70ea7": [["server"], " precisa de login no r/code"],
   "40444c5493b45927": "O agente precisa deste login para usar o servidor. Você vai concluí-lo no seu navegador.",
@@ -19904,6 +19904,7 @@
   "3945df5ce3096fc9": ["Sair de ", ["server"]],
   "ca1bdac0c5379462": ["Verificar ", ["server"], " de novo"],
   "80f00cc195b5f477": ["Reativar ", ["server"], " para os agentes no r/code"],
+  "05c9a5c07f9c1e80": ["Usar ", ["server"], " no r/code"],
   "68175de4e6df4d1d": ["Remover ", ["server"], "?"],
   "88159ef0732ea254": [
     [
@@ -19921,6 +19922,7 @@
   "ac0e43322ffe0fa7": "Mostrar servidores de",
   "57b71ac8ac87a9d0": "Já está no r/code.",
   "b318e3c74120355a": "Usa SSE, que o r/code não suporta.",
+  "660fe976996e5c20": ["Dar ", ["server"], " a todos os agentes"],
   "62f675cebd956a18": "Desativado",
   "6dd1cf493827e83f": "Desativado nas configurações. O r/code ainda mantém o login.",
   "0462bb0803bc46c8": "Local",
@@ -19961,7 +19963,7 @@
   "1c5d25b5c3efcf91": "Transporte SSE",
   "21e94917129d1ec8": "Adicionado",
   "3b7f35692d960ae2": "Não suportado",
-  "954a6cf2ca4a8afd": "Adicionar",
+  "3020a5bd7ccca7ee": "Dar a todos os agentes",
   "885c3f0f158e54e3": "Monoespaçada do sistema",
   "fcb3d30a4941a9ff": "Redefinir a fonte da interface para o padrão",
   "cd06083d34011f56": "Tudo fora dos blocos de código e do terminal.",

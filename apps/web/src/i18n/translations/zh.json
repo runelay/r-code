@@ -9259,7 +9259,7 @@
   "34866ffe6c166212": "停用",
   "f43fa890850a3e27": "已停用",
   "6e033e6754f40bdd": "启用",
-  "2ce35704c4898fc8": "Servers from your agents' own configs. The ones that run on this computer can only be added to r/code.",
+  "9198c3150793ff29": "Servers each agent already has. Turning one off only affects r/code, your agents' files stay the same.",
   "03266c0790a8be16": ["已登录 ", ["server"]],
   "302e2faa49f70ea7": [["server"], " 需要在 r/code 中登录"],
   "40444c5493b45927": "智能体需要此登录才能使用该服务器。你将在浏览器中完成登录。",
@@ -18529,6 +18529,7 @@
   "3945df5ce3096fc9": ["退出登录：", ["server"]],
   "ca1bdac0c5379462": ["重新检查 ", ["server"]],
   "80f00cc195b5f477": ["在 r/code 中为智能体重新启用 ", ["server"]],
+  "05c9a5c07f9c1e80": ["Use ", ["server"], " in r/code"],
   "68175de4e6df4d1d": ["移除 ", ["server"], "？"],
   "88159ef0732ea254": [
     [
@@ -18546,6 +18547,7 @@
   "ac0e43322ffe0fa7": "显示来自以下来源的服务器",
   "57b71ac8ac87a9d0": "已在 r/code 中。",
   "b318e3c74120355a": "使用 SSE，r/code 暂不支持。",
+  "660fe976996e5c20": ["Give ", ["server"], " to all agents"],
   "62f675cebd956a18": "已关闭",
   "6dd1cf493827e83f": "已在设置中关闭。r/code 仍保留其登录信息。",
   "0462bb0803bc46c8": "本地",
@@ -18586,7 +18588,7 @@
   "1c5d25b5c3efcf91": "SSE 传输",
   "21e94917129d1ec8": "已添加",
   "3b7f35692d960ae2": "不支持",
-  "954a6cf2ca4a8afd": "添加",
+  "3020a5bd7ccca7ee": "Give to all agents",
   "885c3f0f158e54e3": "系统等宽字体",
   "fcb3d30a4941a9ff": "重置界面字体为默认值",
   "cd06083d34011f56": "代码块和终端以外的界面。",

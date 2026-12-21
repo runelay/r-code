@@ -51,6 +51,7 @@ import { Button, InlineButton } from "../ui/button";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { Spinner } from "../ui/spinner";
+import { Switch } from "../ui/switch";
 import { toastManager } from "../ui/toast";
 import { useMcpServerDialog } from "./McpServerDialog";
 import { SettingsPageContainer, SettingsRow, SettingsSection } from "./settingsLayout";
@@ -1113,33 +1114,31 @@ function AgentMcpServerRows({
       },
       name,
     );
-  // The dimmed row and "Turn on" carry the off state; status text would widen the action column.
-  const turnedOff = (name: string) => (
+  const setOff = (name: string, off: boolean) => {
+    if (perServerUpdates) {
+      void updateSettings({
+        environmentId,
+        input: { patch: { setAgentMcpServerOff: { name, off } } },
+      });
+      return;
+    }
+    void writeAgentMcpServerOff(
+      environmentId,
+      serversOff,
+      { server: name, off },
+      (disabledAgentMcpServers) =>
+        updateSettings({ environmentId, input: { patch: { disabledAgentMcpServers } } }),
+    );
+  };
+  const serverSwitch = (name: string) => (
     <EditControl lockedReason={switchLockedReason} disabledReason={editDisabledReason}>
-      <Button
+      <Switch
         size="sm"
-        variant="outline"
-        aria-label={gt`Turn ${{ server: name }} back on for agents in r/code`}
+        aria-label={gt`Use ${{ server: name }} in r/code`}
+        checked={!isOff(name)}
         disabled={!canSwitch || switchLockedReason !== undefined}
-        onClick={() => {
-          if (perServerUpdates) {
-            void updateSettings({
-              environmentId,
-              input: { patch: { setAgentMcpServerOff: { name, off: false } } },
-            });
-            return;
-          }
-          void writeAgentMcpServerOff(
-            environmentId,
-            serversOff,
-            { server: name, off: false },
-            (disabledAgentMcpServers) =>
-              updateSettings({ environmentId, input: { patch: { disabledAgentMcpServers } } }),
-          );
-        }}
-      >
-        <T context="lets agents load an MCP server again">Turn on</T>
-      </Button>
+        onCheckedChange={(on) => setOff(name, !on)}
+      />
     </EditControl>
   );
   const section = (children: ReactNode, filter?: ReactNode) => (
@@ -1148,8 +1147,8 @@ function AgentMcpServerRows({
       title={gt`Found in your agents`}
       description={
         <T>
-          Servers from your agents' own configs. The ones that run on this computer can only be
-          added to r/code.
+          Servers each agent already has. Turning one off only affects r/code, your agents' files
+          stay the same.
         </T>
       }
       headerAction={filter}
@@ -1322,7 +1321,7 @@ function AgentMcpServerRows({
                 </SharedTooltipTrigger>
               </div>
 
-              <div className="col-start-2 row-span-3 row-start-1 flex items-center justify-end @min-[42rem]/tools-table:col-start-4 @min-[42rem]/tools-table:row-span-1">
+              <div className="col-start-2 row-span-3 row-start-1 flex items-center justify-end gap-3 @min-[42rem]/tools-table:col-start-4 @min-[42rem]/tools-table:row-span-1">
                 {runelay === "in-runelay" ? (
                   <RunelayServerAction
                     server={server}
@@ -1330,9 +1329,7 @@ function AgentMcpServerRows({
                     busy={transfer.busy}
                     onSend={() => void transfer.send([server])}
                   />
-                ) : off ? (
-                  turnedOff(server.name)
-                ) : added ? (
+                ) : off ? null : added ? (
                   <SharedTooltipTrigger
                     render={
                       <span className="inline-flex cursor-default items-center gap-1 text-xs leading-5 text-muted-foreground" />
@@ -1367,14 +1364,15 @@ function AgentMcpServerRows({
                     <Button
                       size="sm"
                       variant="outline"
-                      aria-label={gt`Add ${{ server: server.name }} to r/code`}
+                      aria-label={gt`Give ${{ server: server.name }} to all agents`}
                       disabled={!canAdd}
                       onClick={() => onImport(server, suggestMcpServerName(server.name, names))}
                     >
-                      <T context="verb, adds an agent's MCP server to T3 Code">Add</T>
+                      <T>Give to all agents</T>
                     </Button>
                   </EditControl>
                 )}
+                {added || unsupported ? null : serverSwitch(server.name)}
               </div>
             </div>
           );
@@ -1394,7 +1392,7 @@ function AgentMcpServerRows({
               <McpServerTitle name={name} icon={undefined} command={false} dimmed />
             </div>
             <div className="col-start-2 row-start-1 flex items-center justify-end @min-[42rem]/tools-table:col-start-4">
-              {turnedOff(name)}
+              {serverSwitch(name)}
             </div>
           </div>
         ))}
