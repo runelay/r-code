@@ -1,56 +1,109 @@
-# r/code
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./.github/readme/banner-dark.svg" />
+  <img src="./.github/readme/banner-light.svg" alt="r/code: seus agentes, um cérebro só" width="100%" />
+</picture>
 
-**Um segundo cérebro para seus agentes de código.**
+<p align="center">
+  <a href="./LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-f0a050?style=flat-square" /></a>
+  <img alt="macOS" src="https://img.shields.io/badge/desktop-macOS-555555?style=flat-square&logo=apple&logoColor=white" />
+  <a href="https://runelay.cloud"><img alt="runelay integrada" src="https://img.shields.io/badge/runelay-integrada-7c5cff?style=flat-square" /></a>
+  <img alt="Electron" src="https://img.shields.io/badge/app-Electron-47848f?style=flat-square&logo=electron&logoColor=white" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/linguagem-TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white" />
+</p>
 
-O r/code é um ambiente de desenvolvimento para agentes (ADE) com a [runelay](https://runelay.cloud) integrada nativamente. Claude Code e Codex compartilham as memórias, as skills e os conectores do seu workspace. Você pode trocar de agente sem explicar o projeto do zero.
+<p align="center"><a href="https://runelay.com">runelay.com</a></p>
 
-![Janela completa do r/code com o grafo de memórias do Atlas e as abas Memórias, Skills e Conectores da runelay](./.github/readme/runelay.png)
+<p align="center">
+  O <b>r/code</b> é um ambiente de desenvolvimento para agentes de código, com a <a href="https://runelay.cloud">runelay</a> dentro.<br />
+  Claude Code e Codex compartilham as <b>mesmas</b> memórias, skills e conectores.
+</p>
 
-## Memórias que acompanham você
+<p align="center">
+  <a href="#-instalar"><b>Instalar</b></a> ·
+  <a href="#-conectar-a-runelay"><b>Conectar a runelay</b></a> ·
+  <a href="https://docs.runelay.com"><b>Docs</b></a> ·
+  <a href="https://x.com/andersonbrdev"><b>Acompanhe no X</b></a> ·
+  <a href="https://github.com/sponsors/Andsu-dev"><b>☕ Apoie</b></a>
+</p>
 
-Imagine que você definiu com o Claude como a API deve paginar resultados. Dias depois, o Codex pode consultar essa decisão e entender o motivo dela ao revisar uma mudança. No grafo acima, a memória de paginação está ligada à API do projeto Atlas.
+<br />
 
-## Skills para tarefas recorrentes
-
-Uma skill reúne as instruções que você quer reutilizar com diferentes agentes. No Atlas, a skill **Revisar pull request** orienta o agente a comparar o diff com os critérios da tarefa e conferir os testes.
-
-![Aba Skills da runelay no r/code com seis rotinas do Atlas, de revisão de código a preparação de releases](./.github/readme/skills.png)
-
-## Mais de 1.000 conectores
-
-O catálogo da [runelay](https://runelay.cloud) tem **mais de 1.000 conectores**. Você escolhe quais contas autorizar. Com Linear e GitHub conectados, por exemplo, o agente pode consultar os critérios da tarefa e conferir o pull request na mesma conversa.
-
-![Aba Conectores da runelay no r/code com as integrações do workspace de demonstração](./.github/readme/connectors.png)
-
-_A tela mostra uma seleção fictícia de contas e quantidades de ferramentas para demonstração._
-
-## Como conectar a runelay
-
-O r/code orienta Claude e Codex a consultar a runelay primeiro. Na primeira abertura, entre com Google ou GitHub e confirme a conexão no navegador. Quem ainda não tem conta cria uma ali mesmo. Depois, dá para conectar ou trocar de conta em **runelay**, na barra lateral. Em **Configurações → Ferramentas**, você também pode levar para a runelay os servidores MCP que já usa.
-
-## Da conversa à revisão
-
-![Tarefas do Atlas à esquerda, resposta do agente no centro e diff de math.ts à direita](./.github/readme/review.png)
-
-Na captura acima, o agente adicionou uma função para limitar valores a um intervalo. Abra o **Diff** no painel direito para comparar a explicação com as linhas alteradas. Depois da revisão, você pode fazer commit, enviar a branch e abrir um pull request.
-
-Enquanto uma tarefa roda, abra outra em uma guia. Cada conversa tem seu próprio projeto, branch e ambiente. Se um agente pedir uma decisão, passe o mouse sobre a guia ou a conversa na barra lateral para responder ali mesmo.
-
-## Consulte os arquivos ao lado da conversa
-
-Abra **Arquivos** no painel direito e selecione um Markdown para alternar entre o código-fonte e a prévia. Aqui, o README do projeto mostra como a mesma função controla uma barra de progresso.
-
-![Conversa aberta e README do Atlas renderizado ao lado, com exemplo de código e tabela de resultados](./.github/readme/markdown.png)
-
-_As capturas usam o projeto fictício Atlas e respostas simuladas pelo Replay._
-
-O painel também abre o terminal e o navegador. Para acompanhar agentes em outra máquina, conecte um ambiente remoto, como uma VPS. Em **Uso**, consulte tokens, custos estimados e limites por agente, modelo e dia.
-
-O r/code usa os agentes que você já instalou e as assinaturas que já tem.
+<p align="center">
+  <img src="./.github/readme/hero.webp" alt="Janela do r/code com as conversas à esquerda e o grafo de memórias da runelay no centro" width="960" />
+</p>
 
 > O r/code é um fork **não oficial** do T3 Code. Não é afiliado, endossado nem mantido pela T3 Tools, Inc.
 
-## Instalar
+## ✨ Por quê
+
+Cada agente começa do zero. Você explica o projeto para o Claude, repete para o Codex e copia a mesma skill para duas pastas.
+
+No r/code, esse contexto fica na runelay, e o app orienta Claude e Codex a consultá-la primeiro. Você troca de agente sem explicar tudo de novo.
+
+## 🎬 Recursos
+
+<table>
+<tr>
+<td width="45%">
+<h3>Memórias que acompanham você</h3>
+<p>Você decide com o Claude como a API pagina os resultados. Dias depois, o Codex encontra essa decisão e o motivo dela. O grafo mostra como uma memória se liga à outra.</p>
+<p><a href="https://docs.runelay.com/memories-and-skills/">Docs →</a></p>
+</td>
+<td><img src="./.github/readme/memories.webp" alt="Parte do grafo de memórias, com a API ligada a paginação, webhooks e autenticação" width="100%" /></td>
+</tr>
+<tr>
+<td width="45%">
+<h3>Skills para o que se repete</h3>
+<p>Escreva uma vez como revisar um pull request ou preparar uma release. Claude e Codex seguem as mesmas instruções.</p>
+<p><a href="https://docs.runelay.com/memories-and-skills/#skills">Docs →</a></p>
+</td>
+<td><img src="./.github/readme/skills.webp" alt="Aba Skills com rotinas como Revisar pull request e Preparar release" width="100%" /></td>
+</tr>
+<tr>
+<td width="45%">
+<h3>Mais de 1.000 conectores</h3>
+<p>Autorize GitHub, Linear ou Notion uma vez na runelay. O agente lê a tarefa e confere o pull request na mesma conversa.</p>
+<p><a href="https://docs.runelay.com/connections/">Docs →</a></p>
+</td>
+<td><img src="./.github/readme/connectors.webp" alt="Aba Conectores com GitHub, Linear, Figma, Notion e outros serviços" width="100%" /></td>
+</tr>
+<tr>
+<td width="45%">
+<h3>Os agentes que você já usa</h3>
+<p>Claude Code, Codex, Cursor, Antigravity, OpenCode e outros, com as assinaturas que você já tem. Cada conversa tem seu projeto, sua branch e seu ambiente, e abre em uma guia.</p>
+<p><a href="./docs/user/README.md">Docs →</a></p>
+</td>
+<td><img src="./.github/readme/agents.webp" alt="Campo de mensagem da tela inicial, com projeto, branch, permissão e modelo" width="100%" /></td>
+</tr>
+<tr>
+<td width="45%">
+<h3>Revise ao lado da conversa</h3>
+<p>Compare a explicação do agente com as linhas alteradas. Depois faça commit, envie a branch e abra o pull request sem sair do app.</p>
+<p><a href="./docs/user/diffs.md">Docs →</a></p>
+</td>
+<td><img src="./.github/readme/diff.webp" alt="Resposta do agente ao lado do diff de math.ts" width="100%" /></td>
+</tr>
+<tr>
+<td width="45%">
+<h3>Arquivos, terminal e navegador</h3>
+<p>O painel direito abre os arquivos do projeto, com prévia de Markdown, além do terminal e do navegador.</p>
+<p><a href="./docs/user/terminal.md">Docs →</a></p>
+</td>
+<td><img src="./.github/readme/files.webp" alt="Painel direito com o README do projeto já formatado, com código e tabela" width="100%" /></td>
+</tr>
+</table>
+
+<p align="center"><sub>As capturas usam um projeto fictício, o Atlas, e dados de demonstração.</sub></p>
+
+E também:
+
+- **Responda sem trocar de tela.** Quando um agente fizer uma pergunta, passe o mouse na conversa ou na guia e responda ali.
+- **Uso e custo.** Tokens, custo estimado e limites por agente, modelo e dia.
+- **Ambientes remotos.** Rode os agentes em outra máquina, como uma VPS, e acompanhe daqui.
+- **Spotify.** Um mini player na barra lateral controla o app do Spotify no Mac.
+- **Em português.** O padrão é pt-BR, e dá para trocar o idioma nas configurações.
+
+## 📦 Instalar
 
 No macOS 13 ou mais novo, com Apple Silicon, cole no Terminal:
 
@@ -62,9 +115,18 @@ O comando baixa o r/code, confere o arquivo e instala em `/Applications`. Para a
 
 Os dados do app ficam em `~/.rbots/userdata`.
 
-## Rodar a partir do código
+## 🔌 Conectar a runelay
 
-Você precisa do Node na versão indicada em [`package.json`](./package.json) e do [Vite+](https://viteplus.dev) (comando `vp`).
+1. Na primeira abertura, entre com Google ou GitHub. Quem ainda não tem conta cria uma ali mesmo.
+2. Confirme a conexão no navegador.
+
+Depois, dá para conectar ou trocar de conta em **runelay**, na barra lateral.
+
+Já usa servidores MCP nos seus agentes? Em **Configurações → Ferramentas**, você leva para a runelay os que têm endereço público.
+
+## 🛠️ Rodar a partir do código
+
+Você precisa do Node na versão indicada em [`package.json`](./package.json) e do [Vite+](https://viteplus.dev), que instala o comando `vp`.
 
 ```bash
 git clone https://github.com/runelay/r-code.git
@@ -75,11 +137,7 @@ vp run dev:desktop
 
 Para abrir no navegador, use `vp run dev` e o link de pareamento que aparece no terminal. Os dados de desenvolvimento ficam em `~/.rbots/dev`.
 
-## Publicar uma versão
-
-Uma tag como `v0.1.0` dispara o [`rcode-release.yml`](./.github/workflows/rcode-release.yml), que monta o DMG e cria a release no GitHub. O `rcode.runelay.com` ([`infra/download`](./infra/download)) entrega a release mais recente do GitHub; enquanto não houver uma pública, entrega a que está no bucket `rcode-releases`.
-
-## Onde fica cada coisa
+## 📁 Onde fica cada coisa
 
 | Pasta                     | O que tem                                        |
 | ------------------------- | ------------------------------------------------ |
@@ -92,7 +150,11 @@ Uma tag como `v0.1.0` dispara o [`rcode-release.yml`](./.github/workflows/rcode-
 
 Por dentro, algumas coisas ainda usam nomes antigos: a pasta de dados `~/.rbots`, o esquema `rbots://` e as variáveis `T3CODE_*`. É de propósito, para não perder dados nem dificultar a atualização.
 
-## Atualizar com o T3 Code
+## 🚀 Publicar uma versão
+
+Uma tag como `v0.1.0` dispara o [`rcode-release.yml`](./.github/workflows/rcode-release.yml), que monta o DMG e cria a release no GitHub. O `rcode.runelay.com` ([`infra/download`](./infra/download)) entrega a release mais recente do GitHub; enquanto não houver uma pública, entrega a que está no bucket `rcode-releases`.
+
+## 🔄 Atualizar com o T3 Code
 
 O histórico do projeto original foi mantido, então dá para trazer as novidades dele:
 
@@ -105,6 +167,16 @@ git merge upstream/main
 
 A segunda linha faz a tela de pull requests continuar mostrando este repositório, e não o original.
 
-## Licença
+## ☕ Apoie
 
-O código está sob a [licença MIT](./LICENSE), com copyright da T3 Tools Inc. A licença não cobre o nome, os logos nem os ícones do T3 Code, que seguem a [política de marca](./TRADEMARK.md) da T3 Tools.
+O r/code é mantido por uma pessoa só. Se ele economiza seu tempo, você pode apoiar pelo GitHub: [github.com/sponsors/Andsu-dev](https://github.com/sponsors/Andsu-dev).
+
+## 📄 Licença
+
+[MIT](./LICENSE), com copyright da T3 Tools Inc. A licença não cobre o nome, os logos nem os ícones do T3 Code, que seguem a [política de marca](./TRADEMARK.md) da T3 Tools.
+
+<br />
+
+<p align="center">
+  MIT · feito por <a href="https://x.com/andersonbrdev"><b>@andersonbrdev</b></a> · <a href="https://runelay.com">runelay.com</a>. Acompanhe no X.
+</p>
