@@ -1035,9 +1035,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   }
 
   [data-preview-panel-mode="inline"] [data-right-panel-surface-content] [data-surface-subheader] {
-    height: calc(var(--spacing) * 7);
-    min-height: calc(var(--spacing) * 7);
-    margin-bottom: calc(var(--spacing) * 3);
+    height: var(--workspace-topbar-height);
+    min-height: var(--workspace-topbar-height);
     border-bottom-color: transparent;
   }
 
