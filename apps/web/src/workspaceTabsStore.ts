@@ -175,6 +175,22 @@ export function isWorkspaceTabPage(pathname: string): boolean {
   return !/^\/(settings|usage)(\/|$)/.test(pathname);
 }
 
+export function removeSettledThreadTab(target: ScopedThreadRef) {
+  useWorkspaceTabsStore.setState((state) => {
+    const index = state.tabs.findIndex(
+      (tab) =>
+        tab.kind === "thread" &&
+        tab.threadRef.environmentId === target.environmentId &&
+        tab.threadRef.threadId === target.threadId,
+    );
+    if (index === -1) return state;
+    return {
+      tabs: state.tabs.toSpliced(index, 1),
+      activeKey: state.tabs[index]?.key === state.activeKey ? null : state.activeKey,
+    };
+  });
+}
+
 export async function closeWorkspaceTab(router: AnyRouter, key: string): Promise<void> {
   const { tabs, activeKey } = useWorkspaceTabsStore.getState();
   const closing = tabs.find((tab) => tab.key === key);
