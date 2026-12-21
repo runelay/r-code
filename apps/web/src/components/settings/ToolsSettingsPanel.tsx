@@ -2,6 +2,7 @@ import {
   AuthSettingsWriteScope,
   codexMcpToolApprovalKey,
   isManagedSettingPath,
+  isRunelayPortable,
   mcpServerTransportSummary,
   suggestMcpServerName,
   type AgentMcpServer,
@@ -21,7 +22,7 @@ import { isAgentMcpServerOff, isT3McpServer } from "@t3tools/shared/agentTools";
 import { useNavigate } from "@tanstack/react-router";
 import { T, useGT, useMessages } from "gt-react";
 import { BuildingIcon, CheckIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useState } from "react";
 
 import { resolveThreadOpenRoute } from "../../lib/sideChatPane";
 import { readThreadShell } from "../../state/entities";
@@ -1067,6 +1068,9 @@ function EditControl({
   );
 }
 
+const runsAnywhere = ({ transport }: AgentMcpServer) =>
+  transport?.type === "http" && isRunelayPortable(transport.url);
+
 function AgentMcpServerRows({
   environmentId,
   configs,
@@ -1193,12 +1197,14 @@ function AgentMcpServerRows({
     ).values(),
   ];
   const shown = agents.some((source) => source.driver === agentFilter) ? agentFilter : "all";
-  const servers = sortAgentMcpServers(
+  const matching = sortAgentMcpServers(
     query.data.servers.filter(
       (server) => shown === "all" || server.sources.some((source) => source.driver === shown),
     ),
     configs,
   );
+  const remote = matching.filter(runsAnywhere);
+  const servers = [...remote, ...matching.filter((server) => !runsAnywhere(server))];
   // A disabled server may come from a file T3 doesn't read, such as a plugin's.
   const found = new Set(query.data.servers.map((server) => server.name));
   const unlisted =
@@ -1278,103 +1284,116 @@ function AgentMcpServerRows({
               ? undefined
               : mcpServerTransportSummary(server.transport);
           return (
-            <div
+            <Fragment
               key={`${server.name}\n${server.sources.map((source) => `${source.file}:${source.project ?? ""}`).join("\n")}`}
-              className={cn(
-                "grid min-h-10.5 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-4 py-2 transition-colors last:rounded-b-xl hover:bg-muted/25 @min-[42rem]/tools-table:py-1.5",
-                SUBGRID_ROW,
-                index > 0 ? "border-t border-border/50" : "@max-[42rem]/tools-table:rounded-t-xl",
-              )}
             >
-              <div className="min-w-0">
-                <McpServerTitle
-                  name={server.name}
-                  icon={server.icon}
-                  command={server.transport?.type === "stdio"}
-                  dimmed={quiet}
-                />
-              </div>
-
-              <div className="col-start-1 row-start-2 min-w-0 @min-[42rem]/tools-table:col-start-2 @min-[42rem]/tools-table:row-start-1">
-                {summary !== undefined ? (
-                  <ServerAddressText summary={summary} />
-                ) : server.unsupported === "sse" ? (
-                  <span className="block truncate text-xs leading-5 text-muted-foreground">
-                    <T>SSE transport</T>
-                  </span>
-                ) : null}
-              </div>
-
-              <div className="col-start-1 row-start-3 min-w-0 @min-[42rem]/tools-table:col-start-3 @min-[42rem]/tools-table:row-start-1">
-                <SharedTooltipTrigger
-                  render={
-                    <span
-                      tabIndex={0}
-                      className="inline-flex max-w-full cursor-default items-center gap-1.5 rounded-xs text-xs leading-5 text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                    />
-                  }
-                  label={detailSources}
-                  className="whitespace-pre-line"
-                >
-                  <AgentIcons sources={server.sources} dimmed={quiet} />
-                  <span className="truncate">{compactSources}</span>
-                </SharedTooltipTrigger>
-              </div>
-
-              <div className="col-start-2 row-span-3 row-start-1 flex items-center justify-end gap-3 @min-[42rem]/tools-table:col-start-4 @min-[42rem]/tools-table:row-span-1">
-                {runelay === "in-runelay" ? (
-                  <RunelayServerAction
-                    server={server}
-                    state={runelay}
-                    busy={transfer.busy}
-                    onSend={() => void transfer.send([server])}
+              {index === remote.length ? (
+                <div className="col-span-full border-t border-border/50 px-4 pt-5 pb-2">
+                  <h3 className="text-sm font-semibold text-foreground">
+                    <T>Only on this computer</T>
+                  </h3>
+                  <p className="mt-0.5 text-xs text-pretty text-muted-foreground">
+                    <T>These run here, so runelay can't reach them from the cloud.</T>
+                  </p>
+                </div>
+              ) : null}
+              <div
+                className={cn(
+                  "grid min-h-10.5 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-4 py-2 transition-colors last:rounded-b-xl hover:bg-muted/25 @min-[42rem]/tools-table:py-1.5",
+                  SUBGRID_ROW,
+                  index > 0 ? "border-t border-border/50" : "@max-[42rem]/tools-table:rounded-t-xl",
+                )}
+              >
+                <div className="min-w-0">
+                  <McpServerTitle
+                    name={server.name}
+                    icon={server.icon}
+                    command={server.transport?.type === "stdio"}
+                    dimmed={quiet}
                   />
-                ) : off ? null : added ? (
-                  <SharedTooltipTrigger
-                    render={
-                      <span className="inline-flex cursor-default items-center gap-1 text-xs leading-5 text-muted-foreground" />
-                    }
-                    label={gt`Already in r/code.`}
-                  >
-                    <CheckIcon aria-hidden className="size-3.5 shrink-0" />
-                    <T context="agent MCP server already added to T3 Code">Added</T>
-                  </SharedTooltipTrigger>
-                ) : unsupported ? (
+                </div>
+
+                <div className="col-start-1 row-start-2 min-w-0 @min-[42rem]/tools-table:col-start-2 @min-[42rem]/tools-table:row-start-1">
+                  {summary !== undefined ? (
+                    <ServerAddressText summary={summary} />
+                  ) : server.unsupported === "sse" ? (
+                    <span className="block truncate text-xs leading-5 text-muted-foreground">
+                      <T>SSE transport</T>
+                    </span>
+                  ) : null}
+                </div>
+
+                <div className="col-start-1 row-start-3 min-w-0 @min-[42rem]/tools-table:col-start-3 @min-[42rem]/tools-table:row-start-1">
                   <SharedTooltipTrigger
                     render={
                       <span
                         tabIndex={0}
-                        className="inline-flex cursor-default items-center gap-1.5 rounded-xs text-xs leading-5 text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                        className="inline-flex max-w-full cursor-default items-center gap-1.5 rounded-xs text-xs leading-5 text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                       />
                     }
-                    label={gt`Uses SSE, which r/code doesn't support.`}
+                    label={detailSources}
+                    className="whitespace-pre-line"
                   >
-                    <span aria-hidden className="size-2 shrink-0 rounded-full bg-warning" />
-                    <T context="agent MCP server uses unsupported transport">Unsupported</T>
+                    <AgentIcons sources={server.sources} dimmed={quiet} />
+                    <span className="truncate">{compactSources}</span>
                   </SharedTooltipTrigger>
-                ) : runelay !== "local" ? (
-                  <RunelayServerAction
-                    server={server}
-                    state={runelay}
-                    busy={transfer.busy}
-                    onSend={() => void transfer.send([server])}
-                  />
-                ) : (
-                  <EditControl lockedReason={addLockedReason} disabledReason={editDisabledReason}>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      aria-label={gt`Give ${{ server: server.name }} to all agents`}
-                      disabled={!canAdd}
-                      onClick={() => onImport(server, suggestMcpServerName(server.name, names))}
+                </div>
+
+                <div className="col-start-2 row-span-3 row-start-1 flex items-center justify-end gap-3 @min-[42rem]/tools-table:col-start-4 @min-[42rem]/tools-table:row-span-1">
+                  {runelay === "in-runelay" ? (
+                    <RunelayServerAction
+                      server={server}
+                      state={runelay}
+                      busy={transfer.busy}
+                      onSend={() => void transfer.send([server])}
+                    />
+                  ) : off ? null : added ? (
+                    <SharedTooltipTrigger
+                      render={
+                        <span className="inline-flex cursor-default items-center gap-1 text-xs leading-5 text-muted-foreground" />
+                      }
+                      label={gt`Already in r/code.`}
                     >
-                      <T>Give to all agents</T>
-                    </Button>
-                  </EditControl>
-                )}
-                {added || unsupported ? null : serverSwitch(server.name)}
+                      <CheckIcon aria-hidden className="size-3.5 shrink-0" />
+                      <T context="agent MCP server already added to T3 Code">Added</T>
+                    </SharedTooltipTrigger>
+                  ) : unsupported ? (
+                    <SharedTooltipTrigger
+                      render={
+                        <span
+                          tabIndex={0}
+                          className="inline-flex cursor-default items-center gap-1.5 rounded-xs text-xs leading-5 text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                        />
+                      }
+                      label={gt`Uses SSE, which r/code doesn't support.`}
+                    >
+                      <span aria-hidden className="size-2 shrink-0 rounded-full bg-warning" />
+                      <T context="agent MCP server uses unsupported transport">Unsupported</T>
+                    </SharedTooltipTrigger>
+                  ) : runelay !== "local" ? (
+                    <RunelayServerAction
+                      server={server}
+                      state={runelay}
+                      busy={transfer.busy}
+                      onSend={() => void transfer.send([server])}
+                    />
+                  ) : (
+                    <EditControl lockedReason={addLockedReason} disabledReason={editDisabledReason}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        aria-label={gt`Use ${{ server: server.name }} in every agent`}
+                        disabled={!canAdd}
+                        onClick={() => onImport(server, suggestMcpServerName(server.name, names))}
+                      >
+                        <T>Use in every agent</T>
+                      </Button>
+                    </EditControl>
+                  )}
+                  {added || unsupported ? null : serverSwitch(server.name)}
+                </div>
               </div>
-            </div>
+            </Fragment>
           );
         })}
         {unlisted.map((name, index) => (
