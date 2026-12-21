@@ -131,7 +131,6 @@ function RunelayWorkspace({ environmentId }: { readonly environmentId: Environme
       <RunelayConnect
         environmentId={environmentId}
         status={status}
-        savedWorkspaceUrl={first.data.workspaceUrl}
         onConnected={() => {
           setChangingConnection(false);
           first.refresh();
