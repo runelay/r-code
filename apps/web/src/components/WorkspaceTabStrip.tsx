@@ -1,3 +1,5 @@
+import { attachTabStripWheel } from "./tabStripWheel";
+import { ThreadChipHoverCard } from "./ThreadChipHoverCard";
 import { type AnyRouter, useLocation, useRouter } from "@tanstack/react-router";
 import { useGT } from "gt-react";
 import { MessageSquareIcon, PlusIcon, XIcon } from "lucide-react";
@@ -26,7 +28,11 @@ import { ThreadHoverCardTrigger } from "./ThreadHoverCard";
 import { ThreadQuestionCard, ThreadQuestionDot, threadAsksQuestion } from "./ThreadQuestionCard";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 
-export function WorkspaceTabStrip() {
+export function WorkspaceTabStrip({
+  panelHostRef,
+}: {
+  panelHostRef: (node: HTMLDivElement | null) => void;
+}) {
   const router = useRouter();
   const tabs = useWorkspaceTabsStore((state) => state.tabs);
   const activeKey = useWorkspaceTabsStore((state) => state.activeKey);
@@ -36,7 +42,7 @@ export function WorkspaceTabStrip() {
     <div
       data-slot="workspace-tab-strip"
       className={cn(
-        "hidden h-(--workspace-topbar-height) min-w-0 shrink-0 items-center gap-1 pe-(--workspace-controls-right,0px) md:flex",
+        "hidden h-(--workspace-topbar-height) min-w-0 shrink-0 items-center gap-1 pe-(--workspace-controls-right,0px) has-[[data-right-panel-tabbar]]:pe-0 md:flex",
         COLLAPSED_SIDEBAR_TAB_STRIP_INSET_CLASS,
         isElectron && "drag-region",
       )}
@@ -44,7 +50,10 @@ export function WorkspaceTabStrip() {
       <div className="me-2 hidden min-w-0 max-w-56 shrink-0 items-center [[data-sidebar-state=collapsed]_&]:flex">
         <SidebarEnvironmentPill />
       </div>
-      <div className="scrollbar-none flex min-w-0 items-center gap-1 overflow-x-auto overscroll-x-contain">
+      <div
+        ref={(node) => (node ? attachTabStripWheel(node) : undefined)}
+        className="scrollbar-none flex min-w-0 items-center gap-1 overflow-x-auto overscroll-x-contain"
+      >
         {tabs.map((tab) => {
           const props = { router, tab, active: onTabPage && tab.key === activeKey };
           return tab.kind === "page" ? (
@@ -55,7 +64,10 @@ export function WorkspaceTabStrip() {
         })}
       </div>
       <NewTabButton />
-      <div aria-hidden className="w-24 shrink-0" />
+      <div
+        ref={panelHostRef}
+        className="ms-auto flex max-w-[55%] shrink-0 items-center empty:w-24"
+      />
     </div>
   );
 }
@@ -115,6 +127,17 @@ function ThreadTab({
   if (tab.kind === "draft" && source === null && !active) return null;
   return (
     <TabFrame
+      preview={
+        thread && tab.threadRef ? (
+          <ThreadChipHoverCard
+            threadRef={tab.threadRef}
+            title={thread.title}
+            project={project}
+            iconFallbacks={[]}
+            unreadable={false}
+          />
+        ) : null
+      }
       question={
         thread !== null && tab.threadRef !== null && threadAsksQuestion(thread) ? (
           <ThreadQuestionCard
@@ -172,6 +195,7 @@ function TabFrame({
   active,
   title,
   icon,
+  preview = null,
   question = null,
 }: {
   readonly router: AnyRouter;
@@ -179,6 +203,7 @@ function TabFrame({
   readonly active: boolean;
   readonly title: string;
   readonly icon: ReactNode;
+  readonly preview?: ReactNode;
   readonly question?: ReactNode;
 }) {
   const gt = useGT();
@@ -217,8 +242,14 @@ function TabFrame({
       </button>
     </div>
   );
-  return question ? (
-    <ThreadHoverCardTrigger asking card={question} side="bottom" sideOffset={6} render={frame} />
+  return question || preview ? (
+    <ThreadHoverCardTrigger
+      asking={Boolean(question)}
+      card={question ?? preview}
+      side="bottom"
+      sideOffset={6}
+      render={frame}
+    />
   ) : (
     <SharedTooltipTrigger label={title} side="bottom" render={frame} />
   );

@@ -34,7 +34,7 @@ import {
   selectActiveRightPanelSurface,
   useRightPanelStore,
 } from "../../rightPanelStore";
-import { RIGHT_PANEL_INLINE_LAYOUT_MEDIA_QUERY } from "../../rightPanelLayout";
+import { readRightPanelSheetLayout } from "../../hooks/useRightPanelSheetLayout";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { deviceEnvironment } from "../../state/device";
 import { readEnvironmentSupportsServerBrowser } from "../../state/entities";
@@ -398,7 +398,7 @@ function watchEnvironmentDevices(environmentId: EnvironmentId): () => void {
       const state = AsyncResult.getOrElse(result, () => null);
       if (state === null) return;
       applyDeviceSnapshot(environmentId, state, {
-        sheetLayout: window.matchMedia(RIGHT_PANEL_INLINE_LAYOUT_MEDIA_QUERY).matches,
+        sheetLayout: readRightPanelSheetLayout(window),
         autoShowFloatingPreview: getClientSettings().browserAutoShowFloatingPreview,
       });
     },

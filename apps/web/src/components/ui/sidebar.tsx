@@ -1,4 +1,5 @@
 import { mergeProps } from "@base-ui/react/merge-props";
+import { WorkspaceTabHost } from "../workspaceTabHost";
 import { WorkspaceTabStrip } from "../WorkspaceTabStrip";
 import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -778,6 +779,7 @@ function SidebarInput({ className, ...props }: Omit<InputProps, "unstyled" | "va
 }
 
 function SidebarInset({ className, children, ...props }: React.ComponentProps<"main">) {
+  const [tabHost, setTabHost] = React.useState<HTMLDivElement | null>(null);
   return (
     <main
       className={cn(
@@ -788,12 +790,12 @@ function SidebarInset({ className, children, ...props }: React.ComponentProps<"m
       data-slot="sidebar-inset"
       {...props}
     >
-      <WorkspaceTabStrip />
+      <WorkspaceTabStrip panelHostRef={setTabHost} />
       <div
         className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background surface-grain [--workspace-titlebar-content-left:var(--workspace-gutter-start)] md:rounded-xl"
         data-slot="sidebar-inset-panel"
       >
-        {children}
+        <WorkspaceTabHost value={tabHost}>{children}</WorkspaceTabHost>
       </div>
     </main>
   );
