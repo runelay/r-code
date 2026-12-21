@@ -1,3 +1,4 @@
+import { removeSettledThreadTab } from "../workspaceTabsStore";
 import {
   markedTextEnglish,
   type MarkedText,
@@ -1034,6 +1035,7 @@ export function useThreadActions() {
       action.finish();
       return result;
     }
+    removeSettledThreadTab(target);
     if (wokeAt !== null) {
       markThreadVisited(scopedThreadKey(target), wokeAt);
     }
