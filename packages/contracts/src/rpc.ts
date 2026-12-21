@@ -52,6 +52,10 @@ import * as Schema from "effect/Schema";
 import {
   RunelayAddConnectorInput,
   RunelayAddConnectorResult,
+  RunelaySignInPollInput,
+  RunelaySignInPollResult,
+  RunelaySignInStartInput,
+  RunelaySignInStartResult,
   RunelayDocument,
   RunelayGraph,
   RunelayList,
@@ -662,6 +666,8 @@ export const WS_METHODS = {
   runelayRead: "runelay.read",
   runelayGraph: "runelay.graph",
   runelayAddConnector: "runelay.addConnector",
+  runelaySignInStart: "runelay.signInStart",
+  runelaySignInPoll: "runelay.signInPoll",
   serverGetProviderRuntimeModeLimits: "server.getProviderRuntimeModeLimits",
   serverUpdateProvider: "server.updateProvider",
   serverUpdateServer: "server.updateServer",
@@ -1064,6 +1070,18 @@ const WsRunelayReadRpc = Rpc.make(WS_METHODS.runelayRead, {
 const WsRunelayAddConnectorRpc = Rpc.make(WS_METHODS.runelayAddConnector, {
   payload: RunelayAddConnectorInput,
   success: RunelayAddConnectorResult,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsRunelaySignInStartRpc = Rpc.make(WS_METHODS.runelaySignInStart, {
+  payload: RunelaySignInStartInput,
+  success: RunelaySignInStartResult,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsRunelaySignInPollRpc = Rpc.make(WS_METHODS.runelaySignInPoll, {
+  payload: RunelaySignInPollInput,
+  success: RunelaySignInPollResult,
   error: EnvironmentAuthorizationError,
 });
 
@@ -2839,6 +2857,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsRunelayReadRpc,
   WsRunelayGraphRpc,
   WsRunelayAddConnectorRpc,
+  WsRunelaySignInStartRpc,
+  WsRunelaySignInPollRpc,
   WsServerUpdateProviderRpc,
   WsProviderConsumeResetCreditRpc,
   WsProviderAuthStartRpc,

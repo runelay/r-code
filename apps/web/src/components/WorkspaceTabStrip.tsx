@@ -37,6 +37,9 @@ export function WorkspaceTabStrip({
   const tabs = useWorkspaceTabsStore((state) => state.tabs);
   const activeKey = useWorkspaceTabsStore((state) => state.activeKey);
   const onTabPage = useLocation({ select: (location) => isWorkspaceTabPage(location.pathname) });
+  const settingUp = useLocation({
+    select: (location) => /^\/welcome\/?$/.test(location.pathname),
+  });
 
   return (
     <div
@@ -54,7 +57,7 @@ export function WorkspaceTabStrip({
         ref={(node) => (node ? attachTabStripWheel(node) : undefined)}
         className="scrollbar-none flex min-w-0 items-center gap-1 overflow-x-auto overscroll-x-contain"
       >
-        {tabs.map((tab) => {
+        {(settingUp ? [] : tabs).map((tab) => {
           const props = { router, tab, active: onTabPage && tab.key === activeKey };
           return tab.kind === "page" ? (
             <PageTab key={tab.key} {...props} path={tab.path} />
@@ -63,7 +66,7 @@ export function WorkspaceTabStrip({
           );
         })}
       </div>
-      <NewTabButton />
+      {settingUp ? null : <NewTabButton />}
       <div
         ref={panelHostRef}
         className="ms-auto flex max-w-[55%] shrink-0 items-center empty:w-24"

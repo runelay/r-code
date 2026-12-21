@@ -1,0 +1,129 @@
+@font-face {
+  font-family: "Geist";
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("/fonts/geist-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+}
+:root {
+  color-scheme: dark;
+  --background: #0a0a0b;
+  --surface: #17171a;
+  --surface-hover: #1f1f23;
+  --foreground: #f4f4f5;
+  --muted: #a1a1aa;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font:
+    400 1rem/1.6 "Inter",
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5rem;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: clamp(3rem, 10vh, 7rem) 1.25rem 3rem;
+  text-align: center;
+}
+h1 {
+  margin: 1rem 0 0;
+  font:
+    600 clamp(2.25rem, 6vw, 3.5rem)/1.1 "Geist",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.lead {
+  max-width: 34rem;
+  margin: 1rem auto 0;
+  color: var(--muted);
+  font-size: 1.125rem;
+  text-wrap: balance;
+}
+a {
+  color: var(--foreground);
+  text-underline-offset: 0.2em;
+}
+section {
+  width: 100%;
+  max-width: 34rem;
+}
+button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem 1.25rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    scale 0.2s;
+}
+button:hover {
+  background: var(--surface-hover);
+}
+button:active {
+  scale: 0.985;
+}
+button:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+code {
+  overflow-wrap: anywhere;
+  font:
+    500 0.9375rem/1.5 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+}
+#state {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.note,
+footer {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.note {
+  margin: 0.875rem 0 0;
+}
+.shot {
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
+}
+footer {
+  max-width: 34rem;
+  text-wrap: balance;
+}
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+}

@@ -26,7 +26,7 @@ _A tela mostra uma seleção fictícia de contas e quantidades de ferramentas pa
 
 ## Como conectar a runelay
 
-O r/code orienta Claude e Codex a consultar a runelay primeiro. Para conectar, abra **runelay** na barra lateral e informe o endereço do workspace e a chave de API. Em **Configurações → Ferramentas**, você também pode levar para a runelay os servidores MCP que já usa.
+O r/code orienta Claude e Codex a consultar a runelay primeiro. Na primeira abertura, informe o seu workspace e aprove a conexão no navegador. Depois, dá para conectar ou trocar de conta em **runelay**, na barra lateral. Em **Configurações → Ferramentas**, você também pode levar para a runelay os servidores MCP que já usa.
 
 ## Da conversa à revisão
 
@@ -50,11 +50,21 @@ O r/code usa os agentes que você já instalou e as assinaturas que já tem.
 
 > O r/code é um fork **não oficial** do T3 Code. Não é afiliado, endossado nem mantido pela T3 Tools, Inc.
 
-## Rodar
+## Instalar
 
-O r/code ainda não tem instalador: ele roda a partir do código, e é usado no macOS.
+No macOS 13 ou mais novo, com Apple Silicon, cole no Terminal:
 
-Você precisa do Node na versão indicada em [`package.json`](./package.json), do [Vite+](https://viteplus.dev) (comando `vp`) e de pelo menos um agente conectado, como `claude auth login` ou `codex login`.
+```bash
+curl -fsSL https://rcode.runelay.com/install | sh
+```
+
+O comando baixa o r/code, confere o arquivo e instala em `/Applications`. Para atualizar, rode de novo. Você precisa de pelo menos um agente conectado, como `claude auth login` ou `codex login`.
+
+Os dados do app ficam em `~/.rbots/userdata`.
+
+## Rodar a partir do código
+
+Você precisa do Node na versão indicada em [`package.json`](./package.json) e do [Vite+](https://viteplus.dev) (comando `vp`).
 
 ```bash
 git clone https://github.com/runelay/r-code.git
@@ -64,6 +74,10 @@ vp run dev:desktop
 ```
 
 Para abrir no navegador, use `vp run dev` e o link de pareamento que aparece no terminal. Os dados de desenvolvimento ficam em `~/.rbots/dev`.
+
+## Publicar uma versão
+
+Uma tag como `v0.1.0` dispara o [`rcode-release.yml`](./.github/workflows/rcode-release.yml), que monta o DMG e cria a release no GitHub. O `rcode.runelay.com` ([`infra/download`](./infra/download)) entrega a release mais recente do GitHub; enquanto não houver uma pública, entrega a que está no bucket `rcode-releases`.
 
 ## Onde fica cada coisa
 

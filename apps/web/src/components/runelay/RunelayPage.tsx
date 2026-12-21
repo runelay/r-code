@@ -4,7 +4,6 @@ import {
   type RunelayCollection,
   type RunelayGraph,
   type RunelayItem,
-  type RunelayStatus,
 } from "@t3tools/contracts";
 import { T, useGT, useMessages } from "gt-react";
 import {
@@ -34,19 +33,16 @@ import { useAtomCommand } from "~/state/use-atom-command";
 import ChatMarkdown from "../ChatMarkdown";
 import { RunelayGlyph, RunelayLogo } from "../RunelayMark";
 import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
-import { SecretInput } from "../settings/SecretInput";
 import { SettingsTile, type SettingsTileTint } from "../settings/SettingsTile";
 import { Button } from "../ui/button";
-import { Input } from "../ui/input";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { Spinner } from "../ui/spinner";
 import { toastManager } from "../ui/toast";
 import { ConnectorIcon } from "./ConnectorIcon";
+import { RunelayConnect } from "./RunelayConnect";
 import { maskName, toggleHiddenNames, useHiddenNamesStore } from "./hiddenNamesStore";
 import { createMemoryGraph } from "./memoryGraph";
 
-const RUNELAY_SIGN_UP_URL =
-  "https://runelay.cloud/start?utm_source=rcode&utm_medium=app&utm_campaign=connect";
 const COLLECTIONS = ["memories", "skills", "connectors"] as const;
 
 const COLLECTION_TILES: Record<
@@ -135,6 +131,7 @@ function RunelayWorkspace({ environmentId }: { readonly environmentId: Environme
       <RunelayConnect
         environmentId={environmentId}
         status={status}
+        savedWorkspaceUrl={first.data.workspaceUrl}
         onConnected={() => {
           setChangingConnection(false);
           first.refresh();
@@ -776,20 +773,6 @@ function RunelayReader({
   );
 }
 
-function workspaceMcpUrl(value: string): string | null {
-  const trimmed = value.trim().replace(/\/+$/, "");
-  if (trimmed === "") return null;
-  const candidate = /^[a-z0-9-]+$/i.test(trimmed)
-    ? `https://${trimmed}.runelay.cloud`
-    : /^https?:\/\//i.test(trimmed)
-      ? trimmed
-      : `https://${trimmed}`;
-  if (!URL.canParse(candidate)) return null;
-  const url = new URL(candidate);
-  if (url.protocol !== "https:" && url.hostname !== "localhost") return null;
-  return `${url.origin}/v1/mcp`;
-}
-
 function RunelayUnreachable({
   retrying,
   onRetry,
@@ -818,131 +801,6 @@ function RunelayUnreachable({
           <T>Change connection</T>
         </Button>
       </div>
-    </div>
-  );
-}
-
-function RunelayConnect({
-  environmentId,
-  status,
-  onConnected,
-}: {
-  readonly environmentId: EnvironmentId;
-  readonly status: Exclude<RunelayStatus, "connected">;
-  readonly onConnected: () => void;
-}) {
-  const gt = useGT();
-  const m = useMessages();
-  const save = useAtomCommand(serverEnvironment.updateSettings, { reportFailure: false });
-  const [workspace, setWorkspace] = useState("");
-  const [apiKey, setApiKey] = useState("");
-  const [saving, setSaving] = useState(false);
-  const url = workspaceMcpUrl(workspace);
-  const connect = async () => {
-    if (url === null || apiKey.trim() === "") return;
-    setSaving(true);
-    const result = await save({
-      environmentId,
-      input: {
-        patch: {
-          mcpServers: {
-            [RUNELAY_MCP_SERVER_NAME]: {
-              enabled: true,
-              transport: {
-                type: "http",
-                url,
-                headers: [
-                  {
-                    name: "Authorization",
-                    value: `Bearer ${apiKey.trim().replace(/^Bearer\s+/i, "")}`,
-                    sensitive: true,
-                  },
-                ],
-              },
-            },
-          },
-        },
-      },
-    });
-    setSaving(false);
-    if (result._tag === "Failure") {
-      toastManager.add({
-        type: "error",
-        title: gt`Couldn't connect runelay`,
-        description: formatEnvironmentQueryError(result.cause, m),
-      });
-      return;
-    }
-    setApiKey("");
-    onConnected();
-  };
-  return (
-    <div className="flex min-h-0 flex-1 items-center justify-center scrollbar-gutter-both overflow-y-auto p-6">
-      <form
-        className="flex w-full max-w-sm flex-col items-center gap-5"
-        onSubmit={(event) => {
-          event.preventDefault();
-          void connect();
-        }}
-      >
-        <RunelayLogo className="size-14" />
-        <div className="text-center text-balance">
-          <h1 className="text-xl font-semibold">
-            <T>Connect runelay</T>
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {status === "unauthorized" ? (
-              <T>runelay refused the saved key. Enter a new one.</T>
-            ) : status === "unreachable" ? (
-              <T>Enter the workspace and key to replace the saved connection.</T>
-            ) : status === "disabled" ? (
-              <T>runelay is turned off. Connect it again to turn it on.</T>
-            ) : (
-              <T>Every agent gets your memories, skills and connected accounts.</T>
-            )}
-          </p>
-        </div>
-        <label className="flex w-full flex-col gap-1.5 text-sm font-medium">
-          <T>Workspace</T>
-          <Input
-            value={workspace}
-            placeholder="acme.runelay.cloud"
-            autoComplete="off"
-            spellCheck={false}
-            onChange={(event) => setWorkspace(event.currentTarget.value)}
-          />
-        </label>
-        <label className="flex w-full flex-col gap-1.5 text-sm font-medium">
-          <T>API key</T>
-          <SecretInput
-            value={apiKey}
-            placeholder={gt`Paste the key`}
-            onChange={(event) => setApiKey(event.currentTarget.value)}
-          />
-        </label>
-        <div className="flex w-full flex-col gap-2">
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={saving || url === null || apiKey.trim() === ""}
-          >
-            <T>Connect</T>
-          </Button>
-          {status === "unreachable" ? (
-            <Button type="button" variant="ghost" className="w-full" onClick={onConnected}>
-              <T>Try again</T>
-            </Button>
-          ) : null}
-        </div>
-        <a
-          href={RUNELAY_SIGN_UP_URL}
-          target="_blank"
-          rel="noreferrer noopener"
-          className="rounded-md text-sm text-muted-foreground outline-hidden transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-foreground/25"
-        >
-          <T>No account yet? Create one</T>
-        </a>
-      </form>
     </div>
   );
 }

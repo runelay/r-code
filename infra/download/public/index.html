@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>r/code</title>
+    <meta
+      name="description"
+      content="Claude Code, Codex e outros agentes num app só, com a memória da runelay. Para macOS."
+    />
+    <link rel="icon" href="/icon.png" />
+    <meta property="og:image" content="https://rcode.runelay.com/app.jpg" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="/icon.png" alt="" width="72" height="72" />
+        <h1>r/code</h1>
+        <p class="lead">
+          Claude Code e Codex no mesmo app, com as memórias, skills e conectores da
+          <a
+            href="https://runelay.cloud/start?utm_source=rcode&utm_medium=site&utm_campaign=download"
+            >runelay</a
+          >.
+        </p>
+      </header>
+      <section aria-label="Instalar">
+        <button type="button" id="copy" aria-label="Copiar comando de instalação">
+          <code>curl -fsSL https://rcode.runelay.com/install | sh</code>
+          <span id="state" role="status">Copiar</span>
+        </button>
+        <p class="note">Cole no Terminal. Precisa de macOS 13 ou mais novo e Apple Silicon.</p>
+      </section>
+      <img
+        class="shot"
+        src="/app.jpg"
+        alt="Janela do r/code com o grafo de memórias da runelay"
+        width="1800"
+        height="1125"
+      />
+      <footer>
+        O r/code é um fork não oficial do T3 Code. Não é afiliado, endossado nem mantido pela T3
+        Tools, Inc.
+      </footer>
+    </main>
+    <script src="/copy.js"></script>
+  </body>
+</html>

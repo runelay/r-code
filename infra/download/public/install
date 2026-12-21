@@ -1,0 +1,71 @@
+#!/bin/sh
+set -eu
+
+site="${RCODE_SITE:-https://rcode.runelay.com}"
+apps="${RCODE_APPS_DIR:-/Applications}"
+file="r-code-arm64.dmg"
+app="$apps/r-code.app"
+
+fail() {
+  echo "$1" >&2
+  exit 1
+}
+
+[ "$(uname -s)" = "Darwin" ] || fail "O r/code roda só no macOS por enquanto."
+
+version="$(sw_vers -productVersion)"
+[ "${version%%.*}" -ge 13 ] || fail "O r/code precisa do macOS 13 ou mais novo. Este Mac tem o $version."
+
+[ "$(sysctl -n hw.optional.arm64 2>/dev/null || echo 0)" = "1" ] ||
+  fail "O r/code precisa de um Mac com Apple Silicon (M1 ou mais novo)."
+
+tmp="$(mktemp -d)"
+mounted=""
+
+cleanup() {
+  if [ -n "$mounted" ]; then
+    hdiutil detach -quiet "$tmp/mnt" 2>/dev/null || hdiutil detach -quiet -force "$tmp/mnt" 2>/dev/null || true
+  fi
+  rm -rf "$tmp"
+}
+trap cleanup EXIT
+
+echo "Baixando o r/code..."
+curl -fL --progress-bar -o "$tmp/$file" "$site/download/$file"
+curl -fsSL -o "$tmp/$file.sha256" "$site/download/$file.sha256"
+
+expected="$(cut -d' ' -f1 <"$tmp/$file.sha256")"
+actual="$(shasum -a 256 "$tmp/$file" | cut -d' ' -f1)"
+[ "$expected" = "$actual" ] || fail "O download veio incompleto ou alterado. Rode o comando de novo."
+
+mkdir -p "$tmp/mnt"
+hdiutil attach -nobrowse -readonly -quiet -mountpoint "$tmp/mnt" "$tmp/$file"
+mounted=1
+[ -d "$tmp/mnt/r-code.app" ] || fail "Não achei o r/code dentro do arquivo baixado."
+
+if pgrep -x r-code >/dev/null 2>&1; then
+  echo "Fechando o r/code que está aberto..."
+  osascript -e 'quit app id "dev.runelay.rcode"' >/dev/null 2>&1 || true
+  i=0
+  while pgrep -x r-code >/dev/null 2>&1; do
+    [ "$i" -lt 30 ] || fail "O r/code ainda está aberto. Feche o app e rode o comando de novo."
+    sleep 0.5
+    i=$((i + 1))
+  done
+fi
+
+run=""
+if [ ! -w "$apps" ] || { [ -e "$app" ] && [ ! -w "$app" ]; }; then
+  run="sudo"
+fi
+
+echo "Instalando em $apps..."
+$run rm -rf "$app.new"
+$run ditto "$tmp/mnt/r-code.app" "$app.new"
+$run xattr -dr com.apple.quarantine "$app.new" 2>/dev/null || true
+$run rm -rf "$app"
+$run mv "$app.new" "$app"
+
+[ -n "${RCODE_NO_OPEN:-}" ] || open "$app"
+
+echo "Pronto, o r/code está instalado."
