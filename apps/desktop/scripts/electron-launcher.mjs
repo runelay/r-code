@@ -17,7 +17,7 @@ const APP_DISPLAY_NAME = "r/code";
 const APP_FILE_NAME = isDevelopment ? "rbots (Dev)" : "rbots";
 const APP_BUNDLE_ID = isDevelopment
   ? `dev.runelay.rbots.dev.${devBundleIdSuffix || "local"}`
-  : "dev.runelay.rbots";
+  : "dev.runelay.rcode";
 const APP_PROTOCOL_SCHEMES = isDevelopment ? ["rbots-dev"] : ["rbots"];
 const LAUNCHER_VERSION = 23;
 const developmentMacIconPngPath = NodePath.join(
