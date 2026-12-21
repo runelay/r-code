@@ -26,7 +26,7 @@ _A tela mostra uma seleção fictícia de contas e quantidades de ferramentas pa
 
 ## Como conectar a runelay
 
-O r/code orienta Claude e Codex a consultar a runelay primeiro. Na primeira abertura, informe o seu workspace e aprove a conexão no navegador. Depois, dá para conectar ou trocar de conta em **runelay**, na barra lateral. Em **Configurações → Ferramentas**, você também pode levar para a runelay os servidores MCP que já usa.
+O r/code orienta Claude e Codex a consultar a runelay primeiro. Na primeira abertura, entre com Google ou GitHub e confirme a conexão no navegador. Quem ainda não tem conta cria uma ali mesmo. Depois, dá para conectar ou trocar de conta em **runelay**, na barra lateral. Em **Configurações → Ferramentas**, você também pode levar para a runelay os servidores MCP que já usa.
 
 ## Da conversa à revisão
 

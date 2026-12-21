@@ -2,7 +2,6 @@ import {
   isRunelayPortable,
   RUNELAY_MCP_SERVER_NAME,
   runelayConnectorName,
-  runelayWorkspaceOrigin,
   type RunelayAddConnectorInput,
   type RunelayAddConnectorResult,
   type RunelayDocument,
@@ -33,11 +32,13 @@ const PAGE_SIZE = 50;
 const ADD_TIMEOUT = Duration.seconds(45);
 const ICON_TIMEOUT = Duration.seconds(4);
 const ICON_MAX_BYTES = 256 * 1024;
-const SIGN_IN_LIFETIME_MS = 6 * 60_000;
+const SIGN_IN_LIFETIME_MS = 11 * 60_000;
 const HOSTED_ICON = /^\/logos\/[\w./-]+\.(png|svg)$/;
 
+const RUNELAY_ORIGIN = process.env.RCODE_RUNELAY_ORIGIN ?? "https://runelay.cloud";
+const SIGN_IN_HEADERS = { accept: "application/json", "user-agent": "r-code" };
+
 interface PendingSignIn {
-  readonly origin: string;
   readonly pollToken: string;
   readonly deadline: number;
 }
@@ -51,6 +52,18 @@ type Reply = "unauthorized" | "unreachable" | { readonly data: unknown };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
+const isLocalHost = (hostname: string) =>
+  hostname === "localhost" || hostname.endsWith(".localhost");
+
+function workspaceOriginFrom(value: unknown): string | undefined {
+  if (typeof value !== "string" || !URL.canParse(value)) return undefined;
+  const workspace = new URL(value);
+  const runelay = new URL(RUNELAY_ORIGIN);
+  return workspace.protocol === runelay.protocol && workspace.host.endsWith(`.${runelay.host}`)
+    ? workspace.origin
+    : undefined;
+}
+
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
 function addressOf(config: unknown): string | undefined {
@@ -154,7 +167,7 @@ export const make = Effect.gen(function* () {
       if (!authorization) return "unauthorized";
       if (!URL.canParse(server.transport.url)) return "not-connected";
       const url = new URL(server.transport.url);
-      if (url.protocol !== "https:" && url.hostname !== "localhost") return "not-connected";
+      if (url.protocol !== "https:" && !isLocalHost(url.hostname)) return "not-connected";
       return { origin: url.origin, authorization };
     }),
     Effect.orElseSucceed(() => "unreachable" as const),
@@ -366,44 +379,53 @@ export const make = Effect.gen(function* () {
 
   const pendingSignIns = new Map<string, PendingSignIn>();
 
+  const signInPost = (url: string, body: unknown) =>
+    http
+      .execute(
+        HttpClientRequest.post(url, { headers: SIGN_IN_HEADERS }).pipe(
+          HttpClientRequest.bodyJsonUnsafe(body),
+        ),
+      )
+      .pipe(
+        Effect.flatMap((response) =>
+          response.json.pipe(
+            Effect.map((reply) => ({
+              status: response.status,
+              data: isRecord(reply) && isRecord(reply.data) ? reply.data : {},
+            })),
+          ),
+        ),
+        Effect.timeout(REQUEST_TIMEOUT),
+        Effect.orElseSucceed(() => undefined),
+      );
+
   const signInStart = Effect.fn("Runelay.signInStart")(function* (input: RunelaySignInStartInput) {
-    const origin = runelayWorkspaceOrigin(input.workspace);
-    if (origin === null) {
-      return { outcome: "unknown-workspace" } satisfies RunelaySignInStartResult;
-    }
     const now = yield* Clock.currentTimeMillis;
     for (const [code, pending] of pendingSignIns) {
       if (pending.deadline <= now) pendingSignIns.delete(code);
     }
-    return yield* http
-      .execute(
-        HttpClientRequest.post(`${origin}/v1/cli/auth`, {
-          headers: { accept: "application/json", "user-agent": "r-code" },
-        }).pipe(
-          HttpClientRequest.bodyJsonUnsafe({
-            device: `r/code ${NodeOS.hostname().replace(/\.local$/, "")}`.slice(0, 80),
-          }),
-        ),
-      )
-      .pipe(
-        Effect.flatMap((response): Effect.Effect<unknown, HttpClientError.HttpClientError> =>
-          response.status === 404 || response.status === 429
-            ? Effect.succeed(response.status)
-            : response.json,
-        ),
-        Effect.timeout(REQUEST_TIMEOUT),
-        Effect.map((body): RunelaySignInStartResult => {
-          if (body === 404) return { outcome: "unknown-workspace" };
-          if (body === 429) return { outcome: "busy" };
-          const data = isRecord(body) && isRecord(body.data) ? body.data : {};
-          const code = text(data.code);
-          const pollToken = text(data.pollToken);
-          if (code === "" || pollToken === "") return { outcome: "failed" };
-          pendingSignIns.set(code, { origin, pollToken, deadline: now + SIGN_IN_LIFETIME_MS });
-          return { outcome: "started", code, verificationUrl: `${origin}/cli/authorize` };
-        }),
-        Effect.orElseSucceed((): RunelaySignInStartResult => ({ outcome: "failed" })),
-      );
+    const reply = yield* signInPost(`${RUNELAY_ORIGIN}/v1/control/app/start`, {
+      device: `r/code ${NodeOS.hostname().replace(/\.local$/, "")}`.slice(0, 80),
+    });
+    if (reply?.status === 429) return { outcome: "busy" } satisfies RunelaySignInStartResult;
+    const code = text(reply?.data.code);
+    const pollToken = text(reply?.data.pollToken);
+    if (code === "" || pollToken === "") {
+      return { outcome: "failed" } satisfies RunelaySignInStartResult;
+    }
+    pendingSignIns.set(code, { pollToken, deadline: now + SIGN_IN_LIFETIME_MS });
+    const page = new URL("/connect", RUNELAY_ORIGIN);
+    page.searchParams.set("code", code);
+    if (input.provider === "email") page.searchParams.set("mode", "login");
+    else page.searchParams.set("provider", input.provider);
+    page.searchParams.set("utm_source", "rcode");
+    page.searchParams.set("utm_medium", "app");
+    page.searchParams.set("utm_campaign", "connect");
+    return {
+      outcome: "started",
+      code,
+      verificationUrl: page.href,
+    } satisfies RunelaySignInStartResult;
   });
 
   const signInPoll = Effect.fn("Runelay.signInPoll")(function* (input: RunelaySignInPollInput) {
@@ -412,28 +434,28 @@ export const make = Effect.gen(function* () {
       pendingSignIns.delete(input.code);
       return { outcome: "expired" } satisfies RunelaySignInPollResult;
     }
-    const body = yield* http
-      .execute(
-        HttpClientRequest.get(
-          `${pending.origin}/v1/cli/auth/${encodeURIComponent(pending.pollToken)}`,
-          { headers: { accept: "application/json", "user-agent": "r-code" } },
-        ),
-      )
-      .pipe(
-        Effect.flatMap((response) => response.json),
-        Effect.timeout(REQUEST_TIMEOUT),
-        Effect.orElseSucceed(() => undefined),
-      );
-    const data = isRecord(body) && isRecord(body.data) ? body.data : {};
-    if (data.status === "expired") {
+    const polled = yield* signInPost(`${RUNELAY_ORIGIN}/v1/control/app/poll`, {
+      pollToken: pending.pollToken,
+    });
+    if (polled?.data.status === "expired") {
       pendingSignIns.delete(input.code);
       return { outcome: "expired" } satisfies RunelaySignInPollResult;
     }
-    const apiKey = text(data.apiKey);
-    if (data.status !== "approved" || apiKey === "") {
+    if (polled?.data.status !== "approved") {
       return { outcome: "pending" } satisfies RunelaySignInPollResult;
     }
+    const origin = workspaceOriginFrom(polled.data.workspaceUrl);
+    if (origin === undefined) {
+      pendingSignIns.delete(input.code);
+      return { outcome: "failed" } satisfies RunelaySignInPollResult;
+    }
+    const exchanged = yield* signInPost(`${origin}/v1/cli/auth/exchange`, {
+      token: pending.pollToken,
+    });
+    if (exchanged === undefined) return { outcome: "pending" } satisfies RunelaySignInPollResult;
     pendingSignIns.delete(input.code);
+    const apiKey = text(exchanged.data.apiKey);
+    if (apiKey === "") return { outcome: "failed" } satisfies RunelaySignInPollResult;
     return yield* settings
       .updateSettings({
         mcpServers: {
@@ -441,7 +463,7 @@ export const make = Effect.gen(function* () {
             enabled: true,
             transport: {
               type: "http",
-              url: `${pending.origin}/v1/mcp`,
+              url: `${origin}/v1/mcp`,
               headers: [{ name: "Authorization", value: `Bearer ${apiKey}`, sensitive: true }],
             },
           },
