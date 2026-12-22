@@ -11,6 +11,7 @@ export const ENVIRONMENT_MACHINE_SYMBOLS = {
   laptop: "laptopcomputer",
   "mac-mini": "macmini",
   "mac-studio": "macstudio",
+  sandbox: "cube",
 } as const satisfies Record<EnvironmentMachineKind, AppSymbolName>;
 
 const ENVIRONMENT_MACHINE_KIND_LABELS: Record<EnvironmentMachineKind, string | Msg> = {
@@ -21,6 +22,7 @@ const ENVIRONMENT_MACHINE_KIND_LABELS: Record<EnvironmentMachineKind, string | M
   laptop: msg("Laptop"),
   "mac-mini": msg("Mini PC"),
   "mac-studio": msg("Workstation"),
+  sandbox: msg("Sandbox"),
 };
 
 export function EnvironmentMachineSymbol(props: {

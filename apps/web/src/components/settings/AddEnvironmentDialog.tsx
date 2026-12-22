@@ -1,6 +1,6 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
-import { ChevronsLeftRightEllipsisIcon, PlusIcon, TerminalIcon } from "lucide-react";
+import { BoxIcon, ChevronsLeftRightEllipsisIcon, PlusIcon, TerminalIcon } from "lucide-react";
 import { useAtomValue } from "@effect/atom-react";
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { T, useGT, useMessages, Var } from "gt-react";
@@ -75,8 +75,11 @@ const EMPTY_DISCOVERED_SSH_HOSTS: ReadonlyArray<DesktopDiscoveredSshHost> = [];
 const sshHostSuggestionValue = (target: DesktopDiscoveredSshHost) =>
   target.port === null ? target.alias : `[${target.alias}]:${target.port}`;
 
+export type AddEnvironmentMode = "sandbox" | "remote" | "ssh";
+
 export function AddEnvironmentDialog({
   open,
+  initialMode = "remote",
   prefill = null,
   routeTarget,
   error,
@@ -85,6 +88,7 @@ export function AddEnvironmentDialog({
   onErrorChange,
 }: {
   readonly open: boolean;
+  readonly initialMode?: AddEnvironmentMode;
   /** A machine the user chose elsewhere to pair with; they supply only the pairing code. */
   readonly prefill?: AddEnvironmentPrefill | null;
   readonly routeTarget: EnvironmentPresentation | null;
@@ -122,7 +126,7 @@ export function AddEnvironmentDialog({
     }
     return keys;
   })();
-  const [savedBackendMode, setSavedBackendMode] = useState<"remote" | "ssh">("remote");
+  const [savedBackendMode, setSavedBackendMode] = useState<AddEnvironmentMode>(initialMode);
   const [savedBackendHost, setSavedBackendHost] = useState(prefill?.host ?? "");
   const [savedBackendPairingCode, setSavedBackendPairingCode] = useState("");
   const [savedBackendSshHost, setSavedBackendSshHost] = useState("");
@@ -164,7 +168,7 @@ export function AddEnvironmentDialog({
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen) {
       savedBackendSessionRef.current += 1;
-      setSavedBackendMode("remote");
+      setSavedBackendMode(initialMode);
       setSavedBackendHost(prefill?.host ?? "");
       setSavedBackendPairingCode("");
       setSavedBackendSshHost("");
@@ -386,7 +390,7 @@ export function AddEnvironmentDialog({
     setSavedBackendHost(value);
   };
   const renderConnectionModeCard = (input: {
-    readonly mode: "remote" | "ssh";
+    readonly mode: AddEnvironmentMode;
     readonly title: string;
     readonly description: string;
     readonly icon?: ReactNode;
@@ -429,6 +433,23 @@ export function AddEnvironmentDialog({
       </button>
     );
   };
+
+  const renderSandboxSteps = () => (
+    <ol className="list-decimal space-y-1 ps-4 text-xs leading-relaxed text-muted-foreground">
+      <li>
+        <T>Start r/box on the machine that will run the agents. It needs Docker.</T>
+      </li>
+      <li>
+        <T>On that machine, run rbox pair and copy the link.</T>
+      </li>
+      <li>
+        <T>Paste the link below.</T>
+      </li>
+      <li>
+        <T>Sign in to the agents in Settings → Providers, with this sandbox selected.</T>
+      </li>
+    </ol>
+  );
 
   const renderRemoteFields = () => (
     <div className="space-y-3">
@@ -504,6 +525,7 @@ export function AddEnvironmentDialog({
   };
   const renderRemoteModeBody = () => (
     <div className="space-y-4">
+      {savedBackendMode === "sandbox" ? renderSandboxSteps() : null}
       {relayRouteOffer !== null ? (
         <div className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2">
           <p className="text-xs text-muted-foreground">
@@ -705,7 +727,20 @@ export function AddEnvironmentDialog({
         </DialogHeader>
         <DialogPanel>
           <div className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div
+              className={cn(
+                "grid gap-3",
+                routeTarget || prefill || !desktopBridge ? "sm:grid-cols-2" : "sm:grid-cols-3",
+              )}
+            >
+              {routeTarget || prefill
+                ? null
+                : renderConnectionModeCard({
+                    mode: "sandbox",
+                    title: gt`Sandbox`,
+                    description: gt`Isolated boxes on your own Mac, PC or server.`,
+                    icon: <BoxIcon aria-hidden className="size-4" />,
+                  })}
               {renderConnectionModeCard({
                 mode: "remote",
                 title: gt`Remote link`,

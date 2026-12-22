@@ -2280,10 +2280,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   // The pending Submit button follows the answer's own blockers, matching submitComposer.
   const primaryActionSendDisabledReason = activePendingProgress
     ? attachmentBlockReason
-    : sendDisabledReason;
-  const primaryActionEnvironmentUnavailable =
-    environmentUnavailable !== null ||
-    (!activePendingProgress && (noProviderAvailable || projectSelectionRequired));
+    : projectSelectionRequired
+      ? gt`Choose a project above to start a thread`
+      : providerCatalogPending
+        ? gt`Checking provider status`
+        : showProviderUnavailable
+          ? gt`Enable a provider in Settings to send a message`
+          : sendDisabledReason;
   const composerSuggestionsVisible = composerMenuOpen && !hiddenThread;
   const composerSuggestionListVisible = composerSuggestionsVisible && composerMenuItems.length > 0;
   const resolveActiveComposerTrigger = (): {
@@ -4937,7 +4940,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                       canInterrupt={false}
                       isSendBusy={isSendBusy}
                       sendDisabledReason={primaryActionSendDisabledReason}
-                      isEnvironmentUnavailable={primaryActionEnvironmentUnavailable}
+                      isEnvironmentUnavailable={environmentUnavailable !== null}
                       isPreparingWorktree={false}
                       hasSendableContent={false}
                       preserveComposerFocusOnPointerDown
@@ -5025,7 +5028,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     isSendBusy={isSendBusy}
                     isSendHeld={composerSendHeld}
                     sendDisabledReason={primaryActionSendDisabledReason}
-                    isEnvironmentUnavailable={primaryActionEnvironmentUnavailable}
+                    isEnvironmentUnavailable={environmentUnavailable !== null}
                     isPreparingWorktree={isPreparingWorktree}
                     hasSendableContent={hasMessageToSend}
                     canResume={showResumeAction}

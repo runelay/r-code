@@ -3007,41 +3007,25 @@ code {
   background: var(--background);
 }
 
-[data-chat-composer-context-slot] [data-slot="composer-context-strip"] {
-  padding-inline: 0;
+[data-chat-composer-context-slot] :is(button, [data-composer-context-control]) {
   color: var(--foreground);
 }
 
-[data-chat-composer-context-slot]
-  [data-slot="composer-context-strip"]
-  :is(button, button span, svg) {
-  color: var(--foreground);
-}
-
-[data-chat-composer-context-slot] .lucide-folder {
-  fill: currentColor;
-}
-
-[data-chat-composer-context-slot] [data-slot="composer-context-strip"] > * {
-  flex: 0 1 auto;
-  margin-inline-start: 0;
+[data-chat-composer-context-slot] [data-composer-label-motion] {
+  max-width: 11rem;
 }
 
 [data-chat-composer-footer]:has([data-chat-composer-context-slot]:not(:empty))
   [data-chat-composer-actions] {
+  flex: 1 1 auto;
+}
+
+[data-chat-composer-footer] [data-chat-composer-context-slot] {
   flex: 0 1 auto;
 }
 
-[data-chat-composer-context-slot] [data-composer-label-motion] {
-  max-width: 7.5rem;
-}
-
-[data-chat-composer-context-slot] [data-composer-shortcut="composer.host"] [data-composer-label] {
-  display: none;
-}
-
-[data-chat-composer-context-slot] [data-slot="separator"] {
-  display: none;
+[data-slot="composer-context-strip"] > * {
+  flex: 0 1 auto;
 }
 
 @layer base {

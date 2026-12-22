@@ -33,6 +33,7 @@ const MACHINE_SYMBOLS: Record<EnvironmentMachineKind, string> = {
   laptop: "laptopcomputer",
   "mac-mini": "macmini",
   "mac-studio": "macstudio",
+  sandbox: "cube",
 };
 
 // One object per shape, so a re-rendered row hands the native view the layout it already has.

@@ -157,7 +157,8 @@ import {
   LocalEnvironmentMcpUrlRow,
   SavedBackendListRow,
 } from "./SavedEnvironmentRows";
-import { AddEnvironmentDialog } from "./AddEnvironmentDialog";
+import { AddEnvironmentDialog, type AddEnvironmentMode } from "./AddEnvironmentDialog";
+import { SandboxSettings } from "./SandboxSettings";
 import {
   type ConnectDeviceRevokeRequest,
   RevokeConnectDeviceDialog,
@@ -378,6 +379,7 @@ function ConnectionsSettingsContent({
   >(null);
   const [isRevokingOtherDesktopClients, setIsRevokingOtherDesktopClients] = useState(false);
   const [addBackendDialogOpen, setAddBackendDialogOpen] = useState(false);
+  const [addMode, setAddMode] = useState<AddEnvironmentMode>("remote");
   const [routeTarget, setRouteTarget] = useState<EnvironmentPresentation | null>(null);
   const [savedBackendError, setSavedBackendError] = useState<string | null>(null);
   // Set by a read-only linked thread whose machine this client is about to pair with.
@@ -389,7 +391,14 @@ function ConnectionsSettingsContent({
     } else {
       setSavedBackendError(null);
       setAddPrefill(null);
+      setAddMode("remote");
     }
+  };
+  const openAddSandbox = () => {
+    setRouteTarget(null);
+    setSavedBackendError(null);
+    setAddMode("sandbox");
+    setAddBackendDialogOpen(true);
   };
   const openAddRoute = (target: EnvironmentPresentation) => {
     setRouteTarget(target);
@@ -1859,6 +1868,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
           <LocalEnvironmentSetting />
         </SettingsSection>
       ) : null}
+      <SandboxSettings environments={listedEnvironments} onConnect={openAddSandbox} />
       <SettingsSection
         {...searchableSetting("remote-environments")}
         title={gt`Environments`}
@@ -1888,7 +1898,8 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
             ) : null}
             {/* Actions on several machines at once, such as linking several, go here. */}
             <AddEnvironmentDialog
-              key={addPrefill?.environmentId ?? "any"}
+              key={addPrefill?.environmentId ?? addMode}
+              initialMode={addMode}
               open={addBackendDialogOpen || addPrefill !== null}
               prefill={addPrefill}
               routeTarget={routeTarget}
