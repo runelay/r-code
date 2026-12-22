@@ -1,6 +1,4 @@
 import { mergeProps } from "@base-ui/react/merge-props";
-import { WorkspaceTabHost } from "../workspaceTabHost";
-import { WorkspaceTabStrip } from "../WorkspaceTabStrip";
 import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
 import { useStableCallback } from "~/hooks/useStableCallback";
@@ -462,6 +460,8 @@ function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<t
       data-sidebar="trigger"
       data-slot="sidebar-trigger"
       aria-pressed={isOpen}
+      // A click leaves focus where it was; otherwise the next key press lights this button's ring.
+      onMouseDown={(event) => event.preventDefault()}
       onClick={(event) => {
         onClick?.(event);
         toggleSidebar();
@@ -779,23 +779,21 @@ function SidebarInput({ className, ...props }: Omit<InputProps, "unstyled" | "va
 }
 
 function SidebarInset({ className, children, ...props }: React.ComponentProps<"main">) {
-  const [tabHost, setTabHost] = React.useState<HTMLDivElement | null>(null);
   return (
     <main
       className={cn(
         "relative flex min-w-0 w-full flex-1 flex-col bg-(--app-shell)",
-        "md:p-2 md:pt-0 md:peer-data-[slot=sidebar]:ps-0",
+        "md:p-(--workspace-panel-gap) md:pt-(--workspace-panel-gap-top) md:peer-data-[slot=sidebar]:ps-0",
         className,
       )}
       data-slot="sidebar-inset"
       {...props}
     >
-      <WorkspaceTabStrip panelHostRef={setTabHost} />
       <div
-        className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background surface-grain [--workspace-titlebar-content-left:var(--workspace-gutter-start)] md:rounded-xl"
+        className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background surface-grain md:rounded-xl"
         data-slot="sidebar-inset-panel"
       >
-        <WorkspaceTabHost value={tabHost}>{children}</WorkspaceTabHost>
+        {children}
       </div>
     </main>
   );

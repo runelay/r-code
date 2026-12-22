@@ -1,12 +1,13 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
-import { ChevronsLeftRightEllipsisIcon, PlusIcon, TerminalIcon } from "lucide-react";
+import { BoxIcon, ChevronsLeftRightEllipsisIcon, PlusIcon, TerminalIcon } from "lucide-react";
 import { useAtomValue } from "@effect/atom-react";
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { T, useGT, useMessages, Var } from "gt-react";
 import {
   type DesktopDiscoveredSshHost,
   type DesktopSshEnvironmentTarget,
+  type SandboxSize,
 } from "@t3tools/contracts";
 import {
   RelayConnectionRegistration,
@@ -42,6 +43,7 @@ import {
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Alert, AlertDescription } from "../ui/alert";
 import { Button } from "../ui/button";
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { AnimatedHeight } from "../AnimatedHeight";
 import { environmentCatalog } from "~/connection/catalog";
 import {
@@ -66,6 +68,7 @@ import {
   parseRemotePairingFields,
   formatDesktopSshConnectionError,
 } from "./ConnectionsSettings.logic";
+import { useSandboxLending } from "./useSandboxLending";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 const SSH_PROTOCOL_NAME = "SSH";
@@ -75,8 +78,19 @@ const EMPTY_DISCOVERED_SSH_HOSTS: ReadonlyArray<DesktopDiscoveredSshHost> = [];
 const sshHostSuggestionValue = (target: DesktopDiscoveredSshHost) =>
   target.port === null ? target.alias : `[${target.alias}]:${target.port}`;
 
+const SANDBOX_SIZES = {
+  small: { cpus: 1, memoryMb: 2_048 },
+  medium: { cpus: 2, memoryMb: 4_096 },
+  large: { cpus: 4, memoryMb: 8_192 },
+} satisfies Record<string, SandboxSize>;
+type SandboxSizeId = keyof typeof SANDBOX_SIZES;
+const SANDBOX_SIZE_IDS = Object.keys(SANDBOX_SIZES) as SandboxSizeId[];
+
+export type AddEnvironmentMode = "sandbox" | "remote" | "ssh";
+
 export function AddEnvironmentDialog({
   open,
+  initialMode = "remote",
   prefill = null,
   routeTarget,
   error,
@@ -85,6 +99,7 @@ export function AddEnvironmentDialog({
   onErrorChange,
 }: {
   readonly open: boolean;
+  readonly initialMode?: AddEnvironmentMode;
   /** A machine the user chose elsewhere to pair with; they supply only the pairing code. */
   readonly prefill?: AddEnvironmentPrefill | null;
   readonly routeTarget: EnvironmentPresentation | null;
@@ -104,6 +119,7 @@ export function AddEnvironmentDialog({
   const registerEnvironment = useAtomCommand(environmentCatalog.register, {
     reportFailure: false,
   });
+  const lending = useSandboxLending();
   const relayDiscoveryState = useRelayEnvironmentDiscovery();
   const savedDesktopSshEnvironmentKeys = (() => {
     const keys = new Set<string>();
@@ -122,7 +138,7 @@ export function AddEnvironmentDialog({
     }
     return keys;
   })();
-  const [savedBackendMode, setSavedBackendMode] = useState<"remote" | "ssh">("remote");
+  const [savedBackendMode, setSavedBackendMode] = useState<AddEnvironmentMode>(initialMode);
   const [savedBackendHost, setSavedBackendHost] = useState(prefill?.host ?? "");
   const [savedBackendPairingCode, setSavedBackendPairingCode] = useState("");
   const [savedBackendSshHost, setSavedBackendSshHost] = useState("");
@@ -132,7 +148,9 @@ export function AddEnvironmentDialog({
   const highlightedSshHostRef = useRef<DesktopDiscoveredSshHost | undefined>(undefined);
   const [isAddingSavedBackend, setIsAddingSavedBackend] = useState(false);
   const savedBackendSessionRef = useRef(0);
-  const isSshDiscoveryActive = desktopBridge !== undefined && open && savedBackendMode === "ssh";
+  const [sandboxSizeId, setSandboxSizeId] = useState<SandboxSizeId>("medium");
+  const usesSsh = savedBackendMode === "ssh" || savedBackendMode === "sandbox";
+  const isSshDiscoveryActive = desktopBridge !== undefined && open && usesSsh;
   const desktopSshHosts = useEnvironmentQuery(
     isSshDiscoveryActive ? desktopSshHostsStateAtom : null,
     useMessages(),
@@ -147,6 +165,7 @@ export function AddEnvironmentDialog({
   const discoveredSshHosts = desktopSshHosts.data ?? EMPTY_DISCOVERED_SSH_HOSTS;
   const unsavedDiscoveredSshHosts = discoveredSshHosts.filter((target) => {
     const address = formatDesktopSshTarget(target);
+    if (savedBackendMode === "sandbox") return true;
     return (
       !savedDesktopSshEnvironmentKeys.has(target.alias) &&
       (target.source === "ssh-config" || !savedDesktopSshEnvironmentKeys.has(address))
@@ -164,7 +183,7 @@ export function AddEnvironmentDialog({
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen) {
       savedBackendSessionRef.current += 1;
-      setSavedBackendMode("remote");
+      setSavedBackendMode(initialMode);
       setSavedBackendHost(prefill?.host ?? "");
       setSavedBackendPairingCode("");
       setSavedBackendSshHost("");
@@ -173,7 +192,9 @@ export function AddEnvironmentDialog({
     }
     onOpenChange(nextOpen);
   };
-  const connectSavedBackendSshTarget = async (target: DesktopSshEnvironmentTarget) => {
+  const connectSavedBackendSshTarget = async (host: DesktopSshEnvironmentTarget) => {
+    const target =
+      savedBackendMode === "sandbox" ? { ...host, sandbox: SANDBOX_SIZES[sandboxSizeId] } : host;
     const session = savedBackendSessionRef.current;
     setIsAddingSavedBackend(true);
     onErrorChange(null);
@@ -187,6 +208,18 @@ export function AddEnvironmentDialog({
       if (session === savedBackendSessionRef.current && !isAtomCommandInterrupted(result)) {
         onErrorChange(formatDesktopSshConnectionError(squashAtomCommandFailure(result), m));
       }
+      setIsAddingSavedBackend(false);
+      return;
+    }
+
+    if (target.sandbox !== undefined) {
+      if (lending.available) void lending.start(result.value);
+      toastManager.add({
+        type: "success",
+        title: gt`Sandbox ready`,
+        description: gt`Choose it next to the machine when you start a chat.`,
+      });
+      if (session === savedBackendSessionRef.current) handleOpenChange(false);
       setIsAddingSavedBackend(false);
       return;
     }
@@ -207,7 +240,7 @@ export function AddEnvironmentDialog({
   };
 
   const handleAddSavedBackend = async () => {
-    if (savedBackendMode === "ssh") {
+    if (usesSsh) {
       let target: DesktopSshEnvironmentTarget;
       try {
         target = parseManualDesktopSshTarget(
@@ -386,7 +419,7 @@ export function AddEnvironmentDialog({
     setSavedBackendHost(value);
   };
   const renderConnectionModeCard = (input: {
-    readonly mode: "remote" | "ssh";
+    readonly mode: AddEnvironmentMode;
     readonly title: string;
     readonly description: string;
     readonly icon?: ReactNode;
@@ -429,6 +462,49 @@ export function AddEnvironmentDialog({
       </button>
     );
   };
+
+  const renderSandboxFields = () => (
+    <div className="space-y-4">
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        {desktopBridge ? (
+          <T>
+            Enter the SSH address of a machine with Docker. r/code prepares everything there, which
+            takes a few minutes the first time.
+          </T>
+        ) : (
+          <T>Open r/code on your computer to create a sandbox.</T>
+        )}
+      </p>
+      {desktopBridge ? (
+        <>
+          <div>
+            <span className="mb-1.5 block text-xs font-medium text-foreground">
+              <T>Size</T>
+            </span>
+            <Select
+              value={sandboxSizeId}
+              disabled={isAddingSavedBackend}
+              onValueChange={(value) => {
+                if (value) setSandboxSizeId(value);
+              }}
+            >
+              <SelectTrigger aria-label={gt`Sandbox size`}>
+                <SelectValue>{(id: SandboxSizeId) => sandboxSizeText(id)}</SelectValue>
+              </SelectTrigger>
+              <SelectPopup>
+                {SANDBOX_SIZE_IDS.map((id) => (
+                  <SelectItem key={id} value={id}>
+                    {sandboxSizeText(id)}
+                  </SelectItem>
+                ))}
+              </SelectPopup>
+            </Select>
+          </div>
+          {renderSshFields()}
+        </>
+      ) : null}
+    </div>
+  );
 
   const renderRemoteFields = () => (
     <div className="space-y-3">
@@ -532,6 +608,11 @@ export function AddEnvironmentDialog({
       </Button>
     </div>
   );
+  const sandboxSizeText = (id: SandboxSizeId) => {
+    const { cpus, memoryMb } = SANDBOX_SIZES[id];
+    const name = id === "small" ? gt`Small` : id === "medium" ? gt`Medium` : gt`Large`;
+    return gt`${{ name }} · ${{ cpus }} vCPU · ${{ memory: memoryMb / 1024 }} GB`;
+  };
   const renderSshFields = () => (
     <div className="space-y-4">
       <div className="space-y-3">
@@ -659,7 +740,15 @@ export function AddEnvironmentDialog({
           onClick={() => void handleAddSavedBackend()}
         >
           <PlusIcon className="size-3.5" />
-          {isAddingSavedBackend ? gt`Adding…` : routeTarget ? gt`Add route` : gt`Add environment`}
+          {isAddingSavedBackend
+            ? savedBackendMode === "sandbox"
+              ? gt`Preparing the sandbox…`
+              : gt`Adding…`
+            : routeTarget
+              ? gt`Add route`
+              : savedBackendMode === "sandbox"
+                ? gt`Create sandbox`
+                : gt`Add environment`}
         </Button>
       </div>
     </div>
@@ -705,7 +794,20 @@ export function AddEnvironmentDialog({
         </DialogHeader>
         <DialogPanel>
           <div className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div
+              className={cn(
+                "grid gap-3",
+                routeTarget || prefill || !desktopBridge ? "sm:grid-cols-2" : "sm:grid-cols-3",
+              )}
+            >
+              {routeTarget || prefill
+                ? null
+                : renderConnectionModeCard({
+                    mode: "sandbox",
+                    title: gt`Sandbox`,
+                    description: gt`An isolated space on a server of yours with Docker.`,
+                    icon: <BoxIcon aria-hidden className="size-4" />,
+                  })}
               {renderConnectionModeCard({
                 mode: "remote",
                 title: gt`Remote link`,
@@ -722,7 +824,11 @@ export function AddEnvironmentDialog({
                 : null}
             </div>
             <AnimatedHeight>
-              {savedBackendMode === "ssh" ? renderSshFields() : renderRemoteModeBody()}
+              {savedBackendMode === "sandbox"
+                ? renderSandboxFields()
+                : savedBackendMode === "ssh"
+                  ? renderSshFields()
+                  : renderRemoteModeBody()}
             </AnimatedHeight>
           </div>
         </DialogPanel>

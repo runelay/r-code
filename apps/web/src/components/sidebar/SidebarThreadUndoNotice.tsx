@@ -79,7 +79,7 @@ export function SidebarThreadUndoNotice() {
         // second line that overflow hides, instead of truncating mid-word. Browse mode
         // reads the button first; the live announcement carries the full sentence.
         className={cn(
-          "flex h-7 min-w-0 flex-1 flex-row-reverse flex-wrap items-baseline justify-end gap-x-1 overflow-hidden text-xs leading-6 whitespace-nowrap text-sidebar-muted-foreground transition-[height,opacity] duration-300 ease-drawer starting:h-0 starting:opacity-0 motion-reduce:transition-none",
+          "flex h-7 min-w-0 flex-1 flex-row-reverse flex-wrap items-center justify-end gap-x-1 overflow-hidden text-xs leading-6 whitespace-nowrap text-sidebar-muted-foreground transition-[height,opacity] duration-300 ease-drawer starting:h-0 starting:opacity-0 motion-reduce:transition-none",
           !summary && "h-0 opacity-0",
         )}
       >

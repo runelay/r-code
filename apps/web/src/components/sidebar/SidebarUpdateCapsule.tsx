@@ -9,6 +9,7 @@ import { environmentUpdateStatesAtom } from "~/state/server";
 import { useServerUpdate } from "../ServerUpdateAction";
 import { Button } from "../ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
+import { Spinner } from "../ui/spinner";
 import {
   describeUpdateCapsule,
   formatUpdateElapsed,
@@ -102,6 +103,8 @@ export function SidebarUpdateCapsule({
   const failed = machines.some(({ status }) => status === "failed");
   const settled = !hasActiveMachine && run.localVersion === null;
   const restartSeconds = restartSecondsLeft(run, now);
+  const showsSpinner =
+    run.phase === "installing" || (hasActiveMachine && local?.status !== "downloading");
   const compactCountdown = restartSeconds === null ? null : m(msg`${{ seconds: restartSeconds }}s`);
 
   const actionLabel =
@@ -180,7 +183,7 @@ export function SidebarUpdateCapsule({
               "rounded-full text-xs font-medium tabular-nums ring-1 ring-current/22 ring-inset",
           )}
         >
-          {compactCountdown ?? icon}
+          {compactCountdown ?? (showsSpinner ? <Spinner size="md" /> : icon)}
         </span>
       </div>
       <PopoverPopup side="top" align="end" padding="compact" width="sm">

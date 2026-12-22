@@ -14,6 +14,7 @@ import {
   getProviderUpdateSidebarPillView,
   type ProviderUpdateSidebarPillView,
 } from "../ProviderUpdateLaunchNotification.logic";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 // Matches the pill's `duration-180` class.
@@ -50,6 +51,7 @@ export function SidebarProviderUpdatePill() {
   const gt = useGT();
   const messages = useMessages();
   const navigate = useNavigate();
+  const hasUpdateButton = useMediaQuery("md");
   const [dismissedKeys, setDismissedKeys] = useState<ReadonlySet<string>>(() => new Set());
   const [renderedView, setRenderedView] = useState<ProviderUpdateSidebarPillView | null>(null);
   const [pendingView, setPendingView] = useState<ProviderUpdateSidebarPillView | null>(null);
@@ -151,7 +153,10 @@ export function SidebarProviderUpdatePill() {
     return () => window.clearTimeout(timeoutId);
   }, [dismissAfterVisibleMs, exitingKey, viewKey]);
 
-  if (!displayedView) {
+  if (
+    !displayedView ||
+    (hasUpdateButton && (displayedView.tone === "loading" || displayedView.tone === "success"))
+  ) {
     return null;
   }
 

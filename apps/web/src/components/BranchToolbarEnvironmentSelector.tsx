@@ -1,12 +1,13 @@
 import { ComposerSelectControl } from "./chat/ComposerControl";
 import { ComposerContextLabel } from "./ComposerContextLabel";
 import { useAtomValue } from "@effect/atom-react";
+import { cn, isMacPlatform } from "~/lib/utils";
 import { shortcutLabelForCommand } from "../keybindings";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import type { EnvironmentId } from "@t3tools/contracts";
-import { PlusIcon, ScaleIcon } from "lucide-react";
+import { CheckIcon, PlusIcon, ScaleIcon } from "lucide-react";
 import { Fragment, memo, useState } from "react";
-import { T, useGT } from "gt-react";
+import { T, useGT, useMessages } from "gt-react";
 
 import {
   handleHighlightedPinKeyDown,
@@ -15,7 +16,7 @@ import {
 } from "../hooks/useEnvironmentPin";
 import { useOrderWhileOpen } from "../hooks/useOrderWhileOpen";
 import { ADD_TO_MACHINE_LABEL_CLASS, type EnvironmentOption } from "./BranchToolbar.logic";
-import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
+import { ENVIRONMENT_MACHINE_KIND_LABELS, EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
 import { ProjectPinButton } from "./ProjectPinButton";
 import { useComposerMenuProps } from "./chat/composerEventScope";
 import {
@@ -37,7 +38,7 @@ interface BranchToolbarEnvironmentSelectorProps {
   environmentId: EnvironmentId;
   availableEnvironments: readonly EnvironmentOption[];
   onEnvironmentChange?: (environmentId: EnvironmentId) => void;
-  onAddToMachine?: (() => void) | undefined;
+  onAddToMachine?: ((environmentId: EnvironmentId | null) => void) | undefined;
 }
 
 // Action values cannot collide with server-minted environment IDs.
@@ -55,6 +56,7 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
   onAddToMachine,
 }: BranchToolbarEnvironmentSelectorProps) {
   const gt = useGT();
+  const m = useMessages();
   const [open, setOpen] = useState(false);
   const setEnvironmentPinned = useSetEnvironmentPinned();
   const composerFloatingLayerProps = useComposerMenuProps();
@@ -69,13 +71,21 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
   const activeEnvironment =
     availableEnvironments.find((env) => env.environmentId === environmentId) ?? null;
 
+  const shortLabel = (env: EnvironmentOption) => {
+    if (env.label.trim().toLowerCase() === "sandbox") return env.label;
+    if (env.machine === "sandbox") return gt`Sandbox · ${{ machine: env.label }}`;
+    if (!env.isPrimary || window.desktopBridge === undefined) return env.label;
+    return isMacPlatform(navigator.platform) ? gt`On this Mac` : gt`On this computer`;
+  };
+  const activeLabel = activeEnvironment === null ? undefined : shortLabel(activeEnvironment);
+
   const environmentItems = [
     ...(onAutoEnvironment
       ? [{ value: AUTO_VALUE, label: autoEnvironmentLabel ?? gt`Auto balance` }]
       : []),
     ...orderedEnvironments.map((env) => ({
       value: environmentValue(env.environmentId),
-      label: env.label,
+      label: shortLabel(env),
     })),
     ...(onAddToMachine ? [{ value: ADD_MACHINE_VALUE, label: gt`Add to another machine` }] : []),
   ];
@@ -93,8 +103,8 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
           className="size-3 shrink-0"
         />
         <ComposerContextLabel>
-          <span dir={activeEnvironment ? textDirection(activeEnvironment.label) : undefined}>
-            {activeEnvironment?.label ?? gt`Run on`}
+          <span dir={activeLabel ? textDirection(activeLabel) : undefined}>
+            {activeLabel ?? gt`Run on`}
           </span>
         </ComposerContextLabel>
       </span>
@@ -104,7 +114,7 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
     );
   }
 
-  const triggerLabel = autoEnvironmentLabel ?? activeEnvironment?.label;
+  const triggerLabel = autoEnvironmentLabel ?? activeLabel;
   return (
     <Select
       modal={false}
@@ -113,7 +123,7 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
       value={autoEnvironmentLabel ? AUTO_VALUE : environmentValue(environmentId)}
       onValueChange={(value) => {
         if (value === ADD_MACHINE_VALUE) {
-          onAddToMachine?.();
+          onAddToMachine?.(null);
         } else if (value === AUTO_VALUE) {
           onAutoEnvironment?.();
         } else if (value?.startsWith("env:")) {
@@ -199,16 +209,33 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
                     onEnvironmentChange === undefined && env.environmentId !== environmentId
                   }
                 >
-                  <span className="flex w-full min-w-0 items-center gap-1.5">
-                    <EnvironmentMachineIcon kind={env.machine} className="size-3 shrink-0" />
-                    <span className="min-w-0 flex-1 truncate" dir={textDirection(env.label)}>
-                      {env.label}
+                  <span className="flex w-full min-w-0 items-center gap-2.5 py-0.5">
+                    <EnvironmentMachineIcon kind={env.machine} className="size-4 shrink-0" />
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate" dir={textDirection(env.label)}>
+                        {env.label}
+                      </span>
+                      <span className="truncate text-xs text-muted-foreground">
+                        {env.machine === "sandbox"
+                          ? gt`Isolated sandbox`
+                          : env.isPrimary
+                            ? gt`Runs directly on this computer`
+                            : m(ENVIRONMENT_MACHINE_KIND_LABELS[env.machine])}
+                      </span>
                     </span>
                     <ProjectPinButton
                       name={env.label}
                       pinned={env.pinned === true}
                       shortcutLabel={pinShortcutLabel}
                       onToggle={() => setEnvironmentPinned(env.environmentId, !env.pinned)}
+                    />
+                    <CheckIcon
+                      aria-hidden="true"
+                      className={cn(
+                        "size-4 shrink-0",
+                        (autoEnvironmentLabel || env.environmentId !== environmentId) &&
+                          "invisible",
+                      )}
                     />
                   </span>
                 </SelectItem>

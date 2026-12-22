@@ -1,4 +1,3 @@
-import { useWorkspaceTabsStore } from "../workspaceTabsStore";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
@@ -260,24 +259,6 @@ describe("delete navigation", () => {
 });
 
 describe("settle and snooze Undo", () => {
-  it.each(["thread", "page"])("removes only the settled tab with %s active", async (activeKey) => {
-    const previous = useWorkspaceTabsStore.getState();
-    const page = { kind: "page", key: "page", path: "/runelay" } as const;
-    try {
-      useWorkspaceTabsStore.setState({
-        tabs: [{ kind: "thread", key: "thread", threadRef: target }, page],
-        activeKey,
-      });
-      await useThreadActions().settleThread(target);
-      expect(useWorkspaceTabsStore.getState()).toMatchObject({
-        tabs: [page],
-        activeKey: activeKey === "page" ? "page" : null,
-      });
-    } finally {
-      useWorkspaceTabsStore.setState(previous);
-    }
-  });
-
   it("re-pins and re-snoozes a thread that settling had cleared", async () => {
     const snoozedUntil = "2030-01-01T09:00:00.000Z";
     threadShell.pinnedAt = "2026-01-01T00:00:00.000Z";

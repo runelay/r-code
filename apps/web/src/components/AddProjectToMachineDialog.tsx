@@ -1,6 +1,4 @@
-import { pastedSecretReferenceFiles } from "@t3tools/client-runtime/secret-request";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import { useParams } from "@tanstack/react-router";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import {
   getAddProjectInitialQuery,
@@ -26,10 +24,9 @@ import { useId, useState } from "react";
 import { useMessages, T, useGT, Var, plural, part } from "gt-react";
 import { create } from "zustand";
 
-import { type DraftId, useComposerDraftStore } from "../composerDraftStore";
 import { useAddProjectTargets } from "../hooks/useAddProjectTargets";
-import { useNewThreadHandler } from "../hooks/useHandleNewThread";
 import { useLogicalProjectEnvironments } from "../hooks/useLogicalProjectEnvironments";
+import { useOpenProjectCopy } from "../hooks/useOpenProjectCopy";
 import {
   COPIED_FILES_MAX_COUNT,
   COPYABLE_FILE_MAX_BYTES,
@@ -37,7 +34,6 @@ import {
   isDefaultCopiedFile,
 } from "../lib/addProjectToMachine";
 import { formatBytes } from "../lib/formatBytes";
-import { seedDraftModelSelection } from "../lib/seedDraftModelSelection";
 import { newProjectId } from "../lib/utils";
 import { readProject, subscribeProject, useProject } from "../state/entities";
 import { useEnvironments } from "../state/environments";
@@ -106,8 +102,7 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
   const gt = useGT();
   const id = useId();
   const project = useProject(request.projectRef);
-  const handleNewThread = useNewThreadHandler();
-  const { draftId: routeDraftId } = useParams({ strict: false });
+  const openProjectCopy = useOpenProjectCopy();
   const { environments } = useEnvironments();
   const logicalEnvironments = useLogicalProjectEnvironments(project, false);
   const availableTargets = useAddProjectTargets(project, logicalEnvironments);
@@ -203,32 +198,6 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
     setSelected(next);
   };
 
-  // Lands the user on the new machine right away; its composer shows the clone
-  // and holds sends until it finishes. A draft open on the source project moves
-  // over with whatever was typed in it.
-  const openClonedProject = (targetRef: ScopedProjectRef) => {
-    const drafts = useComposerDraftStore.getState();
-    const draftId = routeDraftId as DraftId | undefined;
-    const draft = draftId ? drafts.getDraftSession(draftId) : null;
-    if (
-      draftId &&
-      draft &&
-      !draft.promotedTo &&
-      draft.environmentId === request.projectRef.environmentId &&
-      draft.projectId === request.projectRef.projectId &&
-      pastedSecretReferenceFiles(drafts.getComposerDraft(draftId)?.prompt ?? "").length === 0
-    ) {
-      drafts.setDraftThreadContext(draftId, {
-        projectRef: targetRef,
-        environmentSelection: "manual",
-        loadBalancedEnvironmentId: null,
-      });
-      seedDraftModelSelection(draftId, targetRef);
-      return;
-    }
-    void handleNewThread(targetRef);
-  };
-
   const submit = async () => {
     if (!project || !target || submitting) return;
     if (destinationPath.trim().length === 0) {
@@ -265,7 +234,7 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
         if (request.onReady) request.onReady(targetRef);
         else {
           silenceProjectCloneToasts(targetRef);
-          openClonedProject(targetRef);
+          openProjectCopy(request.projectRef, targetRef);
         }
       }
     } catch (cause) {

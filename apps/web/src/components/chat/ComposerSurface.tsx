@@ -25,7 +25,6 @@ function Shell({
         "has-data-[composer-banner-surface=attached]:before:hidden",
         // With a context row below, the card paints its own glass (see Host) so the row stays bare.
         "data-context-row:before:hidden",
-        "data-context-row:rounded-composer data-context-row:bg-(--app-shell) data-context-row:pb-1.5",
         className,
       )}
       {...props}
@@ -71,7 +70,7 @@ function ContextStrip({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="composer-context-strip"
       className={cn(
-        "group/composer-context relative flex w-full items-center gap-2 overflow-x-clip px-3 text-muted-foreground",
+        "group/composer-context relative flex w-full items-center gap-2 overflow-x-clip px-2 pt-2 text-muted-foreground",
         className,
       )}
       {...props}

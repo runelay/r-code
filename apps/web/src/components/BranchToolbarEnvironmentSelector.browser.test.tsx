@@ -123,7 +123,7 @@ it("pins from an open selector without selecting or jumping rows, then reorders 
     page
       .getByRole("option")
       .elements()
-      .map((element) => element.textContent?.trim());
+      .map((element) => element.querySelector("[dir]")?.textContent?.trim());
 
   await expect.poll(optionLabels).toEqual(["VPS", "This machine", "Studio"]);
   expect(document.querySelectorAll('[data-slot="select-separator"]')).toHaveLength(1);

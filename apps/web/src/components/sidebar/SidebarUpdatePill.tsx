@@ -15,6 +15,7 @@ import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { cn } from "../../lib/utils";
 import { ensureLocalApi } from "../../localApi";
 import { useDesktopUpdateState } from "../../state/desktopUpdate";
+import { primaryServerProvidersIgnoringCheckedAtAtom } from "../../state/server";
 import { usePrimaryManagedPolicy } from "../../state/managedPolicy";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import {
@@ -33,6 +34,7 @@ import {
   shouldShowArm64IntelBuildWarning,
 } from "../desktopUpdate.logic";
 import { showDesktopUpdateDownloadedToast } from "../desktopUpdate.toast";
+import { getProviderUpdateSidebarPillView } from "../ProviderUpdateLaunchNotification.logic";
 import { providerUpdateCheckFailedAtom, useCheckProviderUpdates } from "../ProviderUpdatesAction";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import { Button } from "../ui/button";
@@ -44,6 +46,7 @@ import {
   PopoverTrigger,
 } from "../ui/popover";
 import { SidebarMenuItem } from "../ui/sidebar";
+import { Spinner } from "../ui/spinner";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import {
   DesktopUpdateStatusIcon,
@@ -333,6 +336,13 @@ function SidebarUpdateControl() {
     (localUpdateVersion !== null &&
       !isDownloading &&
       everything.rows.some((row) => row.skipped !== null));
+  const providerView = getProviderUpdateSidebarPillView(
+    useAtomValue(primaryServerProvidersIgnoringCheckedAtAtom),
+    undefined,
+    messages,
+  );
+  const providerProgress =
+    providerView?.tone === "loading" && !isDownloading ? providerView.description : null;
   const run = useUpdateEverythingRun();
   const isRunningEverything = run !== null;
   const showCheckIcon = shouldShowDesktopUpdateCheckIcon({
@@ -340,18 +350,19 @@ function SidebarUpdateControl() {
     isChecking: updateStatus === "checking" || isCheckingProviders,
     prefersReducedMotion,
   });
-  const { iconStatus, showUpdateDetails, showUpdateIconState } = resolveSidebarUpdatePresentation({
+  const { iconStatus, showUpdateDetails, ...presentation } = resolveSidebarUpdatePresentation({
     action,
     showsEverything: runsEverything,
     run,
     isDownloading,
     showCheckIcon,
   });
+  const showUpdateIconState = presentation.showUpdateIconState || providerProgress !== null;
   const idleTooltip =
-    !showUpdateDetails && !showCheckIcon
+    !showUpdateDetails && !showCheckIcon && providerProgress === null
       ? getDesktopUpdateIdleTooltip(state, updatesDenial, messages)
       : null;
-  const tooltip = runsEverything
+  const updateTooltip = runsEverything
     ? everything.summary
     : showUpdateDetails
       ? state
@@ -360,6 +371,7 @@ function SidebarUpdateControl() {
       : showCheckIcon
         ? gt`Checking for updates…`
         : (idleTooltip?.title ?? gt`Check for updates`);
+  const tooltip = providerProgress ?? updateTooltip;
   const disabled = showCheckIcon
     ? true
     : runsEverything
@@ -367,9 +379,12 @@ function SidebarUpdateControl() {
       : showUpdateDetails
         ? isDesktopUpdateButtonDisabled(state)
         : !canCheckForUpdate(state);
-  const isInteractionDisabled = disabled || isActionPending || isRunningEverything;
+  const isInteractionDisabled =
+    disabled || isActionPending || isRunningEverything || providerProgress !== null;
   const showReleaseNotesPopover =
-    !isRunningEverything && shouldUseSidebarUpdateReleaseNotesPopover(showUpdateDetails, state);
+    !isRunningEverything &&
+    providerProgress === null &&
+    shouldUseSidebarUpdateReleaseNotesPopover(showUpdateDetails, state);
 
   const [releaseNotesOpen, setReleaseNotesOpen] = useState(false);
   const [releaseNotesTriggerFocusVisible, setReleaseNotesTriggerFocusVisible] = useState(false);
@@ -519,16 +534,19 @@ function SidebarUpdateControl() {
     getDesktopUpdateDisabledReason(state, updatesDenial, messages) === null;
 
   let control: ReactNode = null;
-  if (canRetryUpdateCheck || showUpdateDetails || showCheckIcon) {
-    const statusIcon = (
-      <DesktopUpdateStatusIcon
-        key={showCheckIcon ? checkAnimationKey : iconStatus}
-        downloadPercent={state?.downloadPercent ?? null}
-        isCheckAnimating={showCheckIcon && !prefersReducedMotion}
-        onCheckAnimationIteration={handleCheckAnimationIteration}
-        status={iconStatus}
-      />
-    );
+  if (canRetryUpdateCheck || showUpdateDetails || showCheckIcon || providerProgress !== null) {
+    const statusIcon =
+      providerProgress !== null ? (
+        <Spinner size="md" />
+      ) : (
+        <DesktopUpdateStatusIcon
+          key={showCheckIcon ? checkAnimationKey : iconStatus}
+          downloadPercent={state?.downloadPercent ?? null}
+          isCheckAnimating={showCheckIcon && !prefersReducedMotion}
+          onCheckAnimationIteration={handleCheckAnimationIteration}
+          status={iconStatus}
+        />
+      );
 
     if (run !== null) {
       const local: UpdateRunLocalState =
@@ -662,7 +680,7 @@ function SidebarUpdateControl() {
                 <TooltipPopup
                   align="center"
                   side="top"
-                  variant={showUpdateDetails ? "glass" : "default"}
+                  variant={showUpdateIconState ? "glass" : "default"}
                 >
                   {idleTooltip?.detail ? (
                     <div className="text-left">

@@ -119,6 +119,9 @@ import * as McpClientOAuth from "./mcp/McpClientOAuth.ts";
 import * as McpGateway from "./mcp/McpGateway.ts";
 import * as AgentMcpServers from "./mcp/AgentMcpServers.ts";
 import * as Runelay from "./runelay/Runelay.ts";
+import * as SandboxLending from "./sandbox/SandboxLending.ts";
+import * as SandboxProjects from "./sandbox/SandboxProjects.ts";
+import * as SandboxSignIns from "./sandbox/SandboxSignIns.ts";
 import * as McpServerIcons from "./mcp/McpServerIcons.ts";
 import * as McpSignInNotices from "./mcp/McpSignInNotices.ts";
 import * as McpGatewayHttp from "./mcp/McpGatewayHttp.ts";
@@ -969,6 +972,8 @@ const layerMakeRoutes = Layer.mergeAll(
     DeviceHubProxy.layer,
     ServerBrowserStream.routeLayer,
     PreviewTunnel.routeLayer,
+    SandboxProjects.routeLayer,
+    SandboxSignIns.routeLayer,
     ServerHttp.layerStaticAndDevRoute,
     Ws.layer,
   ),
@@ -1418,7 +1423,15 @@ const layerMakeServer = Layer.unwrap(
         ),
       ),
       Layer.provideMerge(
-        Layer.merge(AgentMcpServers.layer, Runelay.layer).pipe(Layer.provide(layerServerSettings)),
+        Layer.mergeAll(
+          AgentMcpServers.layer,
+          Runelay.layer,
+          SandboxLending.layer.pipe(
+            Layer.provide(Layer.merge(ServerSecretStore.layer, ProcessRunner.layer)),
+          ),
+          SandboxProjects.layer.pipe(Layer.provide(ProcessRunner.layer)),
+          SandboxSignIns.layer.pipe(Layer.provide(ServerSecretStore.layer)),
+        ).pipe(Layer.provide(layerServerSettings)),
       ),
       Layer.provideMerge(McpServerIcons.layer),
       Layer.provideMerge(McpSessionRegistry.layer.pipe(Layer.provide(layerServerEnvironment))),

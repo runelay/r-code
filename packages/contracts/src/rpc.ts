@@ -62,6 +62,20 @@ import {
   RunelayListInput,
   RunelayReadInput,
 } from "./runelay.ts";
+import {
+  SandboxLendingGrant,
+  SandboxLendingRemoveInput,
+  SandboxLendingRemoveResult,
+  SandboxLendingSetInput,
+  SandboxLendingSetResult,
+  SandboxLoanList,
+} from "./sandboxLending.ts";
+import {
+  SandboxProjectReceiveInput,
+  SandboxProjectReceiveResult,
+  SandboxProjectSendEvent,
+  SandboxProjectSendInput,
+} from "./sandboxProject.ts";
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
 import * as RpcMiddleware from "effect/rpc/RpcMiddleware";
@@ -668,6 +682,12 @@ export const WS_METHODS = {
   runelayAddConnector: "runelay.addConnector",
   runelaySignInStart: "runelay.signInStart",
   runelaySignInPoll: "runelay.signInPoll",
+  sandboxLendingGrant: "sandbox.lending.grant",
+  sandboxLendingList: "sandbox.lending.list",
+  sandboxLendingSet: "sandbox.lending.set",
+  sandboxLendingRemove: "sandbox.lending.remove",
+  sandboxProjectReceive: "sandbox.project.receive",
+  sandboxProjectSend: "sandbox.project.send",
   serverGetProviderRuntimeModeLimits: "server.getProviderRuntimeModeLimits",
   serverUpdateProvider: "server.updateProvider",
   serverUpdateServer: "server.updateServer",
@@ -1053,6 +1073,43 @@ const WsToolsAgentMcpServersRpc = Rpc.make(WS_METHODS.toolsAgentMcpServers, {
   payload: Schema.Struct({}),
   success: AgentMcpServers,
   error: EnvironmentAuthorizationError,
+});
+
+const WsSandboxLendingGrantRpc = Rpc.make(WS_METHODS.sandboxLendingGrant, {
+  payload: Schema.Struct({}),
+  success: SandboxLendingGrant,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsSandboxLendingListRpc = Rpc.make(WS_METHODS.sandboxLendingList, {
+  payload: Schema.Struct({}),
+  success: SandboxLoanList,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsSandboxLendingSetRpc = Rpc.make(WS_METHODS.sandboxLendingSet, {
+  payload: SandboxLendingSetInput,
+  success: SandboxLendingSetResult,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsSandboxLendingRemoveRpc = Rpc.make(WS_METHODS.sandboxLendingRemove, {
+  payload: SandboxLendingRemoveInput,
+  success: SandboxLendingRemoveResult,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsSandboxProjectReceiveRpc = Rpc.make(WS_METHODS.sandboxProjectReceive, {
+  payload: SandboxProjectReceiveInput,
+  success: SandboxProjectReceiveResult,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsSandboxProjectSendRpc = Rpc.make(WS_METHODS.sandboxProjectSend, {
+  payload: SandboxProjectSendInput,
+  success: SandboxProjectSendEvent,
+  error: EnvironmentAuthorizationError,
+  stream: true,
 });
 
 const WsRunelayListRpc = Rpc.make(WS_METHODS.runelayList, {
@@ -2859,6 +2916,12 @@ export const WsRpcGroup = RpcGroup.make(
   WsRunelayAddConnectorRpc,
   WsRunelaySignInStartRpc,
   WsRunelaySignInPollRpc,
+  WsSandboxLendingGrantRpc,
+  WsSandboxLendingListRpc,
+  WsSandboxLendingSetRpc,
+  WsSandboxLendingRemoveRpc,
+  WsSandboxProjectReceiveRpc,
+  WsSandboxProjectSendRpc,
   WsServerUpdateProviderRpc,
   WsProviderConsumeResetCreditRpc,
   WsProviderAuthStartRpc,

@@ -17,6 +17,7 @@ import {
   ServerSelfUpdateError,
   applyWorkflowRunsUpdate,
   type ServerSelfUpdateProgressEvent,
+  type SandboxProjectSendInput,
   type ServerSelfUpdateResult,
   resolveProviderInstanceEnabled,
   shouldRecommendDatabaseCompaction,
@@ -47,6 +48,7 @@ import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
 
 import {
   createAtomCommandScheduler,
+  createEnvironmentCommand,
   createEnvironmentRpcCommand,
   createEnvironmentQueryAtomFamily,
   createEnvironmentRpcQueryAtomFamily,
@@ -73,6 +75,7 @@ import {
   requestGuarded,
   requestInSession,
   runStream,
+  runStreamGuarded,
   runStreamInSession,
   subscribe,
   subscribeDynamicWithSession,
@@ -1551,6 +1554,45 @@ export function createServerEnvironmentAtoms<R, E>(
     agentMcpServers: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:server:agent-mcp-servers",
       tag: WS_METHODS.toolsAgentMcpServers,
+    }),
+    sandboxLendingList: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:sandbox-lending-list",
+      tag: WS_METHODS.sandboxLendingList,
+      refreshIntervalMs: 30_000,
+    }),
+    sandboxLendingGrant: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:sandbox-lending-grant",
+      tag: WS_METHODS.sandboxLendingGrant,
+    }),
+    sandboxLendingSet: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:sandbox-lending-set",
+      tag: WS_METHODS.sandboxLendingSet,
+    }),
+    sandboxLendingRemove: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:sandbox-lending-remove",
+      tag: WS_METHODS.sandboxLendingRemove,
+    }),
+    sandboxProjectReceive: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:sandbox-project-receive",
+      tag: WS_METHODS.sandboxProjectReceive,
+    }),
+    sandboxProjectSend: createEnvironmentCommand(runtime, {
+      label: "environment-data:server:sandbox-project-send",
+      execute: ({
+        onProgress,
+        ...input
+      }: SandboxProjectSendInput & {
+        readonly onProgress: (sentBytes: number, totalBytes: number) => void;
+      }) =>
+        runStreamGuarded(WS_METHODS.sandboxProjectSend, input).pipe(
+          Stream.tap((event) =>
+            Effect.sync(() => {
+              if (event.type === "progress") onProgress(event.sentBytes, event.totalBytes);
+            }),
+          ),
+          Stream.runLast,
+          Effect.map(Option.getOrNull),
+        ),
     }),
     runelayList: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:server:runelay-list",
