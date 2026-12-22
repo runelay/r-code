@@ -62,6 +62,14 @@ import {
   RunelayListInput,
   RunelayReadInput,
 } from "./runelay.ts";
+import {
+  SandboxLendingGrant,
+  SandboxLendingRemoveInput,
+  SandboxLendingRemoveResult,
+  SandboxLendingSetInput,
+  SandboxLendingSetResult,
+  SandboxLoanList,
+} from "./sandboxLending.ts";
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
 import * as RpcMiddleware from "effect/rpc/RpcMiddleware";
@@ -668,6 +676,10 @@ export const WS_METHODS = {
   runelayAddConnector: "runelay.addConnector",
   runelaySignInStart: "runelay.signInStart",
   runelaySignInPoll: "runelay.signInPoll",
+  sandboxLendingGrant: "sandbox.lending.grant",
+  sandboxLendingList: "sandbox.lending.list",
+  sandboxLendingSet: "sandbox.lending.set",
+  sandboxLendingRemove: "sandbox.lending.remove",
   serverGetProviderRuntimeModeLimits: "server.getProviderRuntimeModeLimits",
   serverUpdateProvider: "server.updateProvider",
   serverUpdateServer: "server.updateServer",
@@ -1052,6 +1064,30 @@ const WsToolsListRpc = Rpc.make(WS_METHODS.toolsList, {
 const WsToolsAgentMcpServersRpc = Rpc.make(WS_METHODS.toolsAgentMcpServers, {
   payload: Schema.Struct({}),
   success: AgentMcpServers,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsSandboxLendingGrantRpc = Rpc.make(WS_METHODS.sandboxLendingGrant, {
+  payload: Schema.Struct({}),
+  success: SandboxLendingGrant,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsSandboxLendingListRpc = Rpc.make(WS_METHODS.sandboxLendingList, {
+  payload: Schema.Struct({}),
+  success: SandboxLoanList,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsSandboxLendingSetRpc = Rpc.make(WS_METHODS.sandboxLendingSet, {
+  payload: SandboxLendingSetInput,
+  success: SandboxLendingSetResult,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsSandboxLendingRemoveRpc = Rpc.make(WS_METHODS.sandboxLendingRemove, {
+  payload: SandboxLendingRemoveInput,
+  success: SandboxLendingRemoveResult,
   error: EnvironmentAuthorizationError,
 });
 
@@ -2859,6 +2895,10 @@ export const WsRpcGroup = RpcGroup.make(
   WsRunelayAddConnectorRpc,
   WsRunelaySignInStartRpc,
   WsRunelaySignInPollRpc,
+  WsSandboxLendingGrantRpc,
+  WsSandboxLendingListRpc,
+  WsSandboxLendingSetRpc,
+  WsSandboxLendingRemoveRpc,
   WsServerUpdateProviderRpc,
   WsProviderConsumeResetCreditRpc,
   WsProviderAuthStartRpc,

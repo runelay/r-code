@@ -66,6 +66,7 @@ import {
   parseRemotePairingFields,
   formatDesktopSshConnectionError,
 } from "./ConnectionsSettings.logic";
+import { useSandboxLending } from "./useSandboxLending";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 const SSH_PROTOCOL_NAME = "SSH";
@@ -108,6 +109,7 @@ export function AddEnvironmentDialog({
   const registerEnvironment = useAtomCommand(environmentCatalog.register, {
     reportFailure: false,
   });
+  const lending = useSandboxLending();
   const relayDiscoveryState = useRelayEnvironmentDiscovery();
   const savedDesktopSshEnvironmentKeys = (() => {
     const keys = new Set<string>();
@@ -285,6 +287,9 @@ export function AddEnvironmentDialog({
       return;
     }
 
+    if (savedBackendMode === "sandbox" && lending.available) {
+      void lending.start({ environmentId: result.value, url: remotePairingInput.host });
+    }
     if (session !== savedBackendSessionRef.current) {
       setIsAddingSavedBackend(false);
       return;
@@ -446,7 +451,7 @@ export function AddEnvironmentDialog({
         <T>Paste the link below.</T>
       </li>
       <li>
-        <T>Sign in to the agents in Settings → Providers, with this sandbox selected.</T>
+        <T>The agents there use the accounts already signed in on this computer.</T>
       </li>
     </ol>
   );

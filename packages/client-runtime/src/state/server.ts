@@ -1552,6 +1552,23 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:agent-mcp-servers",
       tag: WS_METHODS.toolsAgentMcpServers,
     }),
+    sandboxLendingList: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:sandbox-lending-list",
+      tag: WS_METHODS.sandboxLendingList,
+      refreshIntervalMs: 30_000,
+    }),
+    sandboxLendingGrant: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:sandbox-lending-grant",
+      tag: WS_METHODS.sandboxLendingGrant,
+    }),
+    sandboxLendingSet: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:sandbox-lending-set",
+      tag: WS_METHODS.sandboxLendingSet,
+    }),
+    sandboxLendingRemove: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:sandbox-lending-remove",
+      tag: WS_METHODS.sandboxLendingRemove,
+    }),
     runelayList: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:server:runelay-list",
       tag: WS_METHODS.runelayList,

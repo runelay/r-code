@@ -17,6 +17,7 @@ import * as NodeHttpServerRequest from "@effect/platform-node/NodeHttpServerRequ
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as AgentMcpServers from "./mcp/AgentMcpServers.ts";
 import * as Runelay from "./runelay/Runelay.ts";
+import * as SandboxLending from "./sandbox/SandboxLending.ts";
 import { listAgentTools } from "./mcp/resolveAgentTools.ts";
 import * as Orchestrator from "./orchestration-v2/Orchestrator.ts";
 import { CanRememberProjectApproval } from "./orchestration-v2/CommandPolicy.ts";
@@ -3401,6 +3402,7 @@ const layerWsRpc = (
         const mcpSignIn = yield* McpSignIn.McpSignIn;
         const agentMcpServers = yield* AgentMcpServers.AgentMcpServers;
         const runelay = yield* Runelay.Runelay;
+        const sandboxLending = yield* SandboxLending.SandboxLending;
         const analytics = yield* AnalyticsService.AnalyticsService;
         const originProps = clientAnalyticsProps;
         const threadLaunch = yield* ThreadLaunchService.ThreadLaunchService;
@@ -4235,6 +4237,10 @@ const layerWsRpc = (
               Effect.andThen(peerLinkRequests.answer(input)),
             ),
           [WS_METHODS.toolsAgentMcpServers]: () => agentMcpServers.list,
+          [WS_METHODS.sandboxLendingGrant]: () => Effect.succeed({ token: null }),
+          [WS_METHODS.sandboxLendingList]: () => sandboxLending.list,
+          [WS_METHODS.sandboxLendingSet]: (input) => sandboxLending.set(input),
+          [WS_METHODS.sandboxLendingRemove]: (input) => sandboxLending.remove(input),
           [WS_METHODS.runelayList]: (input) => runelay.list(input),
           [WS_METHODS.runelayRead]: (input) => runelay.read(input),
           [WS_METHODS.runelayGraph]: () => runelay.graph,

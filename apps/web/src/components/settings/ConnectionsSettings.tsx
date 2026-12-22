@@ -159,6 +159,7 @@ import {
 } from "./SavedEnvironmentRows";
 import { AddEnvironmentDialog, type AddEnvironmentMode } from "./AddEnvironmentDialog";
 import { SandboxSettings } from "./SandboxSettings";
+import { useSandboxLending } from "./useSandboxLending";
 import {
   type ConnectDeviceRevokeRequest,
   RevokeConnectDeviceDialog,
@@ -288,6 +289,7 @@ function ConnectionsSettingsContent({
   const { environments } = useEnvironments();
   const primaryEnvironment = usePrimaryEnvironment();
   const peerLinkHosts = usePeerLinkHosts();
+  const lending = useSandboxLending();
   const removeEnvironment = useAtomCommand(environmentCatalog.remove, { reportFailure: false });
   const setEnvironmentEnabled = useAtomCommand(environmentCatalog.setEnabled, {
     reportFailure: false,
@@ -779,6 +781,7 @@ function ConnectionsSettingsContent({
     const environmentId = environment.environmentId;
     setRemovingSavedEnvironmentId(environmentId);
     setSavedBackendError(null);
+    if (lending.loanOf(environmentId)) await lending.stop(environmentId);
     const result = await removeEnvironment(environmentId);
     setRemovingSavedEnvironmentId(null);
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
