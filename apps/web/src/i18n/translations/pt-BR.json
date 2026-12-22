@@ -18260,7 +18260,7 @@
   "b03d1c791f8f4ac3": "O sandbox recusou o acesso. Desligue e ligue de novo.",
   "15c30b9b927c5258": "Continue usando o r/code neste computador e rode os agentes isolados, num servidor seu com Docker.",
   "9b923a1659b32528": "Usar as contas deste computador",
-  "f03ed31b7f80fd8c": "Os agentes do sandbox usam as contas do Claude e do Codex conectadas aqui.",
+  "2a55d98ba4e5fea6": "Os agentes do sandbox usam as contas do Claude, do Codex e da runelay conectadas aqui.",
   "518173459abbb666": "Conta do Claude",
   "3a4f3fbe0c356c62": "Usar o GitHub deste computador",
   "200ed6608a17533c": "Os agentes do sandbox podem ler seus repositórios privados e enviar código. Esse acesso não vence sozinho: desligar remove do sandbox.",

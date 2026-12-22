@@ -36,6 +36,7 @@ import {
   mergeClaudeProcessEnvironment,
   resolveClaudeHomePath,
 } from "../provider/Drivers/ClaudeHome.ts";
+import { runelayConnection } from "../runelay/Runelay.ts";
 import { resolveCodexHomeLayout } from "../provider/Drivers/CodexHomeLayout.ts";
 import { deriveProviderInstanceConfigMap } from "../provider/ProviderInstanceRegistryHydration.ts";
 import * as ServerSettings from "../serverSettings.ts";
@@ -44,7 +45,21 @@ const SECRET_NAME = "sandbox-lending";
 export const SIGN_INS_PATH = "/api/rbox/sign-ins";
 const CLAUDE_RENEW_BEFORE_MS = 4.5 * 60_000;
 const RENEW_RETRY_MS = 5 * 60_000;
+const RUNELAY_RENEW_BEFORE_MS = 24 * 60 * 60_000;
 const REVOKE_FOR_MS = 14 * 24 * 60 * 60_000;
+
+const RunelayKey = Schema.Struct({
+  origin: Schema.String,
+  key: Schema.NonEmptyString,
+  expiresAt: Schema.NullOr(Schema.Number),
+});
+const IssuedRunelayKey = Schema.Struct({
+  data: Schema.Struct({
+    key: Schema.NonEmptyString,
+    expiresAt: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  }),
+});
+const decodeIssuedRunelayKey = Schema.decodeUnknownEffect(IssuedRunelayKey);
 
 const StoredLoan = Schema.Struct({
   environmentId: EnvironmentId,
@@ -53,6 +68,7 @@ const StoredLoan = Schema.Struct({
   claudeInstanceId: Schema.NullOr(ProviderInstanceId),
   codexInstanceId: Schema.NullOr(ProviderInstanceId),
   github: Schema.optionalKey(Schema.Boolean),
+  runelay: Schema.optionalKey(RunelayKey),
   removedAt: Schema.optionalKey(Schema.Number),
 });
 type StoredLoan = typeof StoredLoan.Type;
@@ -145,6 +161,7 @@ export const make = Effect.gen(function* () {
   const statuses = new Map<EnvironmentId, SandboxLoanStatus>();
   const sent = new Map<EnvironmentId, string>();
   const renewals = new Map<ProviderInstanceId, number>();
+  const runelayAttempts = new Map<EnvironmentId, number>();
 
   const save = (next: ReadonlyArray<StoredLoan>) =>
     encodeLoans(next).pipe(
@@ -248,6 +265,51 @@ export const make = Effect.gen(function* () {
     })
     .pipe(Effect.map((result) => result.stdout.trim() || undefined));
 
+  // The sandbox gets a key of its own, so it can be revoked in runelay without touching this
+  // computer. A key revoked there stays revoked until sharing is turned on again.
+  const readRunelay = Effect.fn("SandboxLending.readRunelay")(function* (loan: StoredLoan) {
+    const target = runelayConnection(yield* settings.getSettings);
+    if (typeof target === "string") return null;
+    const now = yield* Clock.currentTimeMillis;
+    const current = loan.runelay?.origin === target.origin ? loan.runelay : undefined;
+    if (
+      current !== undefined &&
+      (current.expiresAt === null || current.expiresAt - now > RUNELAY_RENEW_BEFORE_MS)
+    ) {
+      return current;
+    }
+    if (now - (runelayAttempts.get(loan.environmentId) ?? 0) < RENEW_RETRY_MS) return current;
+    runelayAttempts.set(loan.environmentId, now);
+    const response = yield* http
+      .execute(
+        HttpClientRequest.post(`${target.origin}/v1/api-keys/agent`, {
+          headers: { authorization: target.authorization, accept: "application/json" },
+        }).pipe(
+          HttpClientRequest.bodyJsonUnsafe({
+            name: `r/code sandbox ${loan.environmentId}`.slice(0, 64),
+          }),
+        ),
+      )
+      .pipe(
+        Effect.timeout("20 seconds"),
+        Effect.provideService(FetchHttpClient.RequestInit, { redirect: "error" }),
+        Effect.provideService(HttpClient.TracerPropagationEnabled, false),
+      );
+    if (response.status < 200 || response.status >= 300) return current;
+    const { data } = yield* response.json.pipe(Effect.flatMap(decodeIssuedRunelayKey));
+    const issued = {
+      origin: target.origin,
+      key: data.key,
+      expiresAt: data.expiresAt ? Date.parse(data.expiresAt) : null,
+    };
+    yield* save(
+      loans.map((entry) =>
+        entry.environmentId === loan.environmentId ? { ...entry, runelay: issued } : entry,
+      ),
+    );
+    return issued;
+  }, Effect.scoped);
+
   const provided = <A, E>(
     effect: Effect.Effect<A, E, FileSystem.FileSystem | Path.Path>,
   ): Effect.Effect<A | undefined> =>
@@ -272,6 +334,7 @@ export const make = Effect.gen(function* () {
     const claude = claudeInstanceId ? yield* provided(readClaude(claudeInstanceId)) : null;
     const codex = codexInstanceId ? yield* provided(readCodex(codexInstanceId)) : null;
     const github = loan.github ? yield* provided(readGitHub) : null;
+    const runelay = yield* provided(readRunelay(loan));
     const body = {
       ...(claude === undefined
         ? {}
@@ -293,6 +356,9 @@ export const make = Effect.gen(function* () {
             },
           }),
       ...(github === undefined ? {} : { github: github && { token: github } }),
+      ...(runelay === undefined
+        ? {}
+        : { runelay: runelay && { url: `${runelay.origin}/v1/mcp`, key: runelay.key } }),
     };
     const settled = [claude, codex, github].includes(undefined) ? "signed-out" : "active";
     const fingerprint = digest(encodeJson([loan.token, body]));
@@ -356,10 +422,22 @@ export const make = Effect.gen(function* () {
   const set = Effect.fn("SandboxLending.set")(function* (input: SandboxLendingSetInput) {
     const url = sandboxSignInsUrl(input.url);
     if (url === undefined) return { outcome: "insecure" } satisfies SandboxLendingSetResult;
-    const loan: StoredLoan = { ...input, url };
     return yield* lock.withPermits(1)(
-      save([...loans.filter((entry) => entry.environmentId !== input.environmentId), loan]).pipe(
-        Effect.andThen(send(loan)),
+      Effect.suspend(() => {
+        const current = loans.find(
+          (entry) => entry.environmentId === input.environmentId && entry.removedAt === undefined,
+        );
+        const loan: StoredLoan = {
+          ...input,
+          url,
+          ...(current?.runelay === undefined ? {} : { runelay: current.runelay }),
+        };
+        runelayAttempts.delete(input.environmentId);
+        return save([
+          ...loans.filter((entry) => entry.environmentId !== input.environmentId),
+          loan,
+        ]).pipe(Effect.andThen(send(loan)));
+      }).pipe(
         Effect.as({ outcome: "saved" } satisfies SandboxLendingSetResult),
         Effect.orElseSucceed((): SandboxLendingSetResult => ({ outcome: "failed" })),
       ),

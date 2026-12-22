@@ -113,7 +113,7 @@ export function SandboxSettings({
                   ? loanText("sending")
                   : loan
                     ? loanText(loan.status)
-                    : gt`The sandbox's agents use the Claude and Codex accounts signed in here.`
+                    : gt`The sandbox's agents use the Claude, Codex and runelay accounts connected here.`
               }
               control={
                 <div className="flex items-center gap-2">
