@@ -2,16 +2,71 @@
 set -eu
 
 site="${RCODE_SITE:-https://rcode.runelay.com}"
-apps="${RCODE_APPS_DIR:-/Applications}"
-file="r-code-arm64.dmg"
-app="$apps/r-code.app"
 
 fail() {
   echo "$1" >&2
   exit 1
 }
 
-[ "$(uname -s)" = "Darwin" ] || fail "O r/code roda só no macOS por enquanto."
+download() {
+  echo "Baixando o r/code..."
+  curl -fL --progress-bar -o "$tmp/$file" "$site/download/$file"
+  curl -fsSL -o "$tmp/$file.sha256" "$site/download/$file.sha256"
+  expected="$(cut -d' ' -f1 <"$tmp/$file.sha256")"
+  actual="$($1 "$tmp/$file" | cut -d' ' -f1)"
+  [ "$expected" = "$actual" ] || fail "O download veio incompleto ou alterado. Rode o comando de novo."
+}
+
+install_linux() {
+  [ "$(uname -m)" = "x86_64" ] || fail "No Linux, o r/code precisa de um processador x86_64."
+  tmp="$(mktemp -d)"
+  trap 'rm -rf "$tmp"' EXIT
+
+  if command -v apt-get >/dev/null 2>&1; then
+    file="r-code-x64.deb"
+    download sha256sum
+    chmod 755 "$tmp"
+    echo "Instalando o pacote..."
+    run="sudo"
+    [ "$(id -u)" -ne 0 ] || run=""
+    $run apt-get install -y --reinstall --allow-downgrades "$tmp/$file"
+  else
+    file="r-code-x64.AppImage"
+    download sha256sum
+    data="${XDG_DATA_HOME:-$HOME/.local/share}"
+    target="$HOME/.local/bin/r-code"
+    mkdir -p "$HOME/.local/bin" "$data/applications" "$data/icons"
+    curl -fsSL -o "$data/icons/r-code.png" "$site/icon.png"
+    chmod 755 "$tmp/$file"
+    mv "$tmp/$file" "$target.new"
+    mv "$target.new" "$target"
+    cat >"$data/applications/r-code.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=r/code
+Exec="$target" %U
+Icon=$data/icons/r-code.png
+Terminal=false
+Categories=Development;
+StartupWMClass=dev.runelay.rcode
+EOF
+  fi
+
+  echo "Pronto, o r/code está instalado. Abra pelo menu de aplicativos."
+}
+
+case "$(uname -s)" in
+Darwin) ;;
+Linux)
+  install_linux
+  exit 0
+  ;;
+*) fail "Este comando é para macOS e Linux. No Windows, baixe o instalador em $site." ;;
+esac
+
+apps="${RCODE_APPS_DIR:-/Applications}"
+file="r-code-arm64.dmg"
+app="$apps/r-code.app"
 
 version="$(sw_vers -productVersion)"
 [ "${version%%.*}" -ge 13 ] || fail "O r/code precisa do macOS 13 ou mais novo. Este Mac tem o $version."
@@ -30,13 +85,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-echo "Baixando o r/code..."
-curl -fL --progress-bar -o "$tmp/$file" "$site/download/$file"
-curl -fsSL -o "$tmp/$file.sha256" "$site/download/$file.sha256"
-
-expected="$(cut -d' ' -f1 <"$tmp/$file.sha256")"
-actual="$(shasum -a 256 "$tmp/$file" | cut -d' ' -f1)"
-[ "$expected" = "$actual" ] || fail "O download veio incompleto ou alterado. Rode o comando de novo."
+download "shasum -a 256"
 
 mkdir -p "$tmp/mnt"
 hdiutil attach -nobrowse -readonly -quiet -mountpoint "$tmp/mnt" "$tmp/$file"

@@ -1,7 +1,13 @@
-const FILES = {
-  "r-code-arm64.dmg": "application/x-apple-diskimage",
-  "r-code-arm64.dmg.sha256": "text/plain; charset=utf-8",
-};
+const FILES = {};
+for (const [name, type] of [
+  ["r-code-arm64.dmg", "application/x-apple-diskimage"],
+  ["r-code-x64.exe", "application/vnd.microsoft.portable-executable"],
+  ["r-code-x64.deb", "application/vnd.debian.binary-package"],
+  ["r-code-x64.AppImage", "application/vnd.appimage"],
+]) {
+  FILES[name] = type;
+  FILES[`${name}.sha256`] = "text/plain; charset=utf-8";
+}
 const GITHUB = "https://github.com/runelay/r-code/releases/latest/download";
 
 async function isOnGitHub(name) {

@@ -5,7 +5,7 @@
 
 <p align="center">
   <a href="./LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-f0a050?style=flat-square" /></a>
-  <img alt="macOS" src="https://img.shields.io/badge/desktop-macOS-555555?style=flat-square&logo=apple&logoColor=white" />
+  <img alt="macOS, Windows e Linux" src="https://img.shields.io/badge/desktop-macOS%20%7C%20Windows%20%7C%20Linux-555555?style=flat-square" />
   <a href="https://runelay.cloud"><img alt="runelay integrada" src="https://img.shields.io/badge/runelay-integrada-7c5cff?style=flat-square" /></a>
   <img alt="Electron" src="https://img.shields.io/badge/app-Electron-47848f?style=flat-square&logo=electron&logoColor=white" />
   <img alt="TypeScript" src="https://img.shields.io/badge/linguagem-TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white" />
@@ -105,13 +105,17 @@ E também:
 
 ## 📦 Instalar
 
-No macOS 13 ou mais novo, com Apple Silicon, cole no Terminal:
+No macOS 13 ou mais novo, com Apple Silicon, ou no Linux x86_64, cole no terminal:
 
 ```bash
 curl -fsSL https://rcode.runelay.com/install | sh
 ```
 
-O comando baixa o r/code, confere o arquivo e instala em `/Applications`. Para atualizar, rode de novo. Você precisa de pelo menos um agente conectado, como `claude auth login` ou `codex login`.
+O comando baixa o r/code, confere o arquivo e instala: em `/Applications` no macOS, pelo pacote `.deb` no Ubuntu e no Debian, ou como AppImage em `~/.local/bin` nas outras distribuições. Para atualizar, rode de novo.
+
+No Windows 10 ou mais novo, baixe o [instalador](https://rcode.runelay.com/download/r-code-x64.exe). Ele ainda não tem assinatura digital, então o SmartScreen pode avisar: clique em **Mais informações** e depois em **Executar assim mesmo**. Para atualizar, baixe e instale de novo.
+
+Você precisa de pelo menos um agente conectado, como `claude auth login` ou `codex login`.
 
 Os dados do app ficam em `~/.rbots/userdata`.
 
@@ -155,7 +159,7 @@ Por dentro, algumas coisas ainda usam nomes antigos: a pasta de dados `~/.rbots`
 
 ## 🚀 Publicar uma versão
 
-Uma tag como `v0.1.0` dispara o [`rcode-release.yml`](./.github/workflows/rcode-release.yml), que monta o DMG e cria a release no GitHub. O `rcode.runelay.com` ([`infra/download`](./infra/download)) entrega a release mais recente do GitHub; enquanto não houver uma pública, entrega a que está no bucket `rcode-releases`.
+Uma tag como `v0.1.0` dispara o [`rcode-release.yml`](./.github/workflows/rcode-release.yml), que monta o DMG, o instalador do Windows, o `.deb` e o AppImage, abre os apps de Windows e Linux para conferir e cria a release no GitHub. O `rcode.runelay.com` ([`infra/download`](./infra/download)) entrega a release mais recente do GitHub; enquanto não houver uma pública, entrega a que está no bucket `rcode-releases`.
 
 ## 🔄 Atualizar com o T3 Code
 

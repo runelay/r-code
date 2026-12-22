@@ -145,7 +145,9 @@ try {
   if (child?.pid !== undefined && child.exitCode === null && child.signalCode === null) {
     // Let the app quit cleanly, but a hung app never does; kill it so the job does not wait.
     const exited = new Promise((resolve) => child?.once("exit", resolve));
-    child.kill("SIGTERM");
+    if (process.platform === "win32")
+      NodeChildProcess.spawnSync("taskkill", ["/pid", String(child.pid), "/t", "/f"]);
+    else child.kill("SIGTERM");
     await Promise.race([exited, NodeTimersPromises.setTimeout(10_000, undefined, { ref: false })]);
     child.kill("SIGKILL");
   }
