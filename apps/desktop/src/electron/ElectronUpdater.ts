@@ -17,6 +17,14 @@ import {
   MacUpdater,
 } from "electron-updater";
 
+import {
+  bundleOfExecutable,
+  isAdhocSigned,
+  stageMacUpdate,
+  type StagedMacUpdate,
+  swapMacUpdateAfterExit,
+} from "./AdhocMacInstaller.ts";
+
 type AutoUpdater = typeof autoUpdater;
 type SpawnLog = (cmd: string, args?: Array<string>, ...rest: Array<unknown>) => Promise<boolean>;
 
@@ -140,6 +148,44 @@ const installDebInBackground = async (
     delete (updater as Partial<DebUpdaterInternals>).doInstall;
   }
 };
+
+interface MacUpdaterInternals {
+  readonly downloadedUpdateHelper: { readonly file: string | null } | null;
+  updateDownloaded: (zipFileInfo: unknown, event: unknown) => Promise<Array<string>>;
+  dispatchUpdateDownloaded: (event: unknown) => void;
+}
+
+const adhocMac = (() => {
+  let adhoc: Promise<boolean> | undefined;
+  let staged: StagedMacUpdate | undefined;
+  const bundle = () => bundleOfExecutable(process.execPath);
+  const isActive = () =>
+    autoUpdater instanceof MacUpdater ? (adhoc ??= isAdhocSigned(bundle())) : false;
+  return {
+    isActive,
+    // Announces the ZIP without handing it to Squirrel.Mac.
+    beforeDownload: async () => {
+      if (!(await isActive())) return;
+      const updater = autoUpdater as unknown as MacUpdaterInternals;
+      updater.updateDownloaded = async function (_zipFileInfo, event) {
+        staged = undefined;
+        this.dispatchUpdateDownloaded(event);
+        return [];
+      };
+    },
+    prepare: async () => {
+      const zip = (autoUpdater as unknown as MacUpdaterInternals).downloadedUpdateHelper?.file;
+      if (zip == null) throw new Error("The downloaded macOS update is unavailable.");
+      staged = await stageMacUpdate(zip, bundle());
+    },
+    quitAndInstall: async () => {
+      if (staged === undefined) throw new Error("The macOS update was not prepared.");
+      await swapMacUpdateAfterExit(staged, process.pid);
+      Electron.autoUpdater.emit("before-quit-for-update");
+      Electron.app.quit();
+    },
+  };
+})();
 
 export type ElectronUpdaterFeedUrl = Parameters<AutoUpdater["setFeedURL"]>[0];
 
@@ -270,6 +316,9 @@ const prepareInstall = (() => {
   return Effect.fn("ElectronUpdater.prepareInstall")(
     function* () {
       if (!(autoUpdater instanceof MacUpdater)) return;
+      if (yield* Effect.promise(async () => adhocMac.isActive())) {
+        return yield* Effect.tryPromise({ try: adhocMac.prepare, catch: failure });
+      }
       if (!current && inFlight) yield* Deferred.await(inFlight).pipe(Effect.ignore);
       yield* Deferred.await(current ?? start());
     },
@@ -355,10 +404,12 @@ export const make = ElectronUpdater.of({
   downloadUpdate: Effect.callback<void, ElectronUpdaterDownloadUpdateError>((resume) => {
     const channel = autoUpdater.channel;
     const token = new CancellationToken();
-    const settled = Promise.try(() => autoUpdater.downloadUpdate(token)).then(
-      () => resume(Effect.void),
-      (cause) => resume(Effect.fail(new ElectronUpdaterDownloadUpdateError({ channel, cause }))),
-    );
+    const settled = Promise.try(adhocMac.beforeDownload)
+      .then(() => autoUpdater.downloadUpdate(token))
+      .then(
+        () => resume(Effect.void),
+        (cause) => resume(Effect.fail(new ElectronUpdaterDownloadUpdateError({ channel, cause }))),
+      );
     // electron-updater reuses the same promise across channels until cancellation cleanup finishes.
     return Effect.promise(() => {
       token.cancel();
@@ -386,8 +437,11 @@ export const make = ElectronUpdater.of({
             }),
         });
       }
-      return Effect.try({
-        try: () => autoUpdater.quitAndInstall(isSilent, isForceRunAfter),
+      return Effect.tryPromise({
+        try: async () => {
+          if (await adhocMac.isActive()) return adhocMac.quitAndInstall();
+          autoUpdater.quitAndInstall(isSilent, isForceRunAfter);
+        },
         catch: (cause) =>
           new ElectronUpdaterQuitAndInstallError({
             channel,
