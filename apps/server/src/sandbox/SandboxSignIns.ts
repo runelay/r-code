@@ -1,3 +1,4 @@
+import { RUNELAY_MCP_SERVER_NAME } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- timingSafeEqual has no Effect counterpart, and the same module hashes the tokens.
 import * as NodeCrypto from "node:crypto";
@@ -17,10 +18,12 @@ import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
 
 import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import { base64UrlEncode } from "../auth/utils.ts";
+import * as ServerSettings from "../serverSettings.ts";
 import { SIGN_INS_PATH } from "./SandboxLending.ts";
 
 const GRANT_SECRET = "sandbox-sign-ins-grant";
 const GITHUB_SECRET = "sandbox-sign-ins-github";
+const RUNELAY_SECRET = "sandbox-sign-ins-runelay";
 const LENT = "lent-by-r-code";
 
 const Token = Schema.String.check(Schema.isPattern(/^[\x21-\x7e]{1,16384}$/u));
@@ -45,6 +48,11 @@ const SignIns = Schema.Struct({
     ),
   ),
   github: Schema.optionalKey(Schema.NullOr(Schema.Struct({ token: Token }))),
+  runelay: Schema.optionalKey(
+    Schema.NullOr(
+      Schema.Struct({ url: Schema.String.check(Schema.isPattern(/^https:\/\//u)), key: Token }),
+    ),
+  ),
 });
 type SignIns = typeof SignIns.Type;
 const decodeSignIns = Schema.decodeUnknownEffect(SignIns);
@@ -77,6 +85,7 @@ export class SandboxSignIns extends Context.Service<
 
 export const make = Effect.gen(function* () {
   const secrets = yield* ServerSecretStore.ServerSecretStore;
+  const settings = yield* ServerSettings.ServerSettingsService;
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const random = yield* SecureRandom.SecureRandom;
@@ -115,8 +124,44 @@ export const make = Effect.gen(function* () {
     yield* fileSystem.rename(staged, file);
   });
 
+  const placeRunelay = Effect.fn("SandboxSignIns.placeRunelay")(function* (
+    runelay: NonNullable<SignIns["runelay"]> | null,
+  ) {
+    const lent = yield* readSecret(RUNELAY_SECRET);
+    const server = (yield* settings.getSettings).mcpServers[RUNELAY_MCP_SERVER_NAME];
+    const authorization =
+      server?.transport.type === "http"
+        ? server.transport.headers.find((header) => header.name.toLowerCase() === "authorization")
+            ?.value
+        : undefined;
+    const isLent = authorization !== undefined && Option.contains(lent, digest(authorization));
+    if (server !== undefined && !isLent) return;
+    if (runelay === null) {
+      if (server !== undefined) {
+        yield* settings.updateSettings({ mcpServers: { [RUNELAY_MCP_SERVER_NAME]: null } });
+      }
+      yield* secrets.remove(RUNELAY_SECRET);
+      return;
+    }
+    const value = `Bearer ${runelay.key}`;
+    yield* settings.updateSettings({
+      mcpServers: {
+        [RUNELAY_MCP_SERVER_NAME]: {
+          enabled: server?.enabled ?? true,
+          transport: {
+            type: "http",
+            url: runelay.url,
+            headers: [{ name: "Authorization", value, sensitive: true }],
+          },
+        },
+      },
+    });
+    yield* secrets.set(RUNELAY_SECRET, new TextEncoder().encode(digest(value)));
+  });
+
   const write = Effect.fn("SandboxSignIns.write")(function* (input: SignIns) {
-    const { claude, codex, github } = input;
+    const { claude, codex, github, runelay } = input;
+    if (runelay !== undefined) yield* placeRunelay(runelay);
     if (claude !== undefined) {
       yield* place(
         claudePath,
@@ -194,7 +239,7 @@ export const make = Effect.gen(function* () {
   });
 
   const revoke = settled(
-    write({ claude: null, codex: null, github: null }).pipe(
+    write({ claude: null, codex: null, github: null, runelay: null }).pipe(
       Effect.andThen(secrets.remove(GRANT_SECRET)),
     ),
   );

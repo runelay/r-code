@@ -18234,7 +18234,7 @@
   "b03d1c791f8f4ac3": "The sandbox refused the access. Turn this off and on again.",
   "15c30b9b927c5258": "Sigue usando r/code en este ordenador y ejecuta los agentes aislados, en un servidor tuyo con Docker.",
   "9b923a1659b32528": "Use this computer's accounts",
-  "f03ed31b7f80fd8c": "The sandbox's agents use the Claude and Codex accounts signed in here.",
+  "2a55d98ba4e5fea6": "Los agentes del sandbox usan las cuentas de Claude, Codex y runelay conectadas aquí.",
   "518173459abbb666": "Claude account",
   "3a4f3fbe0c356c62": "Use this computer's GitHub",
   "200ed6608a17533c": "The sandbox's agents can read your private repositories and push code. This access does not expire by itself: turning it off removes it from the sandbox.",

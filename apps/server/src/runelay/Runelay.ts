@@ -15,6 +15,7 @@ import {
   type RunelaySignInStartInput,
   type RunelaySignInStartResult,
   type RunelayStatus,
+  type ServerSettings as ServerSettingsValue,
 } from "@t3tools/contracts";
 import * as NodeOS from "node:os";
 
@@ -49,6 +50,22 @@ interface Connection {
 }
 
 type Reply = "unauthorized" | "unreachable" | { readonly data: unknown };
+
+export function runelayConnection(
+  current: Pick<ServerSettingsValue, "mcpServers">,
+): Connection | RunelayStatus {
+  const server = current.mcpServers[RUNELAY_MCP_SERVER_NAME];
+  if (server === undefined || server.transport.type !== "http") return "not-connected";
+  if (!server.enabled) return "disabled";
+  const authorization = server.transport.headers.find(
+    (header) => header.name.toLowerCase() === "authorization",
+  )?.value;
+  if (!authorization) return "unauthorized";
+  if (!URL.canParse(server.transport.url)) return "not-connected";
+  const url = new URL(server.transport.url);
+  if (url.protocol !== "https:" && !isLocalHost(url.hostname)) return "not-connected";
+  return { origin: url.origin, authorization };
+}
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -157,19 +174,7 @@ export const make = Effect.gen(function* () {
   const http = yield* HttpClient.HttpClient;
 
   const connection: Effect.Effect<Connection | RunelayStatus> = settings.getSettings.pipe(
-    Effect.map((current): Connection | RunelayStatus => {
-      const server = current.mcpServers[RUNELAY_MCP_SERVER_NAME];
-      if (server === undefined || server.transport.type !== "http") return "not-connected";
-      if (!server.enabled) return "disabled";
-      const authorization = server.transport.headers.find(
-        (header) => header.name.toLowerCase() === "authorization",
-      )?.value;
-      if (!authorization) return "unauthorized";
-      if (!URL.canParse(server.transport.url)) return "not-connected";
-      const url = new URL(server.transport.url);
-      if (url.protocol !== "https:" && !isLocalHost(url.hostname)) return "not-connected";
-      return { origin: url.origin, authorization };
-    }),
+    Effect.map(runelayConnection),
     Effect.orElseSucceed(() => "unreachable" as const),
   );
 
