@@ -1,6 +1,4 @@
 import { attachTabStripWheel } from "./tabStripWheel";
-import { createPortal } from "react-dom";
-import { WorkspaceTabHost } from "./workspaceTabHost";
 import { useAtomValue } from "@effect/atom-react";
 import { mSource, msg, T, useGT, useMessages } from "gt-react";
 import { contextMenuSourceOf } from "../contextMenuSource";
@@ -71,7 +69,6 @@ import {
   useEffectEvent,
   useImperativeHandle,
   useLayoutEffect,
-  useContext,
   useRef,
   useState,
 } from "react";
@@ -1654,20 +1651,15 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
     };
   };
 
-  const tabHost = useContext(WorkspaceTabHost);
-  const host = props.mode === "inline" && props.open !== false ? tabHost : null;
   const tabBar = (
     <div
       className={cn(
-        "flex h-[var(--workspace-topbar-height)] min-h-[var(--workspace-topbar-height)] shrink-0 items-center gap-1",
-        host
-          ? "min-w-0 pr-28 before:mr-2 before:h-5 before:w-px before:shrink-0 before:bg-muted-foreground/25"
-          : "bg-muted/50 pr-3 pl-2",
+        "flex h-[var(--workspace-topbar-height)] min-h-[var(--workspace-topbar-height)] shrink-0 items-center gap-1 pl-2",
+        props.mode === "inline" && !props.layoutControls ? "pr-28" : "pr-3",
         ownsDesktopTitleBar && "drag-region",
         ownsDesktopTitleBar && "wco:pr-(--workspace-native-controls-inset)",
         props.mode === "inline" && props.maximized && COLLAPSED_SIDEBAR_TITLEBAR_INSET_CLASS,
       )}
-      style={host ? { width: props.inlineSize?.width, maxWidth: "100%" } : undefined}
       data-right-panel-tabbar
     >
       <div ref={attachTabStrip} className="flex h-full min-w-0 flex-1 items-center gap-1">
@@ -1886,13 +1878,13 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
         ) : null}
       </div>
       {props.layoutControls}
-      {!host && ownsDesktopTitleBar && !props.layoutControls ? (
+      {ownsDesktopTitleBar && !props.layoutControls ? (
         <span aria-hidden className="hidden w-24 shrink-0 wco:block" />
       ) : null}
-      {!host && ownsDesktopTitleBar ? (
+      {ownsDesktopTitleBar ? (
         <span
           aria-hidden
-          className="pointer-events-none fixed top-[var(--workspace-controls-top)] right-[var(--workspace-controls-right)] h-[var(--workspace-topbar-height)] w-28 [-webkit-app-region:no-drag]"
+          className="pointer-events-none fixed top-[calc(var(--workspace-controls-top)+var(--workspace-panel-offset-top))] right-[calc(var(--workspace-controls-right)+var(--workspace-panel-offset-right))] h-[var(--workspace-topbar-height)] w-28 [-webkit-app-region:no-drag]"
         />
       ) : null}
     </div>
@@ -1932,7 +1924,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
         )
       }
     >
-      {host ? createPortal(tabBar, host) : tabBar}
+      {tabBar}
       {/* Positioned for the document panels kept behind the selected tab. */}
       <div className="relative flex min-h-0 flex-1 flex-col" data-right-panel-surface-content>
         {props.activeSurfaceId === null ? (

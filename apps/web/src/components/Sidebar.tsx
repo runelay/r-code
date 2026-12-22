@@ -3736,7 +3736,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       <SidebarChromeHeader isElectron={isElectron} />
       <div className="flex min-h-0 flex-1">
         <SidebarRailNav />
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-(--sidebar-panel) md:mb-2 md:rounded-xl">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-(--sidebar-panel) md:me-(--workspace-panel-gap) md:mb-(--workspace-panel-gap) md:rounded-xl">
           <SidebarContent
             ref={sidebarContentRef}
             className={cn(

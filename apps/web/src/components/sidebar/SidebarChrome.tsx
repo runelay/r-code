@@ -215,7 +215,7 @@ export function SidebarCollapsedRail() {
   return (
     <div
       inert={visible}
-      className="fixed inset-y-0 start-0 z-0 hidden w-(--sidebar-width-icon) bg-(--app-shell) pt-(--workspace-topbar-height) text-sidebar-foreground md:flex"
+      className="fixed inset-y-0 start-0 z-0 hidden w-(--sidebar-width-icon) justify-center bg-(--app-shell) pt-(--workspace-topbar-height) text-sidebar-foreground md:flex"
     >
       <SidebarRailNav />
     </div>

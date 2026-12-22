@@ -132,6 +132,11 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --desktop-window-right-resize-inset: 0px;
   --workspace-topbar-height: 52px;
   --workspace-controls-top: 0px;
+  /* 6px puts a header 12px shorter than the title bar on the window buttons' center line. */
+  --workspace-panel-gap: 0.375rem;
+  --workspace-panel-gap-top: var(--workspace-panel-gap);
+  --workspace-panel-offset-top: 0px;
+  --workspace-panel-offset-right: 0px;
   --workspace-titlebar-control-size: 2rem;
   --workspace-titlebar-control-gap: 0.75rem;
   /* Center the 1rem trigger glyph on the sidebar's 1.5rem icon column (Search and footer). */
@@ -172,6 +177,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --native-titlebar-height: env(titlebar-area-height, 0px);
   --workspace-topbar-height: max(40px, env(titlebar-area-height, 52px));
   --workspace-controls-top: env(titlebar-area-y, 0px);
+  /* Native caption buttons fill the title bar, so the panel starts at the window edge. */
+  --workspace-panel-gap-top: 0px;
   --workspace-controls-left: calc(env(titlebar-area-x, 0px) + var(--workspace-controls-left-inset));
   --workspace-controls-right: calc(
     100vw - env(titlebar-area-width, 100vw) - env(titlebar-area-x, 0px) + 0.75rem
@@ -1038,6 +1045,29 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     height: var(--workspace-topbar-height);
     min-height: var(--workspace-topbar-height);
     border-bottom-color: transparent;
+  }
+
+  /* A property cannot read its own inherited value, so the inset renames the title bar's
+     tokens and the panel inside it redefines them relative to its own edges. */
+  [data-slot="sidebar-inset"] {
+    @variant md {
+      --workspace-shell-topbar-height: var(--workspace-topbar-height);
+      --workspace-shell-content-left: var(--workspace-titlebar-content-left);
+    }
+  }
+
+  [data-slot="sidebar-inset-panel"] {
+    @variant md {
+      --workspace-panel-offset-top: var(--workspace-panel-gap-top);
+      --workspace-panel-offset-right: var(--workspace-panel-gap);
+      --workspace-topbar-height: calc(
+        var(--workspace-shell-topbar-height) - 2 * var(--workspace-panel-gap-top)
+      );
+      --workspace-titlebar-content-left: max(
+        var(--workspace-gutter-start),
+        calc(var(--workspace-shell-content-left) - var(--sidebar-width-icon))
+      );
+    }
   }
 
   .chat-content-lane {
