@@ -64,7 +64,10 @@ import {
   type BranchToolbarBranchSelectorHandle,
 } from "./BranchToolbarBranchSelector";
 import { BranchToolbarEnvironmentSelector } from "./BranchToolbarEnvironmentSelector";
+import { BranchToolbarSandboxSelector } from "./BranchToolbarSandboxSelector";
+import { useSandboxOptions } from "../hooks/useSandboxOptions";
 import { openAddProjectToMachine } from "./AddProjectToMachineDialog";
+import { openSendProjectToSandbox } from "./SendProjectToSandboxDialog";
 import { type AddProjectTarget, useAddProjectTargets } from "../hooks/useAddProjectTargets";
 import { BranchToolbarEnvModeSelector } from "./BranchToolbarEnvModeSelector";
 import { PreviousWorktreeItemContent } from "./PreviousWorktreeItemContent";
@@ -826,6 +829,7 @@ export const BranchToolbar = memo(function BranchToolbar({
     openAddProjectToMachine({ projectRef: activeProjectRef, targetEnvironmentId });
   // A project on one machine still gets the picker when it can be added to another.
   const hasMultipleEnvironments = (availableEnvironments?.length ?? 0) > 1 || addTargets.length > 0;
+  const sandboxOptions = useSandboxOptions(environmentId, availableEnvironments, addTargets);
   const showEnvironmentPicker =
     !machineLocked && hasMultipleEnvironments && onEnvironmentChange !== undefined;
   const activeEnvironmentOption =
@@ -919,25 +923,43 @@ export const BranchToolbar = memo(function BranchToolbar({
   }
 
   const machineInSlot = machineSlot !== null && activeEnvironmentOption !== null;
-  const knowsSandbox = [...(availableEnvironments ?? []), ...addTargets].some(
-    (option) => option.machine === "sandbox",
-  );
+  const machines = availableEnvironments?.filter((option) => option.machine !== "sandbox") ?? [];
+  const machineTargets = addTargets.filter((target) => target.machine !== "sandbox");
+  const inSandbox = activeEnvironmentOption?.machine === "sandbox";
+  const homeMachine = machines.find((option) => option.isPrimary) ?? machines[0];
+  const separatesSandbox = homeMachine !== undefined;
   const environmentSelector =
     availableEnvironments && (machineInSlot || showEnvironmentIndicator) ? (
-      <BranchToolbarEnvironmentSelector
-        autoEnvironmentLabel={autoEnvironmentLabel}
-        onAutoEnvironment={onAutoEnvironment}
-        envLocked={machineLocked}
-        environmentId={environmentId}
-        availableEnvironments={availableEnvironments}
-        sandboxTargets={addTargets.filter((target) => target.machine === "sandbox")}
-        offersOtherMachines={addTargets.some((target) => target.machine !== "sandbox")}
-        {...(showEnvironmentPicker ? { onEnvironmentChange } : {})}
-        {...(addTargets.length > 0 ? { onAddToMachine } : {})}
-        {...(machineLocked || knowsSandbox
-          ? {}
-          : { onConnectSandbox: () => void navigate({ to: "/settings/connections" }) })}
-      />
+      <div className="flex min-w-0 items-center gap-1">
+        <BranchToolbarEnvironmentSelector
+          autoEnvironmentLabel={autoEnvironmentLabel}
+          onAutoEnvironment={onAutoEnvironment}
+          envLocked={machineLocked}
+          environmentId={inSandbox && homeMachine ? homeMachine.environmentId : environmentId}
+          availableEnvironments={separatesSandbox ? machines : availableEnvironments}
+          {...(showEnvironmentPicker ? { onEnvironmentChange } : {})}
+          {...(machineTargets.length > 0 ? { onAddToMachine } : {})}
+        />
+        {separatesSandbox && (inSandbox || !machineLocked) ? (
+          <BranchToolbarSandboxSelector
+            environmentId={environmentId}
+            locked={machineLocked}
+            options={sandboxOptions}
+            onTurnOff={() => onEnvironmentChange?.(homeMachine.environmentId)}
+            onSelect={(option) => {
+              if (option.state === "ready") onEnvironmentChange?.(option.environmentId);
+              else if (option.state === "needs-copy") {
+                openSendProjectToSandbox({
+                  projectRef: activeProjectRef,
+                  sandboxId: option.environmentId,
+                  sandboxLabel: option.label,
+                });
+              } else onAddToMachine(option.environmentId);
+            }}
+            onCreate={() => void navigate({ to: "/settings/connections", hash: "sandbox" })}
+          />
+        ) : null}
+      </div>
     ) : null;
   const showMachineInStrip = environmentSelector !== null && !machineInSlot;
   const machinePortal =

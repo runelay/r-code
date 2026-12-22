@@ -22,6 +22,8 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.sandboxLendingGrant]: AuthProvidersManageScope,
   [WS_METHODS.sandboxLendingSet]: AuthProvidersManageScope,
   [WS_METHODS.sandboxLendingRemove]: AuthProvidersManageScope,
+  [WS_METHODS.sandboxProjectReceive]: AuthSourceControlWriteScope,
+  [WS_METHODS.sandboxProjectSend]: AuthProvidersManageScope,
   [WS_METHODS.providerAuthRemoveMethod]: AuthProvidersManageScope,
   // An MCP sign-in stores a credential for the agent, as an account sign-in does.
   [WS_METHODS.providerMcpSignInStart]: AuthProvidersManageScope,

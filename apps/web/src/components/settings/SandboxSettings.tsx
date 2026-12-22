@@ -1,3 +1,4 @@
+import { sandboxSizeOf } from "@t3tools/client-runtime/connection";
 import { resolveProviderInstanceDisplayName } from "@t3tools/client-runtime/state/provider-instance-display";
 import { resolveEnvironmentMachineKind, type SandboxLoanStatus } from "@t3tools/contracts";
 import { BoxIcon, PlusIcon } from "lucide-react";
@@ -23,7 +24,9 @@ export function SandboxSettings({
   const m = useMessages();
   const lending = useSandboxLending();
   const sandboxes = environments.filter(
-    (environment) => resolveEnvironmentMachineKind(environment.serverConfig) === "sandbox",
+    (environment) =>
+      sandboxSizeOf(environment.entry) !== null ||
+      resolveEnvironmentMachineKind(environment.serverConfig) === "sandbox",
   );
 
   const loanText = (status: SandboxLoanStatus) => {
@@ -48,7 +51,7 @@ export function SandboxSettings({
       headerAction={
         <Button size="xs" variant="ghost-muted" onClick={onConnect}>
           <PlusIcon className="size-3" />
-          <T>Connect a sandbox</T>
+          <T>Create a sandbox</T>
         </Button>
       }
     >
@@ -57,14 +60,15 @@ export function SandboxSettings({
           title={
             <span className="flex items-center gap-2">
               <BoxIcon aria-hidden className="size-4 text-muted-foreground" />
-              <T>No sandbox connected</T>
+              <T>No sandbox yet</T>
             </span>
           }
-          description={gt`Keep using r/code on this computer and run the agents isolated, on a Mac, PC or server of yours.`}
+          description={gt`Keep using r/code on this computer and run the agents isolated, on a server of yours with Docker.`}
         />
       ) : (
         sandboxes.flatMap((environment) => {
           const { environmentId, displayUrl } = environment;
+          const size = sandboxSizeOf(environment.entry);
           const status = savedBackendStatus(environment, m);
           const loan = lending.loanOf(environmentId);
           const busy = lending.busy === environmentId;
@@ -77,7 +81,16 @@ export function SandboxSettings({
                   {environment.label}
                 </span>
               }
-              description={displayUrl}
+              description={
+                size === null
+                  ? displayUrl
+                  : [
+                      gt`${{ cpus: size.cpus }} vCPU · ${{ memory: size.memoryMb / 1024 }} GB`,
+                      displayUrl,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")
+              }
               control={
                 <span
                   className={cn(
@@ -90,8 +103,7 @@ export function SandboxSettings({
               }
             />,
           ];
-          if (displayUrl === null || (loan === undefined && !lending.available)) return rows;
-          const sandbox = { environmentId, url: displayUrl };
+          if (loan === undefined && !lending.available) return rows;
           rows.push(
             <SettingsRow
               key={`${environmentId}:accounts`}
@@ -111,7 +123,7 @@ export function SandboxSettings({
                       disabled={busy}
                       onValueChange={(instanceId) => {
                         if (instanceId && instanceId !== loan.claudeInstanceId) {
-                          void lending.start(sandbox, { claudeInstanceId: instanceId });
+                          void lending.start(environmentId, { claudeInstanceId: instanceId });
                         }
                       }}
                     >
@@ -138,7 +150,7 @@ export function SandboxSettings({
                     checked={busy ? loan === undefined : loan !== undefined}
                     disabled={busy}
                     onCheckedChange={(checked) =>
-                      void (checked ? lending.start(sandbox) : lending.stop(environmentId))
+                      void (checked ? lending.start(environmentId) : lending.stop(environmentId))
                     }
                     aria-label={gt`Use this computer's accounts`}
                   />
@@ -156,7 +168,7 @@ export function SandboxSettings({
                   <Switch
                     checked={loan.github}
                     disabled={busy}
-                    onCheckedChange={(github) => void lending.start(sandbox, { github })}
+                    onCheckedChange={(github) => void lending.start(environmentId, { github })}
                     aria-label={gt`Use this computer's GitHub`}
                   />
                 }

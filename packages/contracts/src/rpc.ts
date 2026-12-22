@@ -70,6 +70,12 @@ import {
   SandboxLendingSetResult,
   SandboxLoanList,
 } from "./sandboxLending.ts";
+import {
+  SandboxProjectReceiveInput,
+  SandboxProjectReceiveResult,
+  SandboxProjectSendEvent,
+  SandboxProjectSendInput,
+} from "./sandboxProject.ts";
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
 import * as RpcMiddleware from "effect/rpc/RpcMiddleware";
@@ -680,6 +686,8 @@ export const WS_METHODS = {
   sandboxLendingList: "sandbox.lending.list",
   sandboxLendingSet: "sandbox.lending.set",
   sandboxLendingRemove: "sandbox.lending.remove",
+  sandboxProjectReceive: "sandbox.project.receive",
+  sandboxProjectSend: "sandbox.project.send",
   serverGetProviderRuntimeModeLimits: "server.getProviderRuntimeModeLimits",
   serverUpdateProvider: "server.updateProvider",
   serverUpdateServer: "server.updateServer",
@@ -1089,6 +1097,19 @@ const WsSandboxLendingRemoveRpc = Rpc.make(WS_METHODS.sandboxLendingRemove, {
   payload: SandboxLendingRemoveInput,
   success: SandboxLendingRemoveResult,
   error: EnvironmentAuthorizationError,
+});
+
+const WsSandboxProjectReceiveRpc = Rpc.make(WS_METHODS.sandboxProjectReceive, {
+  payload: SandboxProjectReceiveInput,
+  success: SandboxProjectReceiveResult,
+  error: EnvironmentAuthorizationError,
+});
+
+const WsSandboxProjectSendRpc = Rpc.make(WS_METHODS.sandboxProjectSend, {
+  payload: SandboxProjectSendInput,
+  success: SandboxProjectSendEvent,
+  error: EnvironmentAuthorizationError,
+  stream: true,
 });
 
 const WsRunelayListRpc = Rpc.make(WS_METHODS.runelayList, {
@@ -2899,6 +2920,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsSandboxLendingListRpc,
   WsSandboxLendingSetRpc,
   WsSandboxLendingRemoveRpc,
+  WsSandboxProjectReceiveRpc,
+  WsSandboxProjectSendRpc,
   WsServerUpdateProviderRpc,
   WsProviderConsumeResetCreditRpc,
   WsProviderAuthStartRpc,

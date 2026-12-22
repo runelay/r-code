@@ -41,7 +41,7 @@ import { deriveProviderInstanceConfigMap } from "../provider/ProviderInstanceReg
 import * as ServerSettings from "../serverSettings.ts";
 
 const SECRET_NAME = "sandbox-lending";
-const SIGN_INS_PATH = "/api/rbox/sign-ins";
+export const SIGN_INS_PATH = "/api/rbox/sign-ins";
 const CLAUDE_RENEW_BEFORE_MS = 4.5 * 60_000;
 const RENEW_RETRY_MS = 5 * 60_000;
 const REVOKE_FOR_MS = 14 * 24 * 60 * 60_000;
@@ -89,13 +89,15 @@ const decodeCodexLogin = Schema.decodeUnknownEffect(CodexLogin);
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
-export function sandboxSignInsUrl(address: string): string | undefined {
+export function sandboxUrl(address: string, pathname: string): string | undefined {
   if (!URL.canParse(address)) return undefined;
   const url = new URL(address);
   const secure =
     url.protocol === "https:" || (url.protocol === "http:" && LOOPBACK_HOSTS.has(url.hostname));
-  return secure ? `${url.origin}${SIGN_INS_PATH}` : undefined;
+  return secure ? `${url.origin}${pathname}` : undefined;
 }
+
+export const sandboxSignInsUrl = (address: string) => sandboxUrl(address, SIGN_INS_PATH);
 
 export const claudeKeychainService = (customConfigDir: string | undefined) =>
   customConfigDir === undefined

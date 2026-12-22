@@ -75,6 +75,19 @@ In the desktop app, open **Settings → Environments → Add environment → SSH
 - Revoke unused SSH sessions in **Settings → Sharing & access** or `t3 auth session revoke <id>`.
 - If you open the T3 Code app on the host itself while a server started over SSH uses the host's default T3 home, the app stops that server and uses the home, and the SSH environment reconnects to the app's server. This interrupts work running on that server. A server from a newer T3 Code version is left running, and the app explains how to stop it.
 
+## Sandboxes
+
+A sandbox runs agents isolated from your computer, in a container on a server of yours. You need SSH access to a Linux machine with Docker, using an account that can run `docker`.
+
+In the desktop app, open **Settings → Connections → Sandbox → Create a sandbox**, choose a size and enter the SSH host. The first one takes a few minutes to prepare. When you start a chat, pick the sandbox next to the machine. If the project is not there yet, r/code offers to copy it from this computer.
+
+- The copy brings git history, uncommitted changes and repositories linked inside the folder. Files git ignores stay behind, and `.env` files go only if you ask. The two folders do not sync afterwards: use git to bring work back.
+- Each size on a server is a separate sandbox with its own projects. Every chat in the same sandbox shares it.
+- Sandboxes reach the internet but not your server's private network.
+- Claude and Codex can use the accounts on this computer through temporary access, which is renewed while r/code is open. Sign in to other providers once per server; its sandboxes share those sign-ins.
+- Private repositories need **Use this computer's GitHub**, which is off until you turn it on.
+- Closing r/code or disconnecting stops the sandbox and whatever is running in it. Its files stay.
+
 ## Browser on a remote environment
 
 Browser tabs belong to the host environment so you and your agents share them from any device.

@@ -255,11 +255,18 @@ export const DesktopEnvironmentBootstrapSchema = Schema.Struct({
   bootstrapToken: Schema.optionalKey(Schema.String),
 });
 
+export const SandboxSizeSchema = Schema.Struct({
+  cpus: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 64 })),
+  memoryMb: Schema.Int.check(Schema.isBetween({ minimum: 512, maximum: 1_048_576 })),
+});
+export type SandboxSize = typeof SandboxSizeSchema.Type;
+
 export const DesktopSshEnvironmentTargetSchema = Schema.Struct({
   alias: Schema.String,
   hostname: Schema.String,
   username: Schema.NullOr(Schema.String),
   port: Schema.NullOr(Schema.Number),
+  sandbox: Schema.optionalKey(SandboxSizeSchema),
 });
 export type DesktopSshEnvironmentTarget = typeof DesktopSshEnvironmentTargetSchema.Type;
 

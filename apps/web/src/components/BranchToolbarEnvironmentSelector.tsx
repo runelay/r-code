@@ -1,11 +1,11 @@
 import { ComposerSelectControl } from "./chat/ComposerControl";
 import { ComposerContextLabel } from "./ComposerContextLabel";
 import { useAtomValue } from "@effect/atom-react";
-import { isMacPlatform } from "~/lib/utils";
+import { cn, isMacPlatform } from "~/lib/utils";
 import { shortcutLabelForCommand } from "../keybindings";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import type { EnvironmentId } from "@t3tools/contracts";
-import { BoxIcon, PlusIcon, ScaleIcon } from "lucide-react";
+import { CheckIcon, PlusIcon, ScaleIcon } from "lucide-react";
 import { Fragment, memo, useState } from "react";
 import { T, useGT, useMessages } from "gt-react";
 
@@ -17,7 +17,6 @@ import {
 import { useOrderWhileOpen } from "../hooks/useOrderWhileOpen";
 import { ADD_TO_MACHINE_LABEL_CLASS, type EnvironmentOption } from "./BranchToolbar.logic";
 import { ENVIRONMENT_MACHINE_KIND_LABELS, EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
-import type { AddProjectTarget } from "../hooks/useAddProjectTargets";
 import { ProjectPinButton } from "./ProjectPinButton";
 import { useComposerMenuProps } from "./chat/composerEventScope";
 import {
@@ -39,18 +38,12 @@ interface BranchToolbarEnvironmentSelectorProps {
   environmentId: EnvironmentId;
   availableEnvironments: readonly EnvironmentOption[];
   onEnvironmentChange?: (environmentId: EnvironmentId) => void;
-  sandboxTargets?: readonly AddProjectTarget[];
-  offersOtherMachines?: boolean;
   onAddToMachine?: ((environmentId: EnvironmentId | null) => void) | undefined;
-  onConnectSandbox?: (() => void) | undefined;
 }
 
 // Action values cannot collide with server-minted environment IDs.
 const AUTO_VALUE = "action:auto";
 const ADD_MACHINE_VALUE = "action:add-machine";
-const CONNECT_SANDBOX_VALUE = "action:connect-sandbox";
-const SANDBOX_TARGET_PREFIX = "action:sandbox:";
-const EMPTY_SANDBOX_TARGETS: readonly AddProjectTarget[] = [];
 const environmentValue = (id: EnvironmentId) => `env:${id}`;
 
 export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvironmentSelector({
@@ -60,10 +53,7 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
   environmentId,
   availableEnvironments,
   onEnvironmentChange,
-  sandboxTargets = EMPTY_SANDBOX_TARGETS,
-  offersOtherMachines = true,
   onAddToMachine,
-  onConnectSandbox,
 }: BranchToolbarEnvironmentSelectorProps) {
   const gt = useGT();
   const m = useMessages();
@@ -82,6 +72,7 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
     availableEnvironments.find((env) => env.environmentId === environmentId) ?? null;
 
   const shortLabel = (env: EnvironmentOption) => {
+    if (env.label.trim().toLowerCase() === "sandbox") return env.label;
     if (env.machine === "sandbox") return gt`Sandbox · ${{ machine: env.label }}`;
     if (!env.isPrimary || window.desktopBridge === undefined) return env.label;
     return isMacPlatform(navigator.platform) ? gt`On this Mac` : gt`On this computer`;
@@ -96,24 +87,12 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
       value: environmentValue(env.environmentId),
       label: shortLabel(env),
     })),
-    ...sandboxTargets.map((target) => ({
-      value: `${SANDBOX_TARGET_PREFIX}${target.environmentId}`,
-      label: target.label,
-    })),
-    ...(onConnectSandbox ? [{ value: CONNECT_SANDBOX_VALUE, label: gt`Connect a sandbox` }] : []),
-    ...(onAddToMachine && offersOtherMachines
-      ? [{ value: ADD_MACHINE_VALUE, label: gt`Add to another machine` }]
-      : []),
+    ...(onAddToMachine ? [{ value: ADD_MACHINE_VALUE, label: gt`Add to another machine` }] : []),
   ];
 
   // Match the xs control's height and padding: the composer strip has no min-height,
   // and its glass seam assumes that height even when this label is the only control.
-  if (
-    envLocked ||
-    (onEnvironmentChange === undefined &&
-      onAddToMachine === undefined &&
-      onConnectSandbox === undefined)
-  ) {
+  if (envLocked || (onEnvironmentChange === undefined && onAddToMachine === undefined)) {
     const lockedRow = (
       <span
         className="inline-flex h-7 min-w-0 max-w-full items-center gap-1.5 border border-transparent px-1.75 font-normal text-muted-foreground/70 text-sm sm:h-6 sm:text-xs"
@@ -145,10 +124,6 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
       onValueChange={(value) => {
         if (value === ADD_MACHINE_VALUE) {
           onAddToMachine?.(null);
-        } else if (value === CONNECT_SANDBOX_VALUE) {
-          onConnectSandbox?.();
-        } else if (value?.startsWith(SANDBOX_TARGET_PREFIX)) {
-          onAddToMachine?.(value.slice(SANDBOX_TARGET_PREFIX.length) as EnvironmentId);
         } else if (value === AUTO_VALUE) {
           onAutoEnvironment?.();
         } else if (value?.startsWith("env:")) {
@@ -254,45 +229,20 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
                       shortcutLabel={pinShortcutLabel}
                       onToggle={() => setEnvironmentPinned(env.environmentId, !env.pinned)}
                     />
+                    <CheckIcon
+                      aria-hidden="true"
+                      className={cn(
+                        "size-4 shrink-0",
+                        (autoEnvironmentLabel || env.environmentId !== environmentId) &&
+                          "invisible",
+                      )}
+                    />
                   </span>
                 </SelectItem>
               </Fragment>
             );
           })}
-          {sandboxTargets.map((target) => (
-            <SelectItem
-              key={target.environmentId}
-              value={`${SANDBOX_TARGET_PREFIX}${target.environmentId}`}
-            >
-              <span className="flex min-w-0 items-center gap-2.5 py-0.5">
-                <BoxIcon aria-hidden="true" className="size-4 shrink-0" />
-                <span className="flex min-w-0 flex-col">
-                  <span className="truncate" dir={textDirection(target.label)}>
-                    {target.label}
-                  </span>
-                  <span className="truncate text-xs text-muted-foreground">
-                    <T>Add this project to the sandbox</T>
-                  </span>
-                </span>
-              </span>
-            </SelectItem>
-          ))}
-          {onConnectSandbox ? (
-            <SelectItem value={CONNECT_SANDBOX_VALUE}>
-              <span className="flex min-w-0 items-center gap-2.5 py-0.5">
-                <BoxIcon aria-hidden="true" className="size-4 shrink-0" />
-                <span className="flex min-w-0 flex-col">
-                  <span className="truncate">
-                    <T>Connect a sandbox</T>
-                  </span>
-                  <span className="truncate text-xs text-muted-foreground">
-                    <T>Run agents isolated, on a machine of yours</T>
-                  </span>
-                </span>
-              </span>
-            </SelectItem>
-          ) : null}
-          {onAddToMachine && offersOtherMachines ? (
+          {onAddToMachine ? (
             <SelectItem value={ADD_MACHINE_VALUE}>
               <span className={ADD_TO_MACHINE_LABEL_CLASS}>
                 <PlusIcon aria-hidden="true" className="size-3" />

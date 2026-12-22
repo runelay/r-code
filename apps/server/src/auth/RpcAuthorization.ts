@@ -15,6 +15,7 @@ import {
   SecretStorePastedInput,
   AuthSettingsWriteScope,
   AuthProvidersManageScope,
+  AuthSourceControlWriteScope,
   AuthEnvironmentMaintainScope,
   AuthFilesystemReadScope,
   AuthFilesystemWriteScope,
@@ -111,6 +112,9 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.sandboxLendingList]: AuthProvidersManageScope,
   [WS_METHODS.sandboxLendingSet]: AuthProvidersManageScope,
   [WS_METHODS.sandboxLendingRemove]: AuthProvidersManageScope,
+  [WS_METHODS.sandboxProjectReceive]: AuthSourceControlWriteScope,
+  // Sends local files to the given address, so it needs what lending an account does.
+  [WS_METHODS.sandboxProjectSend]: AuthProvidersManageScope,
   [WS_METHODS.runelayList]: AuthProvidersManageScope,
   [WS_METHODS.runelayRead]: AuthProvidersManageScope,
   [WS_METHODS.runelayGraph]: AuthProvidersManageScope,

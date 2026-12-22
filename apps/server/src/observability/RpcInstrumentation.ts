@@ -46,6 +46,8 @@ const RPC_AGGREGATES = {
   [WS_METHODS.sandboxLendingList]: "server",
   [WS_METHODS.sandboxLendingSet]: "server",
   [WS_METHODS.sandboxLendingRemove]: "server",
+  [WS_METHODS.sandboxProjectReceive]: "server",
+  [WS_METHODS.sandboxProjectSend]: "server",
   [WS_METHODS.runelayList]: "server",
   [WS_METHODS.runelayRead]: "server",
   [WS_METHODS.runelayGraph]: "server",

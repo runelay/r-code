@@ -11,11 +11,12 @@ import {
   usePrimaryEnvironmentId,
 } from "~/state/environments";
 import { useEnvironmentQuery } from "~/state/query";
+import { readPreparedConnection } from "~/state/session";
 import { serverEnvironment } from "~/state/server";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { toastManager } from "../ui/toast";
 
-const GRANT_ATTEMPTS = 10;
+const GRANT_ATTEMPTS = 20;
 const GRANT_RETRY_MS = 1_000;
 const NO_PROVIDERS: ReadonlyArray<ServerProvider> = [];
 
@@ -61,19 +62,19 @@ export function useSandboxLending() {
   };
 
   const start = async (
-    sandbox: { readonly environmentId: EnvironmentId; readonly url: string },
+    environmentId: EnvironmentId,
     change: {
       readonly claudeInstanceId?: ProviderInstanceId;
       readonly github?: boolean;
     } = {},
   ) => {
     if (primaryId === null) return;
-    const { environmentId, url } = sandbox;
     const current = loans.data?.loans.find((loan) => loan.environmentId === environmentId);
     setBusy(environmentId);
     const token = await requestGrant(environmentId);
+    const url = readPreparedConnection(environmentId)?.httpBaseUrl;
     const result =
-      token === null
+      token === null || url === undefined
         ? null
         : await save({
             environmentId: primaryId,
@@ -99,7 +100,7 @@ export function useSandboxLending() {
       description:
         result?._tag === "Success" && result.value.outcome === "insecure"
           ? gt`The sandbox needs an HTTPS address to receive them.`
-          : gt`Check that the sandbox is on and that r/box is up to date.`,
+          : gt`Check that the sandbox is connected and up to date.`,
     });
   };
 
