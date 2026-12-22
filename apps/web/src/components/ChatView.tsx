@@ -2,7 +2,6 @@ import {
   composerRequiresModifier,
   composerShortcutEmpty,
 } from "@t3tools/client-runtime/composer-shortcut-context";
-import homeBackdropUrl from "../assets/home-backdrop.png";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { msg, useGT, useMessages, plural, part as gtPart } from "gt-react";
@@ -4321,11 +4320,9 @@ export default function ChatView(props: ChatViewProps) {
               )}
             >
               {isDraftHeroState ? (
-                <img
-                  alt=""
+                <div
                   aria-hidden="true"
-                  src={homeBackdropUrl}
-                  className="absolute inset-0 -z-10 hidden size-full object-cover object-bottom opacity-70 [mask-image:linear-gradient(to_bottom,transparent_35%,black_80%)] dark:[@media(min-height:44rem)]:block"
+                  className="home-backdrop absolute inset-0 -z-10 hidden [@media(min-height:44rem)]:block"
                 />
               ) : null}
               <div ref={draftHeroTransitionGroupRef} className="chat-composer-lane w-full">

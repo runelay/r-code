@@ -634,6 +634,29 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   }
 }
 
+/* The landscape is an alpha mask, so each theme paints it in its own color. */
+@utility home-backdrop {
+  background-color: color-mix(in srgb, var(--foreground) 9%, transparent);
+  mask-image:
+    url("./assets/home-backdrop.png"), linear-gradient(to bottom, transparent 35%, black 80%);
+  mask-position: bottom, center;
+  mask-size: cover, auto;
+  mask-repeat: no-repeat;
+  mask-composite: intersect;
+
+  .dark & {
+    background-color: color-mix(in srgb, var(--foreground) 5.6%, transparent);
+  }
+
+  [data-theme-id] & {
+    background-color: color-mix(in srgb, var(--app-theme-accent) 14%, transparent);
+  }
+
+  [data-theme-id].dark & {
+    background-color: color-mix(in srgb, var(--app-theme-accent) 12%, transparent);
+  }
+}
+
 @keyframes live-tool-shine {
   from {
     background-position:
