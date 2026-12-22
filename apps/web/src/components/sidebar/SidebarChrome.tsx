@@ -23,7 +23,11 @@ import { readPullRequestListPreferences } from "../pullRequest/pullRequestListPr
 import { isSidebarUtilityPage, useNavigateToMainApp } from "./mainAppLocation";
 import { SidebarHostPressureWarning } from "./SidebarHostPressureWarning";
 import { SidebarProviderUpdatePill } from "./SidebarProviderUpdatePill";
-import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUpdatePill";
+import {
+  SidebarUpdateArchitectureWarning,
+  SidebarUpdatePill,
+  SidebarUpdateReadyButton,
+} from "./SidebarUpdatePill";
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { SidebarEnvironmentPill } from "./SidebarEnvironmentPill";
 import { observeResize } from "~/lib/observeResize";
@@ -227,6 +231,7 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
     <SidebarFooter className="@container empty:hidden">
       <SidebarProviderUpdatePill />
       <SidebarUpdateArchitectureWarning />
+      <SidebarUpdateReadyButton />
     </SidebarFooter>
   );
 });

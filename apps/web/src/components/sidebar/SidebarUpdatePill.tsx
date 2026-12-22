@@ -279,6 +279,33 @@ function ManualUpdateNotice({
   );
 }
 
+export function SidebarUpdateReadyButton() {
+  const state = useDesktopUpdateState();
+  const gt = useGT();
+  const messages = useMessages();
+  const updatesDenial = managedUpdatesDenial(usePrimaryManagedPolicy(), messages);
+  const run = useUpdateEverythingRun();
+  const [isPending, setIsPending] = useState(false);
+  const bridge = window.desktopBridge;
+  if (!bridge || !state?.downloadedVersion || updatesDenial !== undefined || run !== null) {
+    return null;
+  }
+  if (resolveDesktopUpdateButtonAction(state) !== "install") return null;
+  return (
+    <Button
+      size="sm"
+      className="w-full"
+      disabled={isPending}
+      onClick={() => {
+        setIsPending(true);
+        void confirmAndInstallLocalUpdate(bridge, state).finally(() => setIsPending(false));
+      }}
+    >
+      {gt`Update to ${{ version: state.downloadedVersion }}`}
+    </Button>
+  );
+}
+
 export function SidebarUpdatePill() {
   return <SidebarUpdateControl />;
 }

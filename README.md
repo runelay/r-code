@@ -111,9 +111,9 @@ No macOS 13 ou mais novo, com Apple Silicon, ou no Linux x86_64, cole no termina
 curl -fsSL https://rcode.runelay.com/install | sh
 ```
 
-O comando baixa o r/code, confere o arquivo e instala: em `/Applications` no macOS, pelo pacote `.deb` no Ubuntu e no Debian, ou como AppImage em `~/.local/bin` nas outras distribuições. Para atualizar, rode de novo.
+O comando baixa o r/code, confere o arquivo e instala: em `/Applications` no macOS, pelo pacote `.deb` no Ubuntu e no Debian, ou como AppImage em `~/.local/bin` nas outras distribuições. O app avisa quando sai uma versão nova e atualiza com um botão.
 
-No Windows 10 ou mais novo, baixe o [instalador](https://rcode.runelay.com/download/r-code-x64.exe). Ele ainda não tem assinatura digital, então o SmartScreen pode avisar: clique em **Mais informações** e depois em **Executar assim mesmo**. Para atualizar, baixe e instale de novo.
+No Windows 10 ou mais novo, baixe o [instalador](https://rcode.runelay.com/download/r-code-x64.exe). Ele ainda não tem assinatura digital, então o SmartScreen pode avisar: clique em **Mais informações** e depois em **Executar assim mesmo**. O app avisa quando sai uma versão nova e atualiza com um botão.
 
 Você precisa de pelo menos um agente conectado, como `claude auth login` ou `codex login`.
 

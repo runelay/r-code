@@ -14,6 +14,9 @@ on:
 permissions:
   contents: read
 
+env:
+  T3CODE_DESKTOP_UPDATE_REPOSITORY: runelay/r-code
+
 concurrency:
   group: rcode-release-${{ github.ref }}
   cancel-in-progress: false
@@ -56,6 +59,11 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: scripts/verify-macos-dmg.sh "$RUNNER_TEMP/dmg/r-code-$VERSION-arm64.dmg" "$VERSION" "$RUNNER_TEMP/release"
+
+      - name: Collect the update archive
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: cp "$RUNNER_TEMP/dmg/r-code-$VERSION-arm64.zip" "$RUNNER_TEMP/release/r-code-arm64.zip"
 
       - name: Upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -280,6 +288,30 @@ jobs:
 
       - name: Write checksums
         run: cd release && sha256sum t3-*.tar.gz >SHA256SUMS
+
+      # The app's updater reads these to find and verify the newest version.
+      - name: Write update manifests
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          cd release
+          manifest() {
+            out="$1"
+            shift
+            {
+              printf '%s\n' "version: ${VERSION#v}" "files:"
+              for file in "$@"; do
+                printf '%s\n' "  - url: $file" \
+                  "    sha512: $(openssl dgst -sha512 -binary "$file" | base64 -w0)" \
+                  "    size: $(stat -c %s "$file")"
+              done
+              printf '%s\n' "path: $1" "sha512: $(openssl dgst -sha512 -binary "$1" | base64 -w0)" \
+                "releaseDate: '$(date -u +%Y-%m-%dT%H:%M:%S.000Z)'"
+            } >"$out"
+          }
+          manifest latest-mac.yml r-code-arm64.zip
+          manifest latest.yml r-code-x64.exe
+          manifest latest-linux.yml r-code-x64.AppImage r-code-x64.deb
 
       - name: Create release
         env:
