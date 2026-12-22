@@ -3256,7 +3256,8 @@ const countPayloadFiles = Effect.fn("desktopArtifact.countPayloadFiles")(functio
       const entryPath = path.join(directory, name);
       const kind = yield* resolveEntryType(fs, entryPath, type);
       if (kind === "Directory") {
-        pendingDirectories.push(entryPath);
+        // Only native Windows builds ship this bytecode, one small file per module.
+        if (name !== "server-compile-cache") pendingDirectories.push(entryPath);
       } else if (kind === "File") {
         count += 1;
       }
