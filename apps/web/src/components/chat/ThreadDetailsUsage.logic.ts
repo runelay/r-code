@@ -278,6 +278,30 @@ export function readThreadUsage(
   return { rows: [...rows.values()], tightest };
 }
 
+export function sessionSummary(
+  { rows, tightest }: ReturnType<typeof readThreadUsage>,
+  showUsed: boolean,
+) {
+  const sessions = rows.filter(({ reading }) => reading.window.kind === "session");
+  const fallback = tightest ?? rows[0];
+  const shown = sessions.length > 0 ? sessions : fallback ? [fallback] : [];
+  const [first] = shown;
+  if (!first) return null;
+  const left = Math.round(shown.reduce((sum, { reading }) => sum + reading.left, 0) / shown.length);
+  const tones = shown.map(({ reading }) => reading.tone);
+  const tone: UsageTone = tones.includes("error")
+    ? "error"
+    : tones.includes("warning")
+      ? "warning"
+      : null;
+  return {
+    label: first.reading.window.label,
+    displayed: usageLimitDisplayPercent(left, showUsed),
+    tone,
+    instanceIds: [...new Set(shown.map(({ instanceId }) => instanceId))],
+  };
+}
+
 /** The lowest reading among the limits the thread details panel shows for this instance. */
 export function tightestLimit(
   providerInstanceId: ProviderInstanceId,

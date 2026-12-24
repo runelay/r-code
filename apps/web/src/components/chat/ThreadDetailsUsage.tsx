@@ -16,8 +16,6 @@ import * as Schema from "effect/Schema";
 import { msg, useGT, useMessages } from "gt-react";
 import {
   ChevronDownIcon,
-  CalendarIcon,
-  ClockIcon,
   GaugeIcon,
   Minimize2Icon,
   RotateCcwIcon,
@@ -36,6 +34,12 @@ import { resolveProvidersForCwd } from "@t3tools/client-runtime/providerSkills";
 import { useFormattingLocale } from "../../i18n/I18nProvider";
 import { formatContextWindowTokens } from "../../lib/contextWindow";
 import { cn } from "../../lib/utils";
+import {
+  deriveProviderInstanceEntries,
+  type ProviderInstanceEntry,
+  resolveProviderInstanceInitials,
+  shouldShowInstanceBadge,
+} from "../../providerInstances";
 import { formatUpcomingTimestamp } from "../../timestampFormat";
 import { providerClients } from "../settings/providerDriverMeta";
 import { Button } from "../ui/button";
@@ -45,6 +49,7 @@ import { UsageAccessDialog } from "../usage/UsageAccessDialog";
 import { AccountChip, accountInitials } from "../usage/UsageLimitsPooled";
 import { readUsagePagePreferences, saveUsagePagePreferences } from "../usage/usagePagePreferences";
 import { contextWindowSegments, formatContextWindowCompactionMessage } from "./compaction.logic";
+import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
 import {
   THREAD_DETAILS_PANEL_CHEVRON_CLASS,
@@ -58,6 +63,7 @@ import {
   poolSources,
   readThreadUsage,
   resolveThreadDetailsLimits,
+  sessionSummary,
   threadUsageSelections,
   type UsageTone,
 } from "./ThreadDetailsUsage.logic";
@@ -114,7 +120,9 @@ export function ThreadDetailsUsage({
     runs,
     subagents,
   );
-  const { rows, tightest } = readThreadUsage(selections, providers, sources, now, showUsed);
+  const usage = readThreadUsage(selections, providers, sources, now, showUsed);
+  const { rows } = usage;
+  const entries = deriveProviderInstanceEntries(providers);
   const current = resolveThreadDetailsLimits(providerInstanceId, model, providers, sources, now);
   const limits = current?.kind === "instance" ? current.limits : undefined;
   const notice = limits && limitsNotice(limits, m);
@@ -123,13 +131,14 @@ export function ThreadDetailsUsage({
     const label =
       provider?.displayName?.trim() ||
       (provider ? (providerClients.get(provider.driver)?.label ?? provider.driver) : key);
-    return { key, group, label };
+    return { key, group, label, provider };
   });
-  const summary = tightest ?? rows[0];
+  const summary = sessionSummary(usage, showUsed);
   if (!current && !summary) return null;
 
-  const summaryProvider =
-    groups.length > 1 && groups.find(({ key }) => key === summary?.instanceId)?.label;
+  const summaryGroups = groups.filter(({ group }) =>
+    summary?.instanceIds.includes(group[0].instanceId),
+  );
   const direction = showUsed
     ? gt({ context: "consumed usage" })`Used`
     : gt({ context: "remaining usage" })`Left`;
@@ -150,7 +159,12 @@ export function ThreadDetailsUsage({
           />
         ) : notice && !rows.some((row) => row.instanceId === providerInstanceId) ? (
           <UsageRow
-            icon={ClockIcon}
+            logo={
+              <LimitLogo
+                provider={providers.find((entry) => entry.instanceId === providerInstanceId)}
+                entries={entries}
+              />
+            }
             label={gt({ context: "usage limits row label" })`Limits`}
             fill={null}
             tone={null}
@@ -170,10 +184,21 @@ export function ThreadDetailsUsage({
               render={<ThreadDetailsControl data-meter-row="" />}
               className="group/limits"
             >
-              <LimitKindIcon weekly={summary.reading.window.kind === "weekly"} />
+              <span className="flex shrink-0 items-center gap-1.5">
+                {summaryGroups.slice(0, 2).map(({ key, provider }) => (
+                  <LimitLogo key={key} provider={provider} entries={entries} />
+                ))}
+                {summaryGroups.length > 2 ? (
+                  <span aria-hidden className="text-muted-foreground tabular-nums">
+                    +{summaryGroups.length - 2}
+                  </span>
+                ) : null}
+              </span>
               <span className="min-w-0 truncate">
-                {summaryProvider ? `${summaryProvider} · ` : null}
-                {summary.reading.window.label}
+                <span className="sr-only">
+                  {summaryGroups.map(({ label }) => label).join(", ")}{" "}
+                </span>
+                {summary.label}
               </span>
               <span
                 aria-hidden
@@ -182,16 +207,14 @@ export function ThreadDetailsUsage({
                 <span
                   className={cn(
                     "block h-full rounded-full forced-colors:bg-[Highlight]",
-                    limitFillColor(summary.reading.tone),
+                    limitFillColor(summary.tone),
                   )}
-                  style={{ width: `${summary.reading.displayed}%` }}
+                  style={{ width: `${summary.displayed}%` }}
                 />
               </span>
               <span className="flex shrink-0 items-baseline gap-1 tabular-nums">
-                <span className={limitValueColor(summary.reading.tone)}>
-                  {summary.reading.displayed}%
-                </span>
-                <span className="text-muted-foreground lowercase">{direction}</span>
+                <span className={limitValueColor(summary.tone)}>{summary.displayed}%</span>
+                <span className="sr-only">{direction}</span>
               </span>
               <ChevronDownIcon
                 aria-hidden
@@ -202,13 +225,20 @@ export function ThreadDetailsUsage({
               />
             </CollapsibleTrigger>
             <CollapsiblePanel>
-              {groups.map(({ key, group, label }) => (
+              {groups.map(({ key, group, label, provider }) => (
                 <div key={key} className="flex min-w-0 flex-col">
                   {groups.length > 1 ? (
                     <span className="truncate px-2 pt-2 pb-1 text-muted-foreground">{label}</span>
                   ) : null}
                   {group.flatMap(({ key, accountLabel, reading }) => {
-                    const props = { anchor: limitsRef, now, showUsed, accountLabel };
+                    const props = {
+                      anchor: limitsRef,
+                      now,
+                      showUsed,
+                      accountLabel,
+                      provider,
+                      entries,
+                    };
                     if (!reading.weeklyMembers) {
                       return <LimitRow key={key} {...props} reading={reading} />;
                     }
@@ -252,7 +282,7 @@ function UsageAccessRow({
         data-meter-row=""
         className={cn(THREAD_DETAILS_PANEL_LOCKED_ROW_CLASS, "flex items-center")}
       >
-        <LimitKindIcon weekly={false} />
+        <LimitLogo provider={provider} entries={deriveProviderInstanceEntries(providers)} />
         <span className="min-w-0 truncate">
           {gt({ context: "usage limits row label" })`Limits`}
         </span>
@@ -513,9 +543,30 @@ function ContextWindowSegments({
   );
 }
 
-function LimitKindIcon({ weekly }: { readonly weekly: boolean }) {
-  const Icon = weekly ? CalendarIcon : ClockIcon;
-  return <Icon aria-hidden className="size-4 shrink-0 text-foreground/80" />;
+function LimitLogo({
+  provider,
+  entries,
+}: {
+  readonly provider: ServerProvider | undefined;
+  readonly entries: readonly ProviderInstanceEntry[];
+}) {
+  const entry = entries.find(({ instanceId }) => instanceId === provider?.instanceId);
+  if (!entry) return null;
+  return (
+    <span aria-hidden className="flex h-4 min-w-4 shrink-0 items-center">
+      <ProviderInstanceIcon
+        driverKind={entry.driverKind}
+        displayName={entry.displayName}
+        accentColor={entry.accentColor}
+        acpRegistryAgentId={entry.acpRegistryAgentId}
+        acpRegistryIconUrl={entry.acpRegistryIconUrl}
+        showBadge={shouldShowInstanceBadge(entry, entries)}
+        badgeText={resolveProviderInstanceInitials(entry, entries)}
+        size="compact"
+        iconClassName="size-4"
+      />
+    </span>
+  );
 }
 
 function limitFillColor(tone: UsageTone) {
@@ -537,7 +588,11 @@ function LimitRow({
   now,
   accountLabel,
   showUsed,
+  provider,
+  entries,
 }: {
+  readonly entries: readonly ProviderInstanceEntry[];
+  readonly provider: ServerProvider | undefined;
   readonly anchor: RefObject<HTMLDivElement | null>;
   readonly reading: ReturnType<typeof limitReading>;
   readonly member?: LimitPoolMember;
@@ -608,7 +663,7 @@ function LimitRow({
           />
         }
       >
-        <LimitKindIcon weekly={window.kind === "weekly"} />
+        <LimitLogo provider={provider} entries={entries} />
         <span className="-me-1 flex min-w-0 items-center gap-1.5 text-foreground/80 group-hover/limit:text-foreground">
           <span className="truncate font-medium">{window.label}</span>
           {chip ? (
@@ -656,6 +711,7 @@ function LimitRow({
 /** One icon, label, optional hairline, and right-aligned value row, styled like the limit rows; the whole row opens the details tooltip. With `opensUsage` it links to the usage page. */
 export function UsageRow({
   icon: Icon,
+  logo,
   label,
   fill,
   tone,
@@ -668,6 +724,7 @@ export function UsageRow({
   opensUsage = false,
 }: {
   readonly icon?: LucideIcon;
+  readonly logo?: ReactNode;
   readonly label: string;
   /** Bar fill from 0 to 100. Null hides the bar and mutes the value. */
   readonly fill: number | null;
@@ -706,6 +763,7 @@ export function UsageRow({
           )
         }
       >
+        {logo}
         {Icon ? <Icon aria-hidden className="size-4 shrink-0 text-foreground/80" /> : null}
         <span className="min-w-0 truncate font-medium text-foreground/80 group-hover/usage:text-foreground">
           {label}
