@@ -12,6 +12,7 @@ import {
   poolSources,
   readThreadUsage,
   resolveThreadDetailsLimits,
+  sessionSummary,
   threadUsageSelections,
 } from "./ThreadDetailsUsage.logic";
 
@@ -156,5 +157,26 @@ describe("readThreadUsage", () => {
       reading: { left: 70 },
     });
     expect(read("completed").rows.map((row) => row.instanceId)).toEqual([codexId, instanceId]);
+  });
+
+  it("averages the session limit of every account in the thread, toned by the worst one", () => {
+    const work = ProviderInstanceId.make("claude-work");
+    const providers = [
+      claudeInstance(limitsAt(95)),
+      { ...claudeInstance(limitsAt(25)), instanceId: work },
+    ];
+    const selections = threadUsageSelections(
+      { instanceId: work, model: "claude-opus-5-6" },
+      [{ status: "completed", modelSelection: { instanceId, model: "claude-opus-5-6" } }],
+      [],
+    );
+    expect(
+      sessionSummary(readThreadUsage(selections, providers, [], now, false), false),
+    ).toMatchObject({
+      label: "Session",
+      displayed: 40,
+      tone: "error",
+      instanceIds: [work, instanceId],
+    });
   });
 });

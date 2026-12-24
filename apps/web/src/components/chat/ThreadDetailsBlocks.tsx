@@ -286,6 +286,7 @@ const BlockGrip = memo(function BlockGrip(props: {
             ? "start-0 top-2 group-has-[[data-thread-details-compact-rows]]/block:h-6"
             : "-start-2 top-0",
           isDragging && "opacity-100",
+          props.block.id === "usage" && "hidden",
         )}
       >
         <GripVerticalIcon className="size-3" aria-hidden />
