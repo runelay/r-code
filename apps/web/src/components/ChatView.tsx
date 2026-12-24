@@ -6,10 +6,6 @@ import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { msg, useGT, useMessages, plural, part as gtPart } from "gt-react";
 import { ChildThreadApprovals } from "./chat/ChildThreadApprovals";
-import {
-  draftRuntimeModeLimitsInstance,
-  draftSupportedRuntimeModes,
-} from "./chat/runtimeModeConfig";
 import { workspaceAreaProps } from "../lib/workspaceFocus";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { resolveNewThreadModelSelection } from "@t3tools/shared/usageLimits";
@@ -48,11 +44,12 @@ import { useComposerResume } from "./chat/useComposerResume";
 import { ThreadFind, ThreadFindCanvas } from "./chat/ThreadFindProvider";
 import { closeThreadFindIn, openThreadFind, useThreadFindOpen } from "./chat/threadFindStore";
 import { THREAD_FIND_BAR_RESERVED_HEIGHT } from "./chat/ThreadFindBar";
-import { useUsageLimitRecoveryBannerItem } from "./chat/UsageLimitRecoveryBanner";
+import { useUsageLimitRecoveryNotice } from "./chat/UsageLimitRecoveryBanner";
 import {
   isThreadEnvironmentLocked,
   resolveDraftHeroState,
   resolveThreadErrorBanner,
+  threadErrorHasTimelineRow,
 } from "./ChatView.logic";
 import { useQueuedRunEdit } from "./chat/useQueuedRunEdit";
 import { recallCheckoutIsRepo, rememberCheckoutIsRepo } from "./ChatView.logic";
@@ -71,6 +68,7 @@ import {
 } from "./chat/threadSubagentsPanel.logic";
 import { subagentRequest } from "@t3tools/client-runtime/state/threads";
 import { usePendingThreadRequests } from "./chat/usePendingThreadRequests";
+import { useChildThreadQuestion } from "./chat/useChildThreadQuestion";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { resolveWorktreeRepositorySelection } from "@t3tools/client-runtime/state/thread-repositories";
 import { visibleThreadPullRequests } from "@t3tools/shared/threadPullRequests";
@@ -91,7 +89,6 @@ import { useChatShortcuts } from "./chat/useChatShortcuts";
 import { threadCanStartHandoff } from "@t3tools/client-runtime/state/peerLinks";
 import { canMoveThreadWorkspaceAtom } from "../state/threadWorkspace";
 import { MissingWorkspaceWarning } from "./chat/ThreadWorkspaceDialog";
-import { ChatBannerLane } from "./chat/ChatBannerLane";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import {
@@ -247,10 +244,10 @@ import {
   useThreadHandoffBannerItem,
 } from "./chat/ThreadHandoffBanner";
 import { BranchToolbar, type BranchToolbarHandle } from "./BranchToolbar";
-import { ComposerContextPermissions } from "./ComposerContextPermissions";
 import { makeWorkspaceFileDropHandlers } from "./chat/workspaceFileDrop";
 import { isEditableFocused } from "../lib/editableFocus";
-import { DEFAULT_RESOLVED_KEYBINDINGS } from "@t3tools/shared/keybindings";
+import { backgroundVoiceInput, hasPresentedActiveVoiceInput } from "../speech/voiceInputSession";
+import { DEFAULT_RESOLVED_KEYBINDINGS, isMacPlatform } from "@t3tools/shared/keybindings";
 import { effectiveShortcutsForCommand, shortcutLabelForCommand } from "../keybindings";
 import { cn } from "~/lib/utils";
 import { COLLAPSED_SIDEBAR_TITLEBAR_INSET_CLASS } from "~/workspaceTitlebar";
@@ -321,7 +318,11 @@ import {
 import { holdBrowserTraceUploads } from "../state/browserTraceUpload";
 import { hostEnvironmentIdAtom } from "../state/primaryEnvironment";
 import { FORK_UNAVAILABLE } from "@t3tools/client-runtime/state/composer-dispatch";
-import { environmentThreadDetails, threadEnvironment } from "../state/threads";
+import {
+  childThreadApprovalsAtom,
+  environmentThreadDetails,
+  threadEnvironment,
+} from "../state/threads";
 import {
   resolveProviderMentionSkillsForCwd,
   resolveProvidersForCwd,
@@ -382,7 +383,11 @@ import { getTriggerDisplayModelName } from "./chat/providerIconUtils";
 import { resolveScrollToEndClearance } from "./composerFooterLayout";
 import { ChatHeader } from "./chat/ChatHeader";
 import { useSideChat } from "./chat/useSideChat";
-import { sideThreadComposer, sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
+import {
+  sideThreadComposer,
+  sideThreadKindOf,
+  sideThreadOpenIntentOf,
+} from "@t3tools/client-runtime/side-thread";
 import { useOpenSurfaceInMainView } from "../hooks/useOpenSurfaceInMainView";
 import { useRemoteOpenState } from "~/remoteOpen";
 import { shouldShowOpenInPicker } from "./chat/OpenInPicker.logic";
@@ -405,14 +410,20 @@ import {
   shouldShowEnvironmentIndicator,
 } from "./BranchToolbar.logic";
 import {
+  dismissProviderStatusBannerForSession,
   getProviderStatusDismissalKey,
   shouldShowProviderStatusBanner,
   useProviderStatusBannerDismissed,
+  useProviderStatusBannerItem,
 } from "./chat/ProviderStatusBanner";
 import {
+  dismissThreadErrorBannerForSession,
   getThreadErrorBannerKey,
+  getThreadErrorBannerMessage,
+  isChatGptLimitCode,
   isThreadErrorBannerDismissedForSession,
   shouldShowThreadErrorBanner,
+  threadErrorBannerItem,
 } from "./chat/ThreadErrorBanner";
 import { QueuedRunsControl, type QueuedRunsControlHandle } from "./chat/QueuedRunsControl";
 import { useThreadLinkedPullRequest } from "./pullRequest/useThreadLinkedPullRequest";
@@ -478,10 +489,16 @@ import { useDelayedStatus } from "../hooks/useDelayedStatus";
 import { useTimelineFollow } from "./chat/useTimelineFollow";
 import {
   type EnvironmentUnavailableState,
+  isEnvironmentUnavailableNotice,
   useSystemComposerBanners,
 } from "./chat/useSystemComposerBanners";
 import { useDraftHeroLayoutTransition } from "./chat/useDraftHeroLayoutTransition";
 import { useLocalDispatchState } from "./chat/useLocalDispatchState";
+import {
+  composerThreadRequest,
+  useComposerThreadRequestAnswerable,
+  type ComposerThreadRequest,
+} from "./chat/ComposerThreadRequest";
 import { draftFanoutSelectionsAtom, draftSendState } from "./chat/chatViewSend";
 import {
   isCompactCommandMessage,
@@ -731,8 +748,6 @@ export default function ChatView(props: ChatViewProps) {
     [syncingPrimaryThread],
   );
   const threadDetailLoading = threadSyncPhase === "loading";
-  // Held back briefly, so a quick sync does not flash a status line at the end of the timeline.
-  const delayedThreadSyncPhase = useDelayedStatus(routeThreadKey, threadSyncPhase);
   const activeProviderThread = serverProjection?.providerThreads.find(
     (thread) => thread.id === serverProjection.thread.activeProviderThreadId,
   );
@@ -742,6 +757,13 @@ export default function ChatView(props: ChatViewProps) {
     activeProviderThread,
   );
   const serverVisibleTurnItems = useQuietThreadVisibleTurnItems(routeThreadDetailRef);
+  const serverRequestRows = serverVisibleTurnItems.filter(
+    ({ item }) =>
+      item.type === "secret_request" ||
+      item.type === "handoff_request" ||
+      item.type === "link_request",
+  );
+  const serverErrorRows = serverVisibleTurnItems.filter(({ item }) => item.type === "error");
   const serverThreadHistory = useThreadHistory(routeThreadDetailRef);
   const loadOldestTimelineHistory = (signal: AbortSignal) => {
     if (routeThreadDetailRef === null) return;
@@ -1529,15 +1551,6 @@ export default function ChatView(props: ChatViewProps) {
   );
   const hasMultipleEnvironments = logicalProjectEnvironments.length > 1;
   const canAutoBalanceEnvironments = hasMultipleEnvironments && !activeProjectIsScratch;
-  const activeEnvironmentOption =
-    logicalProjectEnvironments.find(
-      (environment) => environment.environmentId === activeThread?.environmentId,
-    ) ?? null;
-  const showComposerEnvironmentIndicator = shouldShowEnvironmentIndicator({
-    activeEnvironment: activeEnvironmentOption,
-    canPickEnvironment: hasMultipleEnvironments,
-  });
-
   const pullRequestLinking = usePullRequestLinking(environmentId);
   // Best effort: the thread already exists, so a failed link is only logged.
   const linkCheckoutPullRequest = useStableCallback((threadRef: ScopedThreadRef, url: string) => {
@@ -1674,7 +1687,10 @@ export default function ChatView(props: ChatViewProps) {
     hasMultipleRegisteredEnvironments: environments.length > 1,
     automaticEnvironment,
     autoUpdateEnvironments,
+    threadKey: routeThreadKey,
+    threadSyncing: threadSyncPhase === "loading" || threadSyncPhase === "syncing",
   });
+  const reconnectNoticeShown = systemComposerBannerItems.some(isEnvironmentUnavailableNotice);
   const providerInstanceEntries = providerInstanceEntriesFor(
     providerStatuses,
     settings,
@@ -1864,21 +1880,26 @@ export default function ChatView(props: ChatViewProps) {
     dispatchedProviderEntry === undefined
       ? null
       : pendingProviderStartup(serverProjection, dispatchedProviderEntry.instanceId);
+  const dispatchStartupLabel =
+    (isSendBusy || activeActivityRun?.status === "preparing") &&
+    dispatchedProviderEntry &&
+    dispatchedProviderStartup
+      ? presentProviderStarting({
+          instanceId: dispatchedProviderEntry.instanceId,
+          driver: dispatchedProviderEntry.driverKind,
+          displayName: dispatchedProviderEntry.snapshot.displayName,
+          phase: dispatchedProviderStartup.phase,
+        })
+      : null;
   const providerStartingRun =
     activeActivityRun?.providerStartingLabelMsg !== undefined
       ? activeActivityRun
       : isSendBusy &&
-          dispatchedProviderEntry !== undefined &&
-          dispatchedProviderStartup !== null &&
           (activeActivityRun === null || !ACTIVE_RUN_STATUSES.has(activeActivityRun.status))
-        ? presentProviderStarting({
-            instanceId: dispatchedProviderEntry.instanceId,
-            driver: dispatchedProviderEntry.driverKind,
-            displayName: dispatchedProviderEntry.snapshot.displayName,
-            phase: dispatchedProviderStartup.phase,
-          })
+        ? dispatchStartupLabel
         : null;
   const activeRunPreparing = activeActivityRun?.status === "preparing";
+  const composerStartup = providerStartingRun ?? (activeRunPreparing ? dispatchStartupLabel : null);
   const sendQueuesBehindSetup =
     isServerThread && (activeRunPreparing || activeActivityRun?.status === "starting");
   const [setupQueueSendThreadKey, setSetupQueueSendThreadKey] = useState<string | null>(null);
@@ -2151,7 +2172,6 @@ export default function ChatView(props: ChatViewProps) {
   )
     ? activeProviderStatus
     : null;
-  const hasTimelineTopBanner = Boolean(timelineThreadError) || visibleProviderStatus !== null;
   const activeProjectCwd = activeProject?.workspaceRoot ?? null;
   const activeThreadWorktreePath = activeThread?.worktreePath ?? null;
   const activeWorkspaceRoot = activeThreadWorktreePath ?? activeProjectCwd ?? undefined;
@@ -2174,6 +2194,18 @@ export default function ChatView(props: ChatViewProps) {
   // Provider-native subagents cannot take messages; approvals and questions go to the top-level parent.
   const showProviderSubagentBar = isProviderSubagent;
   const composerMounted = !showProviderSubagentBar;
+  const canAnswerRequest = useComposerThreadRequestAnswerable(environmentId);
+  // Only move a card out of the timeline when the viewer can answer it here.
+  let pillRequest: ComposerThreadRequest | null = null;
+  if (composerMounted) {
+    for (const row of serverRequestRows) {
+      const candidate = composerThreadRequest(row);
+      if (candidate && canAnswerRequest(candidate)) {
+        pillRequest = candidate;
+        break;
+      }
+    }
+  }
   const providerSubagentModels = selectedProviderEntry?.models ?? EMPTY_PROVIDER_MODELS;
   // Providers can report dated model ids or aliases.
   const providerSubagentModelSlug = selectedProviderEntry
@@ -2204,7 +2236,13 @@ export default function ChatView(props: ChatViewProps) {
       persistInActiveThreads: settings.persistComposerContextStrip,
       hasActiveProject: activeProject !== null && !showProviderSubagentBar,
       isGitRepo,
-      showEnvironmentIndicator: showComposerEnvironmentIndicator,
+      showEnvironmentIndicator: shouldShowEnvironmentIndicator({
+        activeEnvironment:
+          logicalProjectEnvironments.find(
+            (environment) => environment.environmentId === activeThread?.environmentId,
+          ) ?? null,
+        canPickEnvironment: hasMultipleEnvironments,
+      }),
     });
   const terminalShortcutLabelOptions = {
     context: {
@@ -2995,6 +3033,27 @@ export default function ChatView(props: ChatViewProps) {
     scrollToEnd,
     persistThreadSettingsForNextTurn,
   });
+  // A child's question is answered in this pill unless this thread is itself waiting on the user.
+  const waitingChildQuestion = useChildThreadQuestion({
+    environmentId,
+    parentRef: activeThreadRef,
+    fallbackDraftTarget: composerDraftTarget,
+    setComposerDraftPrompt,
+    composerRef,
+    setThreadError,
+  });
+  const childQuestion =
+    activePendingApproval || activePendingUserInput || activeThreadShell?.hasPendingUserInput
+      ? null
+      : waitingChildQuestion;
+  const openChildQuestion = (event: ReactMouseEvent) => {
+    if (!childQuestion) return;
+    onOpenRelatedThreadStable(
+      childQuestion.child.id,
+      childQuestion.child.environmentId,
+      sideThreadOpenIntentOf(event, isMacPlatform(navigator.platform)),
+    );
+  };
   const activeThreadHasCompactableConversation = hasCompactableConversation({
     visibleTurnItems: serverVisibleTurnItems,
     hasMoreHistory: serverThreadHistory.hasMoreHistory,
@@ -3037,6 +3096,17 @@ export default function ChatView(props: ChatViewProps) {
     pendingUserInputs.length > 0;
   // A typed /compact queues behind a running turn, so only the immediate compaction waits for idle.
   const compactDisabled = compactThreadUnavailable || isWorking || missingWorkspace !== null;
+  const compactUnavailableReason = !compactDisabled
+    ? null
+    : isWorking
+      ? gt`Compact when the agent finishes`
+      : pendingApprovals.length > 0 || pendingUserInputs.length > 0
+        ? gt`Answer the pending request first`
+        : !manualCompactionProviderAvailable
+          ? gt`This provider cannot compact on request`
+          : !activeThreadHasCompactableConversation
+            ? gt`Nothing to compact yet`
+            : gt`Compacting is unavailable right now`;
   // The context window is the current conversation's, so neither a handoff destination nor
   // the fresh session armed by /clear inherits it.
   const resumeCompactionDeadlineMs =
@@ -3115,7 +3185,8 @@ export default function ChatView(props: ChatViewProps) {
     );
     return item ? [item] : [];
   });
-  const limitRecoveryBanner = useUsageLimitRecoveryBannerItem(
+  // A run stopped by a usage limit is a state of the composer's activity pill, not a notice.
+  const limitRecoveryNotice = useUsageLimitRecoveryNotice(
     limitRecoveryRun !== null && activeThreadShell !== null
       ? {
           runId: limitRecoveryRun.runId,
@@ -3193,7 +3264,6 @@ export default function ChatView(props: ChatViewProps) {
             ),
           ]
         : [];
-    const limitRecoveryItems = limitRecoveryBanner === null ? [] : [limitRecoveryBanner];
     const extensionStatusBanner = extensionStatusBannerItem(
       deriveProviderExtensionStatuses(serverProjection),
     );
@@ -3217,7 +3287,6 @@ export default function ChatView(props: ChatViewProps) {
       return [
         ...feedbackBannerItems,
         ...fallbackItems,
-        ...limitRecoveryItems,
         ...extensionStatusItems,
         ...usageLimitsItems,
         ...projectCloneItems,
@@ -3230,7 +3299,6 @@ export default function ChatView(props: ChatViewProps) {
     return [
       ...feedbackBannerItems,
       ...fallbackItems,
-      ...limitRecoveryItems,
       ...extensionStatusItems,
       ...usageLimitsItems,
       ...projectCloneItems,
@@ -3294,6 +3362,7 @@ export default function ChatView(props: ChatViewProps) {
         ),
         preparingImages: countPreparingComposerImages(composerDraftTargetKey) > 0,
         pendingDraftWork: pendingDraftWork.has(composerDraftTargetKey),
+        dictating: composerRef.current?.isVoiceInputActive() ?? false,
         prompt: promptRef.current,
       }),
       composerRequiresModifier: composerRequiresModifier(settings.sendShortcut, promptRef.current),
@@ -3372,6 +3441,18 @@ export default function ChatView(props: ChatViewProps) {
       },
       "thread.steerQueuedMessage": ({ event }) => {
         if (event.isComposing || event.keyCode === 229) return false;
+        // Leave Ctrl+Enter to dictation submission on non-Mac platforms.
+        if (
+          (composerRef.current?.isVoiceInputActive() || hasPresentedActiveVoiceInput()) &&
+          event.key === "Enter" &&
+          event.ctrlKey &&
+          !event.metaKey &&
+          !event.shiftKey &&
+          !event.altKey &&
+          !isMacPlatform(navigator.platform)
+        ) {
+          return false;
+        }
         return steerNextQueuedMessage(event.repeat);
       },
       "thread.editQueuedMessage": ({ event }) =>
@@ -3380,6 +3461,15 @@ export default function ChatView(props: ChatViewProps) {
         queuedRunsControlRef.current?.editLatest(event.repeat) === true,
       "thread.stop": ({ event }) => {
         if (!canInterruptRunningThread) return false;
+        // Leave Escape to dictation while it runs.
+        if (
+          event.key === "Escape" &&
+          (composerRef.current?.isVoiceInputActive() ||
+            hasPresentedActiveVoiceInput() ||
+            backgroundVoiceInput())
+        ) {
+          return false;
+        }
         if (!event.repeat && composerRef.current?.requestStop() !== true) void onInterruptStable();
       },
     },
@@ -3551,6 +3641,54 @@ export default function ChatView(props: ChatViewProps) {
     setPendingServerThreadStartFromOriginByThreadId,
     scheduleComposerFocus: scheduleComposerFocusStable,
   });
+  const threadErrorCode = threadErrorIsServerRuntimeError
+    ? (serverRuntime?.lastErrorCode ?? null)
+    : null;
+  // The missing workspace warning at the end of the timeline already stands for its error.
+  const pendingThreadError =
+    workspaceError && threadErrorIsServerRuntimeError ? null : timelineThreadError;
+  // A failed turn's own row says it in full, so nothing repeats it.
+  const threadErrorInTimeline =
+    pendingThreadError !== null &&
+    threadErrorHasTimelineRow({
+      error: pendingThreadError,
+      source: serverRuntime?.lastErrorSource ?? null,
+      rows: serverErrorRows,
+    })
+      ? pendingThreadError
+      : null;
+  const providerStatusItem = useProviderStatusBannerItem({
+    environmentId,
+    status: visibleProviderStatus,
+    onDismiss: () => dismissProviderStatusBannerForSession(providerStatusDismissalKey),
+    onOpenProviderSetup: openProviderSetupStable,
+  });
+  const threadProblemItems: ComposerBannerStackItem[] = [
+    ...(pendingThreadError !== null &&
+    (threadErrorInTimeline === null || isChatGptLimitCode(threadErrorCode))
+      ? [
+          threadErrorBannerItem(
+            {
+              id: `thread-error:${threadErrorBannerKey ?? routeThreadKey}`,
+              error: pendingThreadError,
+              fromProvider: threadErrorIsServerRuntimeError,
+              errorClass: threadErrorIsServerRuntimeError
+                ? (serverRuntime?.lastErrorClass ?? null)
+                : null,
+              errorCode: threadErrorCode,
+              onDismiss: () => {
+                setThreadError(threadId, null);
+                dismissThreadErrorBannerForSession(threadErrorBannerKey);
+                setThreadErrorBannerDismissTick((tick) => tick + 1);
+              },
+            },
+            messages,
+          ),
+        ]
+      : []),
+    ...(providerStatusItem === null ? [] : [providerStatusItem]),
+  ];
+  const pillNotices = [...threadProblemItems, ...composerBannerItems];
   const { onResume, isResuming } = useComposerResume({
     environmentId,
     routeThreadKey,
@@ -3571,7 +3709,7 @@ export default function ChatView(props: ChatViewProps) {
     scrollToEnd,
     setThreadError,
   });
-  const { onSend } = useComposerSend({
+  const { onSend, captureDetachedSend } = useComposerSend({
     environmentId,
     workspaceMissing: missingWorkspace !== null,
     routeThreadKey,
@@ -3825,8 +3963,20 @@ export default function ChatView(props: ChatViewProps) {
     workLocallyResendReady,
   ]);
 
-  const shownThreadSyncPhase = activeEnvironmentUnavailable ? null : delayedThreadSyncPhase;
-  const hasThreadNow = attentionNow !== null || workNow !== null || goalNow !== null;
+  // Held back briefly, so a quick sync does not flash a status line at the end of the timeline.
+  // While the pill says the environment is reconnecting, it stands for the sync that follows too.
+  const shownThreadSyncPhase = useDelayedStatus(
+    routeThreadKey,
+    activeEnvironmentUnavailable || reconnectNoticeShown ? null : threadSyncPhase,
+  );
+  const footerWork = composerMounted ? null : workNow;
+  const childApprovals = useAtomValue(childThreadApprovalsAtom(activeThreadRef));
+  const childApprovalsShown =
+    childInputNow?.childThreadIds?.every((id) =>
+      childApprovals.some((entry) => entry.thread.threadId === id),
+    ) === true;
+  const footerAttention = composerMounted ? null : attentionNow;
+  const hasThreadNow = footerAttention !== null || footerWork !== null || goalNow !== null;
   const queuedRunCount = serverProjection ? getUserQueuedThreadRuns(serverProjection).length : 0;
   // The queue control is mounted for every server thread but joins the footer only while it shows
   // something, by its own rule: an optimistic message stops counting once the server has it.
@@ -3840,6 +3990,7 @@ export default function ChatView(props: ChatViewProps) {
   const scrollToEndSummary =
     [
       childInputNow?.waitingLabel ?? null,
+      threadErrorInTimeline === null ? null : gt`Provider error`,
       queuedRunCount === 0
         ? null
         : gt`${plural(
@@ -3860,7 +4011,12 @@ export default function ChatView(props: ChatViewProps) {
     ) : (
       <>
         {pendingHandoff}
-        <ThreadNow key={routeThreadKey} attention={attentionNow} work={workNow} goal={goalNow} />
+        <ThreadNow
+          key={routeThreadKey}
+          attention={footerAttention}
+          work={footerWork}
+          goal={goalNow}
+        />
         {threadStatusLine}
         {hasQueuedTurns ? queuedRunsControl : null}
         {missingWorkspace !== null && activeThreadRef !== null ? (
@@ -4145,25 +4301,12 @@ export default function ChatView(props: ChatViewProps) {
           >
             <ThreadFind stepRef={findStepRef} onClose={focusComposerStable} />
             {isWorkspaceFileDragActive ? <WorkspaceFileDropOverlay /> : null}
-            <ChatBannerLane
-              environmentId={activeThread.environmentId}
-              providerStatus={visibleProviderStatus}
-              providerStatusDismissalKey={providerStatusDismissalKey}
-              onOpenProviderSetup={openProviderSetupStable}
-              threadId={activeThread.id}
-              threadError={
-                workspaceError && threadErrorIsServerRuntimeError ? null : timelineThreadError
-              }
-              threadErrorClass={
-                threadErrorIsServerRuntimeError ? (serverRuntime?.lastErrorClass ?? null) : null
-              }
-              threadErrorCode={
-                threadErrorIsServerRuntimeError ? (serverRuntime?.lastErrorCode ?? null) : null
-              }
-              threadErrorBannerKey={threadErrorBannerKey}
-              setThreadError={setThreadError}
-              setThreadErrorBannerDismissTick={setThreadErrorBannerDismissTick}
-            />
+            {threadErrorInTimeline ? (
+              // The timeline's own row shows it; this speaks it when it lands.
+              <div key={threadErrorBannerKey} role="alert" className="sr-only">
+                {getThreadErrorBannerMessage(threadErrorInTimeline)}
+              </div>
+            ) : null}
             <div
               {...conversationArea}
               onPointerDownCapture={(event) => {
@@ -4177,6 +4320,12 @@ export default function ChatView(props: ChatViewProps) {
                   turnNavigationRef={turnNavigationRef}
                   pendingApprovals={pendingApprovals}
                   heldApprovalRequestIds={heldApprovalRequestIds}
+                  composerApprovalId={
+                    composerMounted && pendingUserInputs.length === 0
+                      ? activePendingApproval?.requestId
+                      : undefined
+                  }
+                  composerRequestId={pillRequest?.item.id}
                   respondingRequestIds={respondingRequestIds}
                   onRespondToApproval={onRespondToApprovalStable}
                   canOperateThread={canOperateThread}
@@ -4197,6 +4346,7 @@ export default function ChatView(props: ChatViewProps) {
                   {...(activeProject && !runsOutsideHostCheckout
                     ? { onRunShellCommand: parentPanel?.runShellCommand ?? runShellCommandStable }
                     : {})}
+                  composerStatus={composerMounted}
                   isWorking={isWorking}
                   runlessWorkActive={runlessWorkStartedAt !== null}
                   isCompacting={isCompacting}
@@ -4284,14 +4434,14 @@ export default function ChatView(props: ChatViewProps) {
                   onFooterGrow={onTimelineFooterGrowStable}
                   hideEmptyPlaceholder={isDraftHeroState || threadDetailLoading}
                   emptyPlaceholderInset={composerReservedHeight}
-                  topFadeEnabled={!hasTimelineTopBanner}
+                  topFadeEnabled
                   {...(threadHistoryControls === undefined
                     ? {}
                     : { historyControls: threadHistoryControls })}
                 />
               </WorkspaceMutationIdContext>
 
-              {showScrollToBottom && !isThreadFindActive && (
+              {showProviderSubagentBar && showScrollToBottom && !isThreadFindActive && (
                 <ScrollToEndButton
                   bottom={scrollToEndClearance + 4}
                   summary={scrollToEndSummary}
@@ -4331,9 +4481,10 @@ export default function ChatView(props: ChatViewProps) {
                   className="group/composer-stack pointer-events-auto relative z-10 mx-auto w-full max-w-(--chat-content-max-width)"
                 >
                   {isDraftHeroState ? (
-                    <div className="absolute inset-x-0 bottom-full">
+                    <div data-draft-headline="" className="absolute inset-x-0 bottom-full">
                       <div
-                        className="pb-4 group-has-data-[composer-shoulder-tab]/composer-stack:pb-0"
+                        // Leave room for the activity pill above the draft composer.
+                        className="pb-4 group-has-data-[composer-shoulder-tab]/composer-stack:pb-0 group-has-data-[reserve-space]/composer-stack:pb-14 group-has-data-[chat-composer-dictation-pill]/composer-stack:pb-14"
                         style={
                           forceExpandedMobileComposer
                             ? { viewTransitionName: MOBILE_DRAFT_HEADLINE_VIEW_TRANSITION_NAME }
@@ -4357,7 +4508,16 @@ export default function ChatView(props: ChatViewProps) {
                         : undefined
                     }
                   >
-                    <ChildThreadApprovals threadRef={activeThreadRef} />
+                    <ChildThreadApprovals
+                      threadRef={activeThreadRef}
+                      onOpenThread={onOpenRelatedThreadStable}
+                    />
+                    {composerMounted || threadProblemItems.length === 0 ? null : (
+                      // No composer, so no pill to hold them.
+                      <div className="flex flex-col gap-1 pb-1">
+                        <ComposerBannerStack items={threadProblemItems} detached />
+                      </div>
+                    )}
                     <div className="relative">
                       <ComposerSurface.Shell
                         variant={isDraftHeroState ? "home" : "thread"}
@@ -4457,10 +4617,59 @@ export default function ChatView(props: ChatViewProps) {
                                                 : projectCloneSendBlockReason))
                                 }
                                 isPreparingWorktree={isPreparingWorktree && !sendQueuesBehindSetup}
+                                activity={{
+                                  environmentId: activeThread.environmentId,
+                                  threadRef: routeThreadDetailRef,
+                                  agents: subagentsSurfaceAvailable
+                                    ? {
+                                        currentThreadId: activeThread.id,
+                                        projection: serverProjection,
+                                        shells: childSubagentShells,
+                                        reopenedRemoteTaskIds: reopenedRemoteTasks,
+                                      }
+                                    : null,
+                                  runId:
+                                    activeRunningTurnId ??
+                                    activeActivityRun?.runId ??
+                                    activeLatestRun?.runId ??
+                                    null,
+                                  work: workNow,
+                                  // The pill asks the child's question itself, and an approval has its own
+                                  // card above the composer; a "needs input" line would repeat either.
+                                  attention:
+                                    attentionNow === childInputNow &&
+                                    ((childQuestion && !pillRequest) || childApprovalsShown)
+                                      ? null
+                                      : attentionNow,
+                                  startup: composerStartup?.providerStartingLabelMsg
+                                    ? messages(composerStartup.providerStartingLabelMsg)
+                                    : null,
+                                  working: isWorking,
+                                  compacting: isCompacting,
+                                  startedAt: activeWorkStartedAt,
+                                  completedAt:
+                                    activeLatestRun?.status === "completed"
+                                      ? activeLatestRun.completedAt
+                                      : null,
+                                  workspaceRoot: activeWorkspaceRoot,
+                                  checkpoints: turnDiffSummaries,
+                                  onAgents: addSubagentsSurfaceStable,
+                                  onChanges: diffAvailable
+                                    ? openChangesFromThreadPanelStable
+                                    : undefined,
+                                  scroll:
+                                    showScrollToBottom && !isThreadFindActive
+                                      ? {
+                                          summary: scrollToEndSummary,
+                                          onClick: () => scrollToEnd(true),
+                                        }
+                                      : null,
+                                }}
+                                limitNotice={limitRecoveryNotice}
                                 bannerItems={
-                                  isDraftHeroState || composerBannerItems.length === 0
+                                  pillNotices.length === 0
                                     ? EMPTY_COMPOSER_BANNER_ITEMS
-                                    : composerBannerItems
+                                    : pillNotices
                                 }
                                 resumeCompactionTokens={resumeCompactionTokens}
                                 keepFullHistory={keepFullHistory}
@@ -4478,6 +4687,11 @@ export default function ChatView(props: ChatViewProps) {
                                 }
                                 environmentUnavailable={activeEnvironmentUnavailableState}
                                 activePendingApproval={activePendingApproval}
+                                threadRequest={pillRequest}
+                                childQuestion={
+                                  childQuestion && { ...childQuestion, onOpen: openChildQuestion }
+                                }
+                                onRespondToApproval={onRespondToApprovalStable}
                                 pendingApprovals={pendingApprovals}
                                 onHeldRequestIdsChange={onHeldRequestIdsChange}
                                 pendingUserInputs={pendingUserInputs}
@@ -4512,9 +4726,6 @@ export default function ChatView(props: ChatViewProps) {
                                 }
                                 onComposerOverlayHeightChange={publishComposerOverlayHeightStable}
                                 contextSlotRef={setComposerContextSlot}
-                                permissionsShownInStrip={
-                                  showComposerContextStrip && !isServerThread
-                                }
                                 promptRef={promptRef}
                                 composerImagesRef={composerImagesRef}
                                 composerFilesRef={composerFilesRef}
@@ -4525,6 +4736,7 @@ export default function ChatView(props: ChatViewProps) {
                                 onCompactContext={onComposerCompactContextStable}
                                 onSend={onComposerSendStable}
                                 onSteerNextQueuedMessage={steerNextQueuedMessageStable}
+                                captureDetachedSend={captureDetachedSend}
                                 onResume={onComposerResumeStable}
                                 onInterrupt={onInterruptStable}
                                 onSelectActivePendingUserInputOption={
@@ -4618,40 +4830,12 @@ export default function ChatView(props: ChatViewProps) {
                                       : undefined
                                   }
                                   availableEnvironments={logicalProjectEnvironments}
-                                  {...(isServerThread
-                                    ? {}
-                                    : {
-                                        trailing: (
-                                          <ComposerContextPermissions
-                                            environmentId={environmentId}
-                                            runtimeMode={runtimeMode}
-                                            supportedRuntimeModes={draftSupportedRuntimeModes(
-                                              activeProviderStatus?.supportedRuntimeModes,
-                                              multipleModelSelections,
-                                              providerStatuses,
-                                            )}
-                                            instanceId={draftRuntimeModeLimitsInstance(
-                                              activeProviderStatus?.instanceId,
-                                              multipleModelSelections,
-                                            )}
-                                            cwd={gitCwd}
-                                            onRuntimeModeChange={handleRuntimeModeChangeStable}
-                                          />
-                                        ),
-                                      })}
                                 />
                               </div>
                             )}
                           </div>
                         </div>
                       </ComposerSurface.Shell>
-                      {isDraftHeroState && composerBannerItems.length > 0 ? (
-                        // Out of flow, like the headline, so a notice never moves the centered composer.
-                        // Short windows keep the notice in flow so it can use the space above.
-                        <div className="absolute inset-x-0 top-full flex flex-col gap-1 pt-4 [@media(max-height:34rem)]:static">
-                          <ComposerBannerStack items={composerBannerItems} detached />
-                        </div>
-                      ) : null}
                     </div>
                     <div
                       aria-hidden
@@ -4751,7 +4935,11 @@ export default function ChatView(props: ChatViewProps) {
                     model: activeUsageModel,
                     sources: serverConfig?.usageLimitSources ?? EMPTY_USAGE_LIMIT_SOURCES,
                     contextWindow: activeContextWindow,
+                    runs: serverProjection?.runs,
+                    subagents: serverProjection?.subagents,
                   }}
+                  onCompactContext={onComposerCompactContextStable}
+                  compactUnavailableReason={compactUnavailableReason}
                   taskList={detailsTaskList}
                 />
 

@@ -1,3 +1,4 @@
+import type { ThreadId } from "@t3tools/contracts";
 import { CircleAlertIcon, RefreshCwIcon } from "lucide-react";
 import {
   createContext,
@@ -31,6 +32,17 @@ export function useThreadNowDisclosure(): ThreadNowDisclosureState {
   return ctx ?? { open: fallbackOpen, setOpen: setFallbackOpen, panelId: fallbackPanelId };
 }
 
+/** Shares one Details button's open state with the panel it opens. */
+export function ThreadNowDisclosure({ children }: { readonly children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  return (
+    <ThreadNowDisclosureContext value={{ open, setOpen, panelId }}>
+      {children}
+    </ThreadNowDisclosureContext>
+  );
+}
+
 /** A line of thread state for the end of the timeline. */
 export interface ThreadNowItem {
   readonly id: string;
@@ -39,6 +51,20 @@ export interface ThreadNowItem {
   readonly description?: ReactNode;
   readonly actions?: ReactNode;
   readonly details?: ReactNode;
+  /** The child threads this line already names, so a list beside it can leave them out. */
+  readonly childThreadIds?: ReadonlyArray<ThreadId>;
+  /** The composer separates the background process from the current turn. */
+  readonly background?: {
+    readonly summary: string;
+    readonly preview: string;
+    readonly command: boolean;
+    /** The turn holds for this work. Otherwise it only keeps running after the turn. */
+    readonly waiting: boolean;
+    readonly startedAtMs: number | null;
+    readonly controls: ReactNode;
+    /** What the controls' Details button opens. */
+    readonly details: ReactNode;
+  };
 }
 
 /** Matches ThreadStatusLine, so every line at the end of the timeline reads as one family. */

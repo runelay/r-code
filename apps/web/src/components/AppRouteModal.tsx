@@ -15,14 +15,15 @@ import { getCommandPaletteOpener } from "../commandPaletteStore";
 import { useNativeTitlebarHeight } from "../lib/windowControlsOverlay";
 import { requestWorkspaceContentFocus, requestWorkspaceFocus } from "../lib/workspaceFocus";
 import { useCloseAppModal } from "./sidebar/mainAppLocation";
+import { GlobalVoiceInputIndicator } from "./chat/GlobalVoiceInputIndicator";
 import { Button } from "./ui/button";
 import { DialogBackdrop } from "./ui/dialog";
 import { closeOpenPopups } from "./ui/open-popups";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 
 /**
- * Large modal for the Settings and Usage routes. Esc, the close button, or a press on the
- * backdrop returns to the page that opened it. Keyboard guards that skip dialogs exempt
+ * Large modal for the Usage route; Settings is a pane instead. Esc, the close button, or a press
+ * on the backdrop returns to the page that opened it. Keyboard guards that skip dialogs exempt
  * `[data-app-modal]`, because these pages own their shortcuts.
  */
 export function AppRouteModal({
@@ -167,6 +168,7 @@ export function AppRouteModal({
               className="absolute inset-x-0 top-0 hidden h-(--app-modal-titlebar-height) [-webkit-app-region:drag] max-sm:block"
             />
             {children}
+            <GlobalVoiceInputIndicator />
           </DialogPrimitive.Popup>
         </DialogPrimitive.Viewport>
       </DialogPrimitive.Portal>

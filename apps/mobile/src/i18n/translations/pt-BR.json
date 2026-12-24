@@ -7367,25 +7367,20 @@
   "269e47d8a7ec6d2c": "Este dispositivo não consegue acessar o r/code Connect",
   "8f820ec6dbabefd2": ["Este dispositivo não consegue acessar o túnel de ", ["host"]],
   "4f294820113ae5a2": ["O r/code Connect não conseguiu acessar o túnel de ", ["host"]],
-  "bb54c41bcdcd711b": [
-    "Em ",
-    ["host"],
-    ", verifique Configurações > Compartilhamento e acesso ou execute `t3 connect status`."
-  ],
   "f00d3e95b8f188d1": "Conecte este dispositivo à internet. O r/code se reconecta sozinho.",
   "604bcc3e9f6282a9": "Aguarde um momento. O r/code tenta novamente sozinho.",
   "df79f106b2d6845b": "Se continuar aguardando, recarregue ou reinicie o r/code neste dispositivo.",
-  "d8acbd125d2486c5": [
+  "6be1c3dcc26df5d5": [
     "Em um dispositivo já conectado a ",
     ["host"],
-    ", abra Configurações > Compartilhamento e acesso e aprove o dispositivo que mostra ",
+    ", abra Configurações > Acesso e aprove o dispositivo que mostra ",
     ["code"],
     "."
   ],
-  "da67210520c11ad7": [
+  "d7572efd29352b95": [
     "Em um dispositivo já conectado a ",
     ["host"],
-    ", abra Configurações > Compartilhamento e acesso e aprove este dispositivo."
+    ", abra Configurações > Acesso e aprove este dispositivo."
   ],
   "f3e316ff9ac84c8f": [
     "Ou execute `t3 auth connect-device approve ",
@@ -7599,7 +7594,7 @@
   "ef1c3cc4ca798ef0": ["O relay rejeitou a prova de vínculo do ambiente (", ["reason"], ")."],
   "726471d25d3652ef": "O relay não tem vínculo ativo para este ambiente. Se ele foi removido do r/code Connect, vincule-o novamente naquela máquina.",
   "3efa311379fe05a5": "O túnel do r/code Connect do ambiente ainda está sendo configurado.",
-  "15ab7e257672cb79": "Este ambiente está vinculado apenas para publicar a atividade dos agentes, então não aceita conexões. Naquele computador, abra Configurações > Compartilhamento e acesso e ative o r/code Connect.",
+  "2e2d24dc7bd3cc5b": "Este ambiente está vinculado apenas para publicar a atividade dos agentes, então não aceita conexões. Naquele computador, abra Configurações > Acesso e ative o r/code Connect.",
   "0185144978496216": ["O relay rejeitou a solicitação de conexão do ambiente (", ["reason"], ")."],
   "7862e9408c2e2094": "O relay rejeitou a solicitação de conexão do ambiente.",
   "a7ae4d73f8f95762": ["O relay não conseguiu acessar o endpoint do ambiente (", ["reason"], ")."],
@@ -13917,6 +13912,11 @@
   "99764ff16fb386f2": ["Este dispositivo não tem permissão para acessar ", ["host"]],
   "f84bceb7276af5cd": ["O r/code em ", ["host"], " não aceitou este dispositivo"],
   "16a1847326b41f4a": ["O r/code em ", ["host"], " não respondeu"],
+  "437fd88f7459f061": [
+    "Em ",
+    ["host"],
+    ", verifique Configurações > Acesso ou execute `t3 connect status`."
+  ],
   "296de0abdaad2844": [
     "A sessão deste dispositivo em ",
     ["host"],
@@ -13952,11 +13952,7 @@
     " ou pareie este dispositivo novamente."
   ],
   "07501a7c0bc63ea2": "Verifique se este dispositivo está conectado à mesma conta do r/code Connect que o host.",
-  "2288a363af441717": [
-    "Em ",
-    ["host"],
-    ", abra Configurações > Compartilhamento e acesso e ative o r/code Connect."
-  ],
+  "537d5744d8860b2c": ["Em ", ["host"], ", abra Configurações > Acesso e ative o r/code Connect."],
   "0b44c8586428bcaa": "Aguarde um minuto. O r/code tenta novamente sozinho.",
   "40a4c42a7de0a4c7": "Aguarde alguns minutos. O r/code tenta novamente sozinho.",
   "be9c037310085460": [

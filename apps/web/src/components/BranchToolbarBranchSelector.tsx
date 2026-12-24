@@ -28,6 +28,7 @@ import {
   useState,
   useTransition,
   type MouseEvent as ReactMouseEvent,
+  type ReactNode,
   type Ref,
 } from "react";
 
@@ -95,6 +96,7 @@ interface BranchToolbarBranchSelectorProps {
   ref?: Ref<BranchToolbarBranchSelectorHandle>;
   className?: string;
   displayMode?: "toolbar" | "panel";
+  panelActions?: ReactNode;
   environmentId: EnvironmentId;
   threadId: ThreadId;
   draftId?: DraftId;
@@ -125,6 +127,7 @@ export function BranchToolbarBranchSelector({
   ref,
   className,
   displayMode = "toolbar",
+  panelActions,
   environmentId,
   threadId,
   draftId,
@@ -949,7 +952,14 @@ export function BranchToolbarBranchSelector({
       popupProps={{
         align: displayMode === "panel" ? "start" : "end",
         side: displayMode === "panel" ? "bottom" : "top",
-        className: cn("flex flex-col", displayMode === "panel" ? "w-(--anchor-width)" : "w-80"),
+        className: cn(
+          "flex flex-col",
+          displayMode !== "panel"
+            ? "w-80"
+            : panelActions
+              ? "w-[min(17rem,var(--available-width))]"
+              : "w-(--anchor-width)",
+        ),
         ...(displayMode === "toolbar" ? composerFloatingLayerProps : {}),
       }}
     >
@@ -976,44 +986,52 @@ export function BranchToolbarBranchSelector({
             }}
           />
         ) : null}
-        <span
-          className="flex min-w-0"
-          onMouseDownCapture={(event) => {
-            if (event.button !== 0 || event.ctrlKey) {
-              event.stopPropagation();
-            }
-          }}
-          onContextMenu={(event) => handleBranchContextMenu(event, resolvedActiveBranch)}
+        <div
+          className={
+            panelActions ? "grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center" : "contents"
+          }
+          data-row-actions={panelActions ? true : undefined}
         >
-          <ComboboxTrigger
-            render={
-              displayMode === "panel" ? (
-                <ThreadDetailsControl part="select" />
-              ) : (
-                <ComposerControl size="xs" />
-              )
-            }
-            className="min-w-0 max-w-full active:scale-100"
-            disabled={isInitialBranchesLoadPending || isBranchActionPending}
-            // NVDA browse mode re-reads a combobox when its attributes change, not when its text does.
-            aria-label={gt`Branch: ${{ branch: triggerLabel }}`}
+          <span
+            className="flex min-w-0"
+            onMouseDownCapture={(event) => {
+              if (event.button !== 0 || event.ctrlKey) {
+                event.stopPropagation();
+              }
+            }}
+            onContextMenu={(event) => handleBranchContextMenu(event, resolvedActiveBranch)}
           >
-            <GitBranchIcon
-              className={cn(
-                "size-3 shrink-0",
-                displayMode === "panel" && THREAD_DETAILS_PANEL_ICON_CLASS,
-              )}
-            />
-            <ComposerContextLabel displayMode={displayMode}>
-              <MiddleTruncate
-                value={triggerLabel}
-                variant="cap-aligned"
-                className="w-full"
-                aria-hidden
+            <ComboboxTrigger
+              render={
+                displayMode === "panel" ? (
+                  <ThreadDetailsControl part="select" />
+                ) : (
+                  <ComposerControl size="xs" />
+                )
+              }
+              className="min-w-0 max-w-full active:scale-100"
+              disabled={isInitialBranchesLoadPending || isBranchActionPending}
+              // NVDA browse mode re-reads a combobox when its attributes change, not when its text does.
+              aria-label={gt`Branch: ${{ branch: triggerLabel }}`}
+            >
+              <GitBranchIcon
+                className={cn(
+                  "size-3 shrink-0",
+                  displayMode === "panel" && THREAD_DETAILS_PANEL_ICON_CLASS,
+                )}
               />
-            </ComposerContextLabel>
-          </ComboboxTrigger>
-        </span>
+              <ComposerContextLabel displayMode={displayMode}>
+                <MiddleTruncate
+                  value={triggerLabel}
+                  variant="cap-aligned"
+                  className="w-full"
+                  aria-hidden
+                />
+              </ComposerContextLabel>
+            </ComboboxTrigger>
+          </span>
+          {panelActions}
+        </div>
         {displayMode === "panel" ? (
           <ThreadDetailsThreadPrRows
             threadRef={threadRef}

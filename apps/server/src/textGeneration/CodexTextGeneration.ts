@@ -76,6 +76,7 @@ const CODEX_THREAD_SOURCE = {
   generatePrContent: "pr_content",
   generateBranchName: "branch_name",
   generateReviewGuide: "review_guide",
+  generateTranscriptionPostProcessing: "transcription_post_processing",
 } as const satisfies Record<TextGenerationOperations.Operation, string>;
 // Without it `codex exec` tags these threads "user", like a user's own chat. Codex 0.150 added it.
 const codexThreadSourceArgs = (
@@ -483,5 +484,7 @@ export const makeCodexTextGeneration = Effect.fn("makeCodexTextGeneration")(func
     }).pipe(Effect.ensuring(cleanup));
   });
 
-  return TextGenerationOperations.fromRunner("CodexTextGeneration", runCodexJson);
+  return TextGenerationOperations.fromRunner("CodexTextGeneration", runCodexJson, {
+    enforcesOutputSchema: true,
+  });
 });

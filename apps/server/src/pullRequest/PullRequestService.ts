@@ -660,6 +660,7 @@ function withRateLimitBackoff(
   const wrapped = {
     kind: api.kind,
     capabilities: api.capabilities,
+    ...(api.filtersReviewed === undefined ? {} : { filtersReviewed: api.filtersReviewed }),
     ...(api.mergeMessageRewrite === undefined
       ? {}
       : { mergeMessageRewrite: api.mergeMessageRewrite }),
@@ -1773,6 +1774,9 @@ const make = Effect.gen(function* () {
       viewerReviewRequested:
         input.item.author?.login.toLowerCase() !== viewer &&
         input.item.reviewRequestLogins.some((login) => login.toLowerCase() === viewer),
+      ...(input.item.viewerTeamReviewRequested === undefined
+        ? {}
+        : { viewerTeamReviewRequested: input.item.viewerTeamReviewRequested }),
       labels: input.item.labels,
       ...(input.item.reviewDecision === undefined || input.item.reviewDecision === null
         ? {}
@@ -1847,10 +1851,12 @@ const make = Effect.gen(function* () {
       })),
     ];
 
-    const selected =
-      continuation === null
-        ? projects
-        : projects.filter(({ cursorKey }) => continuation.has(cursorKey));
+    const reviewedOnly = input.filters?.reviewed === true;
+    const selected = projects.filter(
+      ({ api, cursorKey }) =>
+        (continuation === null || continuation.has(cursorKey)) &&
+        (!reviewedOnly || api.filtersReviewed === true),
+    );
     const readable = selected.filter((project) => viewerFor(project) !== undefined);
     const unreadable = selected
       .filter((project) => viewerFor(project) === undefined)
@@ -2060,7 +2066,8 @@ const make = Effect.gen(function* () {
             (project): Effect.Effect<RepositoryBatch> => {
               const key = project.repository.trim().toLowerCase();
               const fetched = rows.get(key) ?? [];
-              if (fetched.length === 0 && unresolved.has(key)) return readRepository(project);
+              if (fetched.length === 0 && unresolved.has(key) && !reviewedOnly)
+                return readRepository(project);
               const cursorHere = cursorOf(project);
               const items =
                 cursorHere === undefined
@@ -3727,10 +3734,10 @@ const make = Effect.gen(function* () {
 
   const filtersOfKey = (
     slots: ReadonlyArray<
-      string | ReadonlyArray<string> | ReadonlyArray<ReadonlyArray<string>> | null
+      string | true | ReadonlyArray<string> | ReadonlyArray<ReadonlyArray<string>> | null
     >,
   ): PullRequestListFilters => {
-    const [draft, review, checks, author, labels, excludedLabels] = slots;
+    const [draft, review, checks, author, labels, excludedLabels, reviewed] = slots;
     return {
       ...(typeof draft === "string" ? { draft: draft as "only" | "hide" } : {}),
       ...(typeof review === "string" ? { review: review as PullRequestListFilters["review"] } : {}),
@@ -3738,6 +3745,7 @@ const make = Effect.gen(function* () {
       ...(typeof author === "string" ? { author } : {}),
       ...(Array.isArray(labels) ? { labels: labels as ReadonlyArray<ReadonlyArray<string>> } : {}),
       ...(Array.isArray(excludedLabels) ? { excludedLabels } : {}),
+      ...(reviewed === true ? { reviewed } : {}),
     };
   };
 
@@ -3910,6 +3918,7 @@ const make = Effect.gen(function* () {
             input.filters.author ?? null,
             input.filters.labels ?? null,
             input.filters.excludedLabels ?? null,
+            input.filters.reviewed ?? null,
           ],
       input.projectId ?? null,
       input.projectIds === undefined ? null : [...input.projectIds].sort(),

@@ -5,7 +5,7 @@ import {
   isTailnetHost,
   normalizeHostname,
 } from "@t3tools/shared/hostClassification";
-import type { DesktopSshEnvironmentTarget, SandboxSize } from "@t3tools/contracts";
+import type { DesktopSshEnvironmentTarget } from "@t3tools/contracts";
 import * as Option from "effect/Option";
 
 import {
@@ -595,23 +595,6 @@ export function removedWithRelay(entry: ConnectionCatalogEntry): boolean {
   return routesAfterSignOut(connectionRoutes(entry)).length === 0;
 }
 
-/** The size of the sandbox an environment runs in, when this app created it over SSH. */
-export function sandboxSizeOf(entry: ConnectionCatalogEntry): SandboxSize | null {
-  for (const route of connectionRoutes(entry)) {
-    const profile = Option.getOrNull(route.profile);
-    if (profile?._tag === "SshConnectionProfile" && profile.target.sandbox !== undefined) {
-      return profile.target.sandbox;
-    }
-  }
-  return null;
-}
-
 export function sshTargetKey(target: DesktopSshEnvironmentTarget): string {
-  return JSON.stringify([
-    target.alias,
-    target.hostname,
-    target.username,
-    target.port,
-    ...(target.sandbox === undefined ? [] : [target.sandbox.cpus, target.sandbox.memoryMb]),
-  ]);
+  return JSON.stringify([target.alias, target.hostname, target.username, target.port]);
 }

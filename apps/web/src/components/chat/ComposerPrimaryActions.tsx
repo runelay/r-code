@@ -43,6 +43,7 @@ interface PendingActionState {
 }
 
 interface ComposerPrimaryActionsProps {
+  children?: ReactNode;
   compact: boolean;
   canOperateThread: boolean;
   pendingAction: PendingActionState | null;
@@ -56,6 +57,7 @@ interface ComposerPrimaryActionsProps {
   isSendBusy: boolean;
   /** A send is armed and waiting for its attachments to finish preparing or uploading. */
   isSendHeld?: boolean;
+  voiceInputActive?: boolean;
   sendDisabledReason: string | null;
   isEnvironmentUnavailable: boolean;
   isPreparingWorktree: boolean;
@@ -267,6 +269,7 @@ export function CollapsedComposerStopAction({
 }
 
 export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
+  children,
   compact,
   canOperateThread,
   pendingAction,
@@ -279,6 +282,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
   stopShortcutLabel = null,
   isSendBusy,
   isSendHeld = false,
+  voiceInputActive = false,
   sendDisabledReason,
   isEnvironmentUnavailable,
   isPreparingWorktree,
@@ -401,6 +405,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
             </Button>
           )
         ) : null}
+        {children}
         <button
           type="submit"
           className={cn(messageActionPillClassName, "h-8 sm:h-7", compact ? "px-3" : "px-4")}
@@ -413,7 +418,10 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
             isEnvironmentUnavailable ||
             isSendDisabled ||
             pendingAction.isResponding ||
-            (pendingAction.isLastQuestion ? !pendingAction.isComplete : !pendingAction.canAdvance)
+            (!voiceInputActive &&
+              (pendingAction.isLastQuestion
+                ? !pendingAction.isComplete
+                : !pendingAction.canAdvance))
           }
         >
           {formatPendingPrimaryActionLabel(
@@ -439,7 +447,12 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
     !isEditingQueuedMessage &&
     !isSendHeld
   ) {
-    return <>{renderStopGenerationButton(false)}</>;
+    return (
+      <>
+        {children}
+        {renderStopGenerationButton(false)}
+      </>
+    );
   }
 
   const showResume = canResume && !hasSendableContent && !isEditingQueuedMessage;
@@ -561,7 +574,12 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
     </Tooltip>
   );
   if (compactTokens === null || hideCompactToggle) {
-    return withStopButton(submit);
+    return withStopButton(
+      <>
+        {children}
+        {submit}
+      </>,
+    );
   }
 
   return withStopButton(
@@ -599,6 +617,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
         </span>
         <span className="text-muted-foreground">{compactTokens}</span>
       </SharedTooltipTrigger>
+      {children}
       {submit}
     </div>,
   );

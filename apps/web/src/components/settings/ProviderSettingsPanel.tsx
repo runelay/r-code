@@ -327,6 +327,11 @@ interface ProviderSettingsTarget {
   readonly scoped?: boolean;
   readonly environmentIds?: readonly EnvironmentId[];
   readonly projectIds?: readonly ProjectId[];
+  /**
+   * Opens a provider as its own step. Given, the page shows the provider list without an editor
+   * beside it, and `instanceId` shows only that provider's editor.
+   */
+  readonly onOpenInstance?: (instanceId: ProviderInstanceId) => void;
 }
 
 export function ProviderSettingsPanel(target: ProviderSettingsTarget) {
@@ -487,6 +492,7 @@ function ProviderSettingsPanelContent(target: ProviderSettingsTarget) {
               : undefined
           }
           projectIds={target.projectIds ?? []}
+          onOpenInstance={target.onOpenInstance}
         />
       ) : null}
     </>
@@ -498,11 +504,13 @@ function RemoteSessionGatedProviderSettings({
   deviceTabs,
   targetInstanceId,
   projectIds,
+  onOpenInstance,
 }: {
   readonly environment: EnvironmentPresentation;
   readonly deviceTabs?: ReactNode;
   readonly targetInstanceId?: ProviderInstanceId | undefined;
   readonly projectIds: readonly ProjectId[];
+  readonly onOpenInstance?: ((instanceId: ProviderInstanceId) => void) | undefined;
 }) {
   const sessionState = useEnvironmentSessionState(environment.environmentId);
   const operateAccess = resolveRemoteOperateAccess({
@@ -517,6 +525,7 @@ function RemoteSessionGatedProviderSettings({
       deviceTabs={deviceTabs}
       targetInstanceId={targetInstanceId}
       projectIds={projectIds}
+      onOpenInstance={onOpenInstance}
     />
   );
 }
@@ -527,12 +536,14 @@ function AccessGatedProviderSettings({
   deviceTabs,
   targetInstanceId,
   projectIds,
+  onOpenInstance,
 }: {
   readonly environment: EnvironmentPresentation;
   readonly operateAccess: ProviderOperateAccess;
   readonly deviceTabs?: ReactNode;
   readonly targetInstanceId?: ProviderInstanceId | undefined;
   readonly projectIds: readonly ProjectId[];
+  readonly onOpenInstance?: ((instanceId: ProviderInstanceId) => void) | undefined;
 }) {
   const access = classifyProviderEnvironmentAccess({
     connectionPhase: environment.connection.phase,
@@ -556,6 +567,7 @@ function AccessGatedProviderSettings({
       deviceTabs={deviceTabs}
       targetInstanceId={targetInstanceId}
       projectIds={projectIds}
+      onOpenInstance={onOpenInstance}
     />
   );
 }
@@ -570,6 +582,7 @@ export function EnvironmentProviderSettings({
   deviceTabs,
   targetInstanceId,
   projectIds = NO_PROJECT_IDS,
+  onOpenInstance,
 }: {
   readonly environmentId: EnvironmentId;
   readonly environmentLabel: string;
@@ -577,6 +590,7 @@ export function EnvironmentProviderSettings({
   readonly targetInstanceId?: ProviderInstanceId | undefined;
   readonly projectIds?: readonly ProjectId[];
   readonly readOnly?: boolean;
+  readonly onOpenInstance?: ((instanceId: ProviderInstanceId) => void) | undefined;
 }) {
   const resolveNow = useMessages();
   const searchableSetting = useSearchableSetting();
@@ -993,8 +1007,11 @@ export function EnvironmentProviderSettings({
     writeProjectOverride,
     updateModelPreferences: stableUpdateModelPreferences,
     toggleModelFavorite: stableToggleModelFavorite,
-    selectInstance: setSelectedInstanceId,
+    selectInstance: onOpenInstance ?? setSelectedInstanceId,
   };
+  // Steps: the list opens each provider as its own step, which shows only that provider.
+  const steps = onOpenInstance !== undefined;
+  const providerStep = steps && targetInstanceId !== undefined;
   // resolveModelPreferences falls back to a fresh `[]`; keep it stable for the rows.
   const favorites = settings.favorites.length > 0 ? settings.favorites : NO_FAVORITES;
 
@@ -1013,7 +1030,8 @@ export function EnvironmentProviderSettings({
         isDefault={row.isDefault}
         isDirty={row.isDirty === true}
         mode={mode}
-        selected={mode === "list" && selectedRow?.instanceId === row.instanceId}
+        selected={!steps && mode === "list" && selectedRow?.instanceId === row.instanceId}
+        opensStep={steps}
         readOnly={readOnly}
         canWriteSettings={canWriteSettings}
         liveProvider={serverProviders.find((candidate) => candidate.instanceId === row.instanceId)}
@@ -1041,6 +1059,30 @@ export function EnvironmentProviderSettings({
       />
     );
   };
+
+  if (providerStep) {
+    return (
+      <>
+        {readOnly ? (
+          <SettingsGroup divided={false} className="overflow-hidden">
+            <SettingsRow
+              title={gt`Limited permissions`}
+              description={gt`This session can view ${{ environment: environmentLabel }}'s providers but can't change their settings.`}
+            />
+          </SettingsGroup>
+        ) : null}
+        {selectedRow ? (
+          <div data-provider-detail className="space-y-6">
+            {renderProviderInstance(selectedRow, "editor")}
+          </div>
+        ) : (
+          <p className="px-3 py-6 text-sm text-muted-foreground sm:px-4">
+            {gt`This provider instance is no longer available on this device.`}
+          </p>
+        )}
+      </>
+    );
+  }
 
   return (
     <>
@@ -1117,17 +1159,27 @@ export function EnvironmentProviderSettings({
         <SettingsGroup
           divided={false}
           className={cn(
-            providerCardHeightClassName,
-            "overflow-hidden @min-[48rem]/providers:grid @min-[48rem]/providers:grid-cols-[17rem_minmax(0,1fr)]",
+            "overflow-hidden",
+            !steps &&
+              cn(
+                providerCardHeightClassName,
+                "@min-[48rem]/providers:grid @min-[48rem]/providers:grid-cols-[17rem_minmax(0,1fr)]",
+              ),
           )}
         >
-          <div className="border-b border-border/60 bg-muted/10 @min-[48rem]/providers:flex @min-[48rem]/providers:min-h-0 @min-[48rem]/providers:flex-col @min-[48rem]/providers:border-r @min-[48rem]/providers:border-b-0">
+          <div
+            className={
+              steps
+                ? undefined
+                : "border-b border-(--calm-page-line) bg-muted/10 @min-[48rem]/providers:flex @min-[48rem]/providers:min-h-0 @min-[48rem]/providers:flex-col @min-[48rem]/providers:border-r @min-[48rem]/providers:border-b-0"
+            }
+          >
             <ScrollArea
               scrollFade
               chainVerticalScroll
               className="@min-[48rem]/providers:min-h-0 @min-[48rem]/providers:flex-1"
             >
-              <div className="divide-y divide-border/50">
+              <div data-settings-divided="">
                 {rows.map((row) => renderProviderInstance(row, "list"))}
                 {canAddProvider ? (
                   <button
@@ -1143,22 +1195,28 @@ export function EnvironmentProviderSettings({
             </ScrollArea>
           </div>
 
-          <div data-provider-detail className="min-w-0 @min-[48rem]/providers:min-h-0">
-            {selectedRow ? (
-              <ScrollArea scrollFade chainVerticalScroll className="@min-[48rem]/providers:h-full">
-                {/* Flat sections run dividers edge to edge and inset text like the list beside them. */}
-                <div className="space-y-6 py-4">
-                  {renderProviderInstance(selectedRow, "editor")}
+          {steps ? null : (
+            <div data-provider-detail className="min-w-0 @min-[48rem]/providers:min-h-0">
+              {selectedRow ? (
+                <ScrollArea
+                  scrollFade
+                  chainVerticalScroll
+                  className="@min-[48rem]/providers:h-full"
+                >
+                  {/* Flat sections run dividers edge to edge and inset text like the list beside them. */}
+                  <div className="space-y-6 py-4">
+                    {renderProviderInstance(selectedRow, "editor")}
+                  </div>
+                </ScrollArea>
+              ) : (
+                <div className="p-6 text-sm text-muted-foreground">
+                  {targetInstanceMissing
+                    ? gt`This provider instance is no longer available on this device.`
+                    : gt`No providers configured.`}
                 </div>
-              </ScrollArea>
-            ) : (
-              <div className="p-6 text-sm text-muted-foreground">
-                {targetInstanceMissing
-                  ? gt`This provider instance is no longer available on this device.`
-                  : gt`No providers configured.`}
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </SettingsGroup>
       </SettingsSection>
 
@@ -1276,7 +1334,7 @@ export function EnvironmentProviderSettings({
           environmentId={environmentId}
           environmentLabel={environmentLabel}
           onOpenChange={setIsAddInstanceDialogOpen}
-          onCreated={setSelectedInstanceId}
+          onCreated={onOpenInstance ?? setSelectedInstanceId}
         />
       ) : null}
     </>
@@ -1328,6 +1386,7 @@ function ProviderInstanceRow({
   isDirty,
   mode,
   selected,
+  opensStep,
   readOnly,
   canWriteSettings,
   liveProvider,
@@ -1348,6 +1407,7 @@ function ProviderInstanceRow({
   readonly isDirty: boolean;
   readonly mode: "list" | "editor";
   readonly selected: boolean;
+  readonly opensStep: boolean;
   readonly readOnly: boolean;
   readonly canWriteSettings: boolean;
   readonly liveProvider: ServerProvider | undefined;
@@ -1416,6 +1476,7 @@ function ProviderInstanceRow({
       liveProvider={liveProvider}
       mode={mode}
       selected={selected}
+      opensStep={opensStep}
       onSelect={mode === "list" ? () => actions.selectInstance(instanceId) : undefined}
       readOnly={readOnly}
       runtime={

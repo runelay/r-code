@@ -678,7 +678,6 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
         triggerIcon={<ArrowDownUpIcon aria-hidden className="size-3.5" />}
         triggerLabel={gt({ context: "verb, sort a list" })`Sort`}
         outlined
-        small
         value={sort}
         options={resolveFilterOptions(LINKED_SORT_OPTIONS, resolve)}
         onChange={setSort}

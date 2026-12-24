@@ -7,11 +7,10 @@ import {
 } from "@t3tools/contracts";
 import { useAtomValue } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
-import { mSource, msg, T, useGT, useMessages } from "gt-react";
-import { memo, useRef, useState, useSyncExternalStore } from "react";
-import { InfoIcon, XIcon } from "lucide-react";
-import { Alert, AlertAction, AlertDescription, AlertTitle } from "../ui/alert";
-import { Button, InlineButton } from "../ui/button";
+import { mSource, msg, useGT, useMessages } from "gt-react";
+import { useRef, useState, useSyncExternalStore } from "react";
+import { InfoIcon } from "lucide-react";
+import { Button } from "../ui/button";
 import type { MessageResolver } from "../../i18n/messages";
 import { welcomeGuidesInstance } from "../../onboarding/welcomePage.logic";
 import { formatProviderDriverKindLabel } from "../../providerModels";
@@ -22,6 +21,7 @@ import { useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { RefreshIcon } from "../ui/refresh-icon";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import type { ComposerBannerStackItem } from "./ComposerBannerStack";
 
 function getIncompatibleVersion(status: ServerProvider) {
   const compatibility = status.compatibilityAdvisory;
@@ -152,7 +152,8 @@ export function getProviderStatusMessage(
       : resolve(msg`${{ provider: providerName }} provider has limited availability.`);
 }
 
-export const ProviderStatusBanner = memo(function ProviderStatusBanner({
+/** The active provider's status for the composer's pill, or null while it needs nothing. */
+export function useProviderStatusBannerItem({
   environmentId,
   onDismiss,
   onOpenProviderSetup,
@@ -160,9 +161,9 @@ export const ProviderStatusBanner = memo(function ProviderStatusBanner({
 }: {
   environmentId: EnvironmentId;
   onDismiss: () => void;
-  onOpenProviderSetup?: (instanceId: ProviderInstanceId) => void;
+  onOpenProviderSetup: (instanceId: ProviderInstanceId) => void;
   status: ServerProvider | null;
-}) {
+}): ComposerBannerStackItem | null {
   const gt = useGT();
   const messages = useMessages();
   const navigate = useNavigate();
@@ -217,40 +218,27 @@ export const ProviderStatusBanner = memo(function ProviderStatusBanner({
     const computer =
       environments.find((environment) => environment.environmentId === environmentId)?.label ??
       gt`this computer`;
-    return (
-      <div className="pointer-events-auto mx-auto w-fit max-w-[calc(100%-2rem)] pt-3">
-        <Alert role="status" surface="glass" controlAlignment="first-line">
-          <InfoIcon />
-          <AlertTitle>
-            {setup === "install"
-              ? gt`${{ provider: providerName }} is not set up on ${{ computer }}`
-              : gt`${{ provider: providerName }} is not signed in on ${{ computer }}`}
-          </AlertTitle>
-          <AlertDescription>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span>
-                {setup === "install"
-                  ? gt`Install it and sign in. It takes about a minute.`
-                  : gt`Sign in to use it here.`}
-              </span>
-              <Button size="xs" onClick={openSetup}>
-                {gt`Set up ${{ provider: providerName }}`}
-              </Button>
-            </div>
-          </AlertDescription>
-          <AlertAction>
-            <Button
-              aria-label={gt`Dismiss ${{ provider: providerName }} setup`}
-              onClick={onDismiss}
-              size="icon-xs"
-              variant="ghost-muted"
-            >
-              <XIcon />
-            </Button>
-          </AlertAction>
-        </Alert>
-      </div>
-    );
+    return {
+      id: `provider-setup:${status.instanceId}`,
+      variant: "info",
+      group: "environment",
+      icon: <InfoIcon />,
+      title:
+        setup === "install"
+          ? gt`${{ provider: providerName }} is not set up on ${{ computer }}`
+          : gt`${{ provider: providerName }} is not signed in on ${{ computer }}`,
+      description:
+        setup === "install"
+          ? gt`Install it and sign in. It takes about a minute.`
+          : gt`Sign in to use it here.`,
+      actions: (
+        <Button size="xs" variant="ghost" onClick={openSetup}>
+          {gt`Set up ${{ provider: providerName }}`}
+        </Button>
+      ),
+      dismissLabel: gt`Dismiss ${{ provider: providerName }} setup`,
+      onDismiss,
+    };
   }
   const isUnauthenticated = status.status === "error" && status.auth.status === "unauthenticated";
   const incompatible = getIncompatibleVersion(status);
@@ -260,68 +248,48 @@ export const ProviderStatusBanner = memo(function ProviderStatusBanner({
       ? incompatible.status === "broken"
         ? gt`${{ provider: providerName }} ${{ version: status.version ?? "" }} is known to be broken`
         : gt`${{ provider: providerName }} ${{ version: status.version ?? "" }} is unsupported`
-      : gt`${{ provider: providerName }} provider status`;
+      : // The message says what is wrong; the title only has to name the provider.
+        providerName;
   const message = incompatible?.message ?? getProviderStatusMessage(status, messages);
   const isWarning =
     incompatible?.status !== "broken" && (status.status === "warning" || incompatible !== null);
 
-  return (
-    <div className="pointer-events-auto mx-auto w-fit max-w-[calc(100%-2rem)] pt-3">
-      <Alert
-        variant={isWarning ? "warning" : "error"}
-        role={incompatible && incompatible.status !== "broken" ? "status" : "alert"}
-        surface="glass"
-        controlAlignment="first-line"
-      >
-        <InfoIcon />
-        <AlertTitle>{title}</AlertTitle>
-        <AlertDescription>
-          <div className="flex flex-col gap-2">
-            <SharedTooltipTrigger
-              render={<div className="line-clamp-3" />}
-              label={message}
-              className="whitespace-pre-wrap"
-            >
-              {message}
-            </SharedTooltipTrigger>
-            <div className="flex flex-wrap items-center justify-end gap-3">
-              {onOpenProviderSetup && hasProviderSetup(status) ? (
-                <InlineButton onClick={() => onOpenProviderSetup(status.instanceId)}>
-                  <T>Open provider setup</T>
-                </InlineButton>
-              ) : null}
-              <Button
-                aria-label={gt`Refresh ${{ provider: providerName }} provider status`}
-                disabled={!canRefresh || isRefreshing}
-                onClick={() => void refresh()}
-                size="xs"
-                variant="outline"
-              >
-                <RefreshIcon />
-                {isRefreshing ? gt`Refreshing...` : gt`Refresh`}
-              </Button>
-            </div>
-          </div>
-        </AlertDescription>
-        <AlertAction>
-          <Button
-            aria-label={
-              status.status === "error"
-                ? gt`Dismiss ${{ provider: providerName }} provider error`
-                : status.status === "warning"
-                  ? gt`Dismiss ${{ provider: providerName }} provider warning`
-                  : status.status === "ready"
-                    ? gt`Dismiss ${{ provider: providerName }} provider ready`
-                    : gt`Dismiss ${{ provider: providerName }} provider disabled`
-            }
-            onClick={onDismiss}
-            size="icon-xs"
-            variant="ghost-muted"
-          >
-            <XIcon />
+  return {
+    id: `provider-status:${status.instanceId}`,
+    variant: isWarning ? "warning" : "error",
+    group: "environment",
+    icon: <InfoIcon />,
+    title,
+    description: message,
+    actions: (
+      <>
+        {hasProviderSetup(status) ? (
+          <Button size="xs" variant="ghost" onClick={() => onOpenProviderSetup(status.instanceId)}>
+            {gt`Set up ${{ provider: providerName }}`}
           </Button>
-        </AlertAction>
-      </Alert>
-    </div>
-  );
-});
+        ) : null}
+        <SharedTooltipTrigger
+          render={
+            <Button
+              aria-label={gt`Refresh ${{ provider: providerName }} provider status`}
+              disabled={!canRefresh || isRefreshing}
+              onClick={() => void refresh()}
+              size="icon-xs"
+              variant="ghost"
+            />
+          }
+          label={isRefreshing ? gt`Refreshing...` : gt`Refresh`}
+        >
+          <RefreshIcon refreshing={isRefreshing} />
+        </SharedTooltipTrigger>
+      </>
+    ),
+    dismissLabel:
+      status.status === "error"
+        ? gt`Dismiss ${{ provider: providerName }} provider error`
+        : status.status === "warning"
+          ? gt`Dismiss ${{ provider: providerName }} provider warning`
+          : gt`Dismiss ${{ provider: providerName }} provider ready`,
+    onDismiss,
+  };
+}

@@ -65,12 +65,14 @@ function createSettingsRouter(initialEntry = "/settings/general") {
 }
 
 describe("settings scope navigation", () => {
-  it.each([
-    ["/settings", "/settings/general"],
-    ["/settings/", "/settings/general"],
-    ["/settings/integrations/", "/settings/browser"],
-  ])("redirects %s to %s", (pathname, to) => {
+  it.each(["/settings", "/settings/"])("keeps %s as the settings list", (pathname) => {
     const location = { pathname, hash: "" } as ParsedLocation;
+    expect(() => redirectSettingsEntry({ location })).not.toThrow();
+  });
+
+  it("redirects renamed settings pages", () => {
+    const location = { pathname: "/settings/integrations/", hash: "" } as ParsedLocation;
+    const to = "/settings/browser";
     expect(() => redirectSettingsEntry({ location })).toThrow(
       expect.objectContaining({ options: expect.objectContaining({ to }) }),
     );

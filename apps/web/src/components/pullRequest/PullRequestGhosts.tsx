@@ -1,5 +1,4 @@
 import type { PullRequestListEntry, PullRequestSummary, ScopedThreadRef } from "@t3tools/contracts";
-import { textDirection } from "~/textDirection";
 import {
   ArrowLeftIcon,
   ChevronRightIcon,
@@ -8,9 +7,8 @@ import {
   PanelRightIcon,
   TagIcon,
   UserPlusIcon,
-  UsersIcon,
 } from "lucide-react";
-import { msg, T, useGT, useMessages, Var, select, plural, part } from "gt-react";
+import { msg, T, useGT, useMessages, Var, select } from "gt-react";
 import type { ReactNode } from "react";
 import {
   sourceControlClients,
@@ -29,7 +27,10 @@ import {
   PullRequestChecksStatusLine,
   PullRequestDetailHeaderBody,
   PullRequestDetailTabBar,
+  PullRequestDetailTitle,
   PullRequestDetailTitleRow,
+  PullRequestMetaRow,
+  PullRequestSummaryLayout,
 } from "./PullRequestDetailLayout";
 import {
   PullRequestActorLabel,
@@ -65,30 +66,21 @@ export function PullRequestListGhost({
 }) {
   const gt = useGT();
   return (
-    <div
-      role="status"
-      aria-label={ariaLabel ?? caption ?? gt`Loading pull requests`}
-      className="space-y-0.5"
-    >
+    <div role="status" aria-label={ariaLabel ?? caption ?? gt`Loading pull requests`}>
       {/* Outside the pulse so the explanation stays readable. */}
       {caption ? (
         <p className="px-3 pb-1 text-xs font-medium text-muted-foreground">{caption}</p>
       ) : null}
-      <div className="motion-safe:animate-skeleton space-y-0.5">
+      <div className="motion-safe:animate-skeleton">
         {Array.from({ length: rows }, (_, index) => (
-          <div
-            key={index}
-            className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-md px-3 py-2.5"
-          >
+          <div key={index} className="flex h-9 items-center gap-3 px-3">
+            <GhostBar className="size-4 shrink-0 rounded-full" />
+            <div className="min-w-0 flex-1">
+              <GhostBar className={TITLE_WIDTHS[index % TITLE_WIDTHS.length]} />
+            </div>
+            <GhostBar className="w-16" />
             <GhostBar className="size-4 rounded-full" />
-            <div className="min-w-0 space-y-1.5">
-              <GhostBar className={cn("h-4", TITLE_WIDTHS[index % TITLE_WIDTHS.length])} />
-              <GhostBar className={cn("h-3.5", META_WIDTHS[index % META_WIDTHS.length])} />
-            </div>
-            <div className="flex flex-col items-end gap-1.5">
-              <GhostBar className="w-12" />
-              <GhostBar className="w-16" />
-            </div>
+            <GhostBar className="w-6" />
           </div>
         ))}
       </div>
@@ -100,25 +92,21 @@ export function PullRequestDetailGhost({
   seed: entry,
   summary,
   actions,
-  checkoutCommand,
   tabs: requestedTabs,
   activeTab,
   number,
   onBack,
   onClose,
-  onCheckoutError,
   threadRef = null,
 }: {
   seed?: PullRequestListEntry | null;
   summary?: PullRequestSummary | null;
   actions?: ReactNode;
-  checkoutCommand?: string | null;
   tabs?: ReadonlyArray<{ value: string; label: string }>;
   activeTab?: string;
   number?: number;
   onBack?: (() => void) | undefined;
   onClose?: (() => void) | undefined;
-  onCheckoutError?: ((error: Error) => void) | undefined;
   threadRef?: ScopedThreadRef | null | undefined;
 }) {
   const gt = useGT();
@@ -148,8 +136,6 @@ export function PullRequestDetailGhost({
     seed?.checksState === "failing" || seed?.checksState === "pending"
       ? pullRequestChecksStatePresentation(seed.checksState, resolve)
       : null;
-  const checkout = checkoutCommand ?? null;
-  const changedFiles = summary?.changedFiles ?? null;
   const selectedTab =
     tabs.find((item) => item.value === activeTab)?.value ?? tabs[0]?.value ?? "summary";
 
@@ -169,7 +155,7 @@ export function PullRequestDetailGhost({
         !seed && "motion-safe:animate-skeleton",
       )}
     >
-      <div className="@container/pr-header grid min-w-0 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 in-data-[preview-panel-mode=inline]:pt-3 border-b border-border/60">
+      <div className="@container/pr-header grid min-w-0 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 border-b border-transparent in-data-[preview-panel-mode=inline]:pt-3">
         <div className="pl-4 grid h-7 min-w-0 items-center overflow-hidden">
           <div className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground sm:text-xs">
             {onBack ? (
@@ -254,14 +240,9 @@ export function PullRequestDetailGhost({
               title={
                 <PullRequestDetailTitleRow>
                   {seed ? (
-                    <h1
-                      className="line-clamp-2 min-w-0 flex-1 wrap-anywhere text-base font-semibold leading-snug"
-                      dir={textDirection(seed.title)}
-                    >
-                      {seed.title}
-                    </h1>
+                    <PullRequestDetailTitle className="line-clamp-2" title={seed.title} />
                   ) : (
-                    <GhostBar className="h-5 w-4/5 max-w-md" />
+                    <GhostBar className="h-6 w-4/5 max-w-md" />
                   )}
                 </PullRequestDetailTitleRow>
               }
@@ -288,38 +269,6 @@ export function PullRequestDetailGhost({
                 ) : (
                   <GhostBar className="h-3 w-16" />
                 )
-              }
-              checkout={
-                checkout ? (
-                  <PullRequestCopyableCode
-                    key={checkout}
-                    value={checkout}
-                    target={{
-                      target: `${terminology.singular} checkout command`,
-                      unavailableMessage: msg`Clipboard API is unavailable while copying ${select(
-                        { term: changeRequestTermKind(terminology) },
-                        {
-                          mr: "merge request",
-                          cr: "change request",
-                          other: "pull request",
-                        },
-                      )} checkout command.`,
-                      failureMessage: msg`Failed to copy ${select(
-                        { term: changeRequestTermKind(terminology) },
-                        {
-                          mr: "merge request",
-                          cr: "change request",
-                          other: "pull request",
-                        },
-                      )} checkout command to the clipboard.`,
-                    }}
-                    copyLabel={gt`Copy checkout command`}
-                    copiedLabel={gt`Checkout command copied`}
-                    className="ml-auto font-mono"
-                    tooltipSide="bottom"
-                    {...(onCheckoutError ? { onError: onCheckoutError } : {})}
-                  />
-                ) : null
               }
               base={
                 <span className="inline-flex min-w-0 max-w-[40%] shrink-0 items-center gap-1">
@@ -359,19 +308,6 @@ export function PullRequestDetailGhost({
                   <GhostBar className="h-3 w-32 flex-1" />
                 )
               }
-              files={
-                changedFiles === null ? (
-                  <GhostBar className="h-3 w-10" />
-                ) : (
-                  gt`${plural(
-                    { count: changedFiles },
-                    {
-                      one: part`${{ formatted: formatCount(changedFiles) }} file`,
-                      other: part`${{ formatted: formatCount(changedFiles) }} files`,
-                    },
-                  )}`
-                )
-              }
               diffStat={
                 seed ? (
                   <PullRequestDiffStat
@@ -407,79 +343,100 @@ export function PullRequestDetailGhost({
       <div
         tabIndex={-1}
         data-workspace-focus-default
-        className="min-h-0 flex-1 overflow-hidden outline-none"
+        className="min-h-0 flex-1 overflow-hidden outline-none [container-type:size]"
       >
-        <section className="px-4 pt-2.5 pb-1">
-          <div className="space-y-2">
-            <div className="grid min-h-7 min-w-0 grid-cols-[6rem_minmax(0,1fr)] items-center gap-2 text-xs sm:min-h-6">
-              <span className="flex items-center gap-1.5 text-muted-foreground">
-                <UsersIcon aria-hidden className="size-3.5" />
-                <T>Reviewers</T>
-              </span>
-              <span className="flex min-w-0 items-center gap-1.5 text-foreground">
-                <GhostBar className="h-3 w-10" />
-                <Button size="icon-xs" variant="ghost" disabled aria-label={gt`Reviewers loading`}>
-                  <UserPlusIcon aria-hidden className="size-3.5" />
-                </Button>
-              </span>
-            </div>
-            <div className="grid min-h-7 min-w-0 grid-cols-[6rem_minmax(0,1fr)] items-center gap-2 text-xs sm:min-h-6">
-              <span className="flex items-center gap-1.5 text-muted-foreground">
-                <TagIcon aria-hidden className="size-3.5" />
-                <T>Labels</T>
-              </span>
-              <span className="flex min-w-0 flex-wrap items-center gap-1 text-foreground">
-                {entry?.labels ? (
-                  entry.labels.length > 0 ? (
-                    entry.labels.map((label) => (
-                      <PullRequestLabelChip
-                        key={label.name}
-                        label={label}
-                        size="default"
-                        className="max-w-48"
-                      />
-                    ))
+        <PullRequestSummaryLayout
+          properties={
+            <>
+              <PullRequestMetaRow
+                label={gt({ context: "pull request side panel" })`Status`}
+                railOnly
+              >
+                <GhostBar className="my-1.5 h-4 w-24" />
+              </PullRequestMetaRow>
+              <PullRequestMetaRow
+                label={gt`Reviewers`}
+                action={
+                  <Button
+                    size="icon-xs"
+                    variant="ghost"
+                    disabled
+                    aria-label={gt`Reviewers loading`}
+                  >
+                    <UserPlusIcon aria-hidden className="size-3.5" />
+                  </Button>
+                }
+              >
+                <GhostBar className="h-3 w-10 @2xl/pr-summary:my-1.5 @2xl/pr-summary:h-4 @2xl/pr-summary:w-32" />
+              </PullRequestMetaRow>
+              <PullRequestMetaRow
+                label={gt({ context: "pull request side panel" })`Changes`}
+                railOnly
+              >
+                <GhostBar className="my-1.5 h-4 w-full" />
+                <GhostBar className="my-3 h-4 w-full" />
+              </PullRequestMetaRow>
+              <PullRequestMetaRow label={gt`Files changed`} railOnly>
+                <GhostBar className="my-1.5 h-4 w-full" />
+              </PullRequestMetaRow>
+              <PullRequestMetaRow
+                label={gt`Labels`}
+                action={
+                  <Button size="icon-xs" variant="ghost" disabled aria-label={gt`Labels loading`}>
+                    <TagIcon aria-hidden className="size-3.5" />
+                  </Button>
+                }
+              >
+                <span className="flex min-w-0 flex-wrap items-center gap-1 text-foreground">
+                  {entry?.labels ? (
+                    entry.labels.length > 0 ? (
+                      entry.labels.map((label) => (
+                        <PullRequestLabelChip
+                          key={label.name}
+                          label={label}
+                          size="default"
+                          className="max-w-48"
+                        />
+                      ))
+                    ) : (
+                      <span className="text-muted-foreground">
+                        <T context="no labels">None</T>
+                      </span>
+                    )
                   ) : (
-                    <span className="text-muted-foreground">
-                      <T context="no labels">None</T>
-                    </span>
-                  )
-                ) : (
-                  <>
-                    <GhostBar className="h-4.5 w-24" />
-                    <GhostBar className="h-4.5 w-20" />
-                  </>
-                )}
-                <Button size="icon-xs" variant="ghost" disabled aria-label={gt`Labels loading`}>
-                  <TagIcon aria-hidden className="size-3.5" />
-                </Button>
-              </span>
+                    <>
+                      <GhostBar className="h-4.5 w-24" />
+                      <GhostBar className="h-4.5 w-20" />
+                    </>
+                  )}
+                </span>
+              </PullRequestMetaRow>
+            </>
+          }
+        >
+          <section>
+            <div className="sticky top-0 z-10 flex w-full items-center bg-background pr-4">
+              <div className="flex min-w-0 flex-1 items-center gap-1.5 px-4 py-3 text-left text-xs font-medium text-muted-foreground">
+                <span>
+                  <T>Description</T>
+                </span>
+                <ChevronRightIcon
+                  aria-hidden
+                  className="size-3.5 rotate-90 text-muted-foreground/60"
+                />
+              </div>
             </div>
-          </div>
-        </section>
-
-        <section>
-          <div className="sticky top-0 z-10 flex w-full items-center bg-background pr-4">
-            <div className="flex min-w-0 flex-1 items-center gap-1.5 px-4 py-3 text-left text-xs font-medium text-muted-foreground">
-              <span>
-                <T>Description</T>
-              </span>
-              <ChevronRightIcon
-                aria-hidden
-                className="size-3.5 rotate-90 text-muted-foreground/60"
-              />
+            <div className="space-y-3 px-4 pb-4">
+              <GhostBar className="h-5 w-40" />
+              <div className="space-y-2">
+                <GhostBar className="h-4 w-full" />
+                <GhostBar className="h-4 w-11/12" />
+                <GhostBar className="h-4 w-4/5" />
+                <GhostBar className="h-4 w-2/3" />
+              </div>
             </div>
-          </div>
-          <div className="space-y-3 px-4 pb-4">
-            <GhostBar className="h-5 w-40" />
-            <div className="space-y-2">
-              <GhostBar className="h-4 w-full" />
-              <GhostBar className="h-4 w-11/12" />
-              <GhostBar className="h-4 w-4/5" />
-              <GhostBar className="h-4 w-2/3" />
-            </div>
-          </div>
-        </section>
+          </section>
+        </PullRequestSummaryLayout>
       </div>
     </div>
   );

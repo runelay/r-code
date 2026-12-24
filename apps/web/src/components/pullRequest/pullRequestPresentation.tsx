@@ -44,7 +44,7 @@ import {
 
 export function PullRequestLabelChip({
   label,
-  size = "sm",
+  size = "default",
   className,
   focusable = false,
   children,
@@ -59,7 +59,7 @@ export function PullRequestLabelChip({
   const badge = (
     <Badge
       size={size}
-      variant={color ? "label" : "secondary"}
+      variant="label"
       className={cn("min-w-0 max-w-40 shrink justify-start", className)}
       {...(focusable && label.description ? { tabIndex: 0 } : {})}
       {...(color ? { style: { "--label": color } as CSSProperties } : {})}

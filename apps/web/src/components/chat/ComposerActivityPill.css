@@ -1,0 +1,888 @@
+/* Adapted from refurnish by maria-rcks (MIT, refurnish.LICENSE.txt):
+   https://github.com/maria-rcks/refurnish */
+/* Leave the last message clear of the collapsed pill. Scroll-only never moves the scroll target. */
+[data-chat-composer-overlay]:not(.inset-0):has([data-activity="anchor"][data-reserve-space]) {
+  padding-top: 40px;
+}
+[data-chat-composer-stack]:has([data-composer-stash-drawer]) > [data-draft-headline] {
+  translate: 0 calc(-1 * var(--stash-height, 0px));
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-draft-headline] {
+    transition: translate 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+/* A centered draft has less space above the composer than an active thread. */
+[data-chat-composer-stack]:has(> [data-draft-headline]) [data-composer-stash-drawer] {
+  --stash-list-height: clamp(3.5rem, 50dvh - 18.5rem, 24rem);
+}
+[data-activity="anchor"] {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(100% + 8px);
+  z-index: 20;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  container-type: inline-size;
+}
+/* The pill's surface. Every voice state in the app draws on it: the dictation capsules
+   (`VoiceInputPill`) and the window-wide indicator share these rules with the composer pill. */
+[data-activity="frame"],
+[data-slot="voice-input-pill"] {
+  background: color-mix(in srgb, var(--foreground) 4.6%, var(--background));
+  color: var(--foreground);
+  font-size: 12px;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--foreground) 10%, transparent),
+    0 2px 8px #0001;
+  /* Focus inside the pill is neutral like the rest of its chrome; the accent color reads as a
+     primary action here. Utilities read --contrast-ring, so it is recomputed from this ring. */
+  --ring: color-mix(in srgb, var(--foreground) 45%, transparent);
+  --contrast-ring: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--ring) var(--appearance-contrast-base), var(--background)),
+    var(--appearance-contrast-target) var(--appearance-contrast-border-boost)
+  );
+}
+[data-activity="frame"] {
+  pointer-events: auto;
+  position: relative;
+  max-width: 100%;
+  overflow: clip;
+  border-radius: 16px;
+  --pill-move: 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: bottom center;
+  transition:
+    opacity 150ms ease,
+    transform var(--pill-move),
+    width var(--pill-move),
+    height 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-radius 0.22s ease;
+}
+[data-activity="frame"][inert] {
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(3px) scale(0.94);
+  visibility: hidden;
+  transition-delay: 0s;
+  transition-property: opacity, transform, visibility;
+  transition-duration: 140ms;
+}
+@starting-style {
+  [data-activity="frame"] {
+    opacity: 0;
+    transform: translateY(3px) scale(0.94);
+  }
+}
+[data-activity="frame"][data-expanded="true"] {
+  border-radius: 18px;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--foreground) 10%, transparent),
+    0 4px 18px #0002;
+}
+[data-activity="inner"] {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 100cqi;
+}
+[data-activity="summary"],
+[data-activity="main"],
+[data-activity="arrow"],
+[data-activity="row"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  gap: 8px;
+  white-space: nowrap;
+}
+[data-activity="summary"] {
+  height: 32px;
+  gap: 0;
+  font-weight: 500;
+  /* Reserve equal space on both sides so the label moves with the frame. Twice this clears the
+     26px arrow, its 3px inset and a 2px gap, so the label's hover never runs under the arrow. */
+  --arrow-half: 15.5px;
+  padding-inline: 0;
+}
+:is([data-chat-composer-dictation-pill], [data-voice-indicator])
+  [data-activity="summary"]:has([data-activity="dictation"]) {
+  --arrow-half: 15px;
+  padding-inline: 3px;
+}
+[data-activity="summary"][data-paired]::before,
+[data-activity="summary"][data-paired]::after {
+  content: "";
+  flex: none;
+  width: var(--arrow-half);
+}
+[data-activity="summary"] > * {
+  transition: translate var(--pill-move);
+}
+[data-activity="summary"][data-paired] > * {
+  translate: calc(-1 * var(--arrow-half));
+}
+[data-activity="summary"][data-paired]:dir(rtl) > * {
+  translate: var(--arrow-half);
+}
+[data-activity="main"] {
+  flex: 1 1 auto;
+  height: 100%;
+  padding-inline: 13px;
+}
+[data-activity="frame"][data-expanded="true"] [data-activity="main"] {
+  border-radius: 0;
+}
+/* Balance the bookmark on the other side of an expanded question. */
+[data-activity="summary"]:has(
+  > [data-pending-user-input-toggle="expanded"] + [data-activity="stash"]
+) {
+  --stash-width: 42px;
+  & > [data-activity="main"] {
+    padding-inline-start: calc(13px + var(--stash-width));
+  }
+}
+[data-pending-user-input-toggle="expanded"] + [data-activity="stash"] {
+  min-width: var(--stash-width);
+}
+[data-activity="main"]:enabled,
+[data-activity="arrow"],
+[data-activity="row"]:not(:disabled) {
+  cursor: pointer;
+}
+[data-activity="frame"] button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+[data-activity="main"],
+[data-activity="arrow"] {
+  border-radius: 999px;
+}
+[data-activity="arrow"] {
+  position: absolute;
+  inset-inline-end: 3px;
+  bottom: 3px;
+  transition:
+    opacity 160ms ease,
+    transform var(--pill-move);
+  width: 26px;
+  height: 26px;
+  flex: none;
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+[data-activity="arrow"]:disabled {
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.65);
+}
+@starting-style {
+  [data-activity="arrow"] {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+}
+[data-activity="row"]:enabled:hover,
+[data-activity="main"]:enabled:hover,
+[data-activity="arrow"]:hover {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+[data-activity="main"] svg,
+[data-activity="arrow"] svg,
+[data-activity="row"] > svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+[data-activity="details"],
+[data-activity="question"] {
+  margin-inline: 10px;
+  padding-block: 6px;
+  border-bottom: 1px solid color-mix(in srgb, var(--foreground) 9%, transparent);
+}
+[data-activity="row"] {
+  width: 100%;
+  height: 29px;
+  padding-inline: 4px;
+  justify-content: start;
+  gap: 9px;
+  border-radius: 8px;
+}
+[data-activity="row"] > svg {
+  color: var(--muted-foreground);
+}
+[data-activity="question"] {
+  padding-top: 8px;
+}
+[data-activity="question"] .text-sm\/5 {
+  font-size: 13px;
+  line-height: 19px;
+}
+[data-activity="question"] [data-activity="choices"] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding-block: 3px;
+}
+[data-activity="question"] [data-v2-item-type="approval_request"] [data-activity="choices"] {
+  display: flex;
+  align-items: stretch;
+}
+[data-activity="choices"] button {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 500;
+  height: 100%;
+  min-height: 27px;
+  padding: 4px;
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+  border: 1px solid transparent;
+  border-radius: 10px;
+}
+[data-activity="choices"] button[aria-pressed="true"],
+[data-activity="choices"] button:enabled:hover {
+  color: var(--foreground);
+  border-color: color-mix(in srgb, var(--foreground) 19%, transparent);
+}
+/* Fields in a question or request: a quiet surface that firms up on focus, with a thin ring. */
+[data-activity="question"] :is(textarea, [data-slot="input-group"], [data-slot="select-trigger"]) {
+  --pill-field-ring: var(--ring);
+  border-color: transparent;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  box-shadow: none;
+}
+[data-activity="question"] :is([data-slot="input-group"], [data-slot="select-trigger"])::before {
+  display: none;
+}
+[data-activity="question"] [data-slot="input-group"] {
+  font-size: 13px;
+}
+[data-activity="question"] [data-slot="input-group"]:has([aria-invalid="true"]) {
+  --pill-field-ring: color-mix(in srgb, var(--destructive) 64%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--destructive) 36%, transparent);
+}
+[data-activity="question"]
+  :is(textarea, [data-slot="input-group"], [data-slot="select-trigger"]):is(
+    :focus-visible,
+    :has(input:focus-visible)
+  ) {
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  box-shadow: inset 0 0 0 1px var(--pill-field-ring);
+}
+/* A question's or request's main action, and its quiet way out. A usage limit's resume and
+   snooze use the same pair in the pill's face. */
+:is([data-activity="question"], [data-limit-actions])
+  :is([data-activity="submit"], [data-activity="decline"]) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 32px;
+  min-width: 32px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: none;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+[data-activity="question"] [data-activity="submit"],
+[data-limit-actions] [data-activity="submit"] {
+  background: var(--foreground);
+  color: var(--background);
+}
+[data-activity="question"] [data-activity="submit"]:has(> svg:only-child) {
+  padding-inline: 0;
+}
+/* Outside the filled button, where a neutral ring still shows. */
+[data-activity="question"] [data-activity="submit"]:focus-visible {
+  outline-offset: 2px;
+}
+[data-activity="question"] [data-activity="decline"],
+[data-limit-actions] [data-activity="decline"] {
+  background: transparent;
+  color: var(--muted-foreground);
+}
+[data-activity="question"] [data-activity="decline"]:enabled:hover,
+[data-limit-actions] [data-activity="decline"]:enabled:hover {
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+  color: var(--foreground);
+}
+:is([data-activity="question"], [data-limit-actions])
+  :is([data-activity="submit"], [data-activity="decline"]):enabled {
+  cursor: pointer;
+}
+:is([data-activity="question"], [data-limit-actions])
+  :is([data-activity="submit"], [data-activity="decline"]):disabled {
+  opacity: 0.4;
+}
+
+/* A usage limit in the pill's face: the label gives way before the actions do, the reset time
+   first. The actions sit 3px inside the pill like the scroll arrow. */
+[data-activity="limit-icon"] {
+  display: flex;
+  flex: none;
+  color: var(--warning);
+}
+[data-activity="limit-label"] {
+  display: flex;
+  min-width: 0;
+  gap: 6px;
+  line-height: 16px;
+}
+[data-activity="limit-label"] > :first-child {
+  min-width: 4em;
+}
+[data-activity="limit-label"] > :last-child {
+  min-width: 0;
+  flex-shrink: 1000;
+  font-weight: 400;
+}
+[data-limit-actions] :is([data-activity="submit"], [data-activity="decline"]) {
+  height: 26px;
+  padding-inline: 10px;
+}
+[data-limit-actions] [data-activity="submit"]:focus-visible {
+  outline-offset: 1px;
+}
+[data-activity="anchor"] [data-activity="summary"]:not([data-paired]) > [data-limit-actions] {
+  padding-inline-end: 3px;
+}
+/* The opened limit: the full notice and any further action, such as ChatGPT's. */
+[data-activity="limit"] {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  white-space: normal;
+}
+[data-activity="limit-title"] {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--foreground) 95%, transparent);
+}
+[data-activity="limit-description"] {
+  color: var(--muted-foreground);
+  line-height: 16px;
+}
+[data-activity="limit-more"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-activity="main"],
+  [data-activity="main"] > .truncate:not([data-activity="elapsed"]),
+  [data-activity="step"],
+  [data-activity="details"],
+  [data-activity="question"]:not([hidden]) {
+    animation: activity-reveal 180ms ease-out;
+  }
+}
+@keyframes activity-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-activity="frame"],
+  [data-activity="frame"][inert],
+  [data-activity="summary"] > *,
+  [data-activity="arrow"] {
+    transition: none;
+  }
+}
+/* working spinner, literal port of .spark from working-pill.html */
+[data-activity="spark"] {
+  display: inline-block;
+  flex: none;
+  position: relative;
+  width: 15px;
+  height: 15px;
+  vertical-align: middle;
+  color: color-mix(in srgb, var(--foreground) 80%, var(--background));
+  animation: activity-spark-spin 1.45s steps(10) infinite;
+}
+[data-activity="spark"] > i {
+  position: absolute;
+  left: 6.6px;
+  top: 0;
+  width: 1.65px;
+  height: 3.7px;
+  background: currentColor;
+  border-radius: 3px;
+  transform-origin: 50% 7.5px;
+}
+@keyframes activity-spark-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-activity="spark"] {
+    animation: none;
+  }
+}
+[data-activity="main"]:has([data-activity="spark"]) {
+  padding-inline-start: 15px;
+}
+[data-activity="elapsed"] {
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  flex-shrink: 0;
+  max-width: 52cqi;
+}
+[data-activity="main"] > span {
+  line-height: 16px;
+}
+[data-activity="details"] [data-thread-now-line] {
+  padding: 5px 4px;
+}
+[data-activity="dictation"] {
+  width: 196px;
+}
+[data-chat-composer-dictation-pill]
+  [data-activity="summary"]:has([data-activity="stash"])
+  [data-activity="dictation"] {
+  flex: 1 1 156px;
+  width: 156px;
+  padding-inline-start: 7px;
+}
+[data-chat-composer-dictation-pill] [data-activity="dictation"] canvas {
+  min-width: 0;
+  flex: 1;
+}
+[data-chat-composer-dictation-pill] [data-stash-label] {
+  display: none;
+}
+/* A voice step's actions (Skip, Cancel, Retry, Dismiss) sit inside the pill's end, clear of the
+   scroll arrow when it shows. */
+[data-activity="anchor"] [data-activity="summary"] > [data-activity="controls"] {
+  padding-inline-end: 5px;
+}
+[data-activity="anchor"] [data-activity="summary"][data-paired] > [data-activity="controls"] {
+  padding-inline-end: 7px;
+}
+/* Dismiss is not a stop, so it keeps the neutral hover the background controls' second button
+   trades for the destructive color. */
+[data-activity="anchor"]
+  [data-activity="summary"]
+  > [data-activity="controls"]
+  [data-slot="inline-button"]:enabled:hover {
+  color: var(--foreground);
+}
+[data-activity="anchor"] [data-activity="controls"] [data-slot="inline-button"] svg {
+  width: 12px;
+  height: 12px;
+}
+/* A failed step's label is focusable so its full message can be read from the tooltip. */
+[data-activity="frame"] span[data-activity="main"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+[data-activity="dictation"] [data-activity="spark"] {
+  opacity: 0.65;
+  margin-inline: 8px 5px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-activity="dictation"] canvas {
+    animation: activity-wave-in 240ms ease-out;
+  }
+}
+@keyframes activity-wave-in {
+  from {
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+}
+:is([data-chat-composer-dictation-pill], [data-voice-indicator], [data-voice-pill-float]) canvas {
+  margin-inline: 2px;
+  mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+}
+
+[data-activity="process"],
+[data-activity="command"],
+[data-activity="controls"] {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+[data-activity="process"] {
+  padding-inline: 4px 0;
+  min-height: 30px;
+  flex-wrap: wrap;
+}
+[data-activity="controls"] {
+  margin-inline-start: auto;
+  gap: 3px;
+}
+[data-activity="controls"] [data-slot="inline-button"] {
+  padding: 4px 8px;
+  border-radius: 9px;
+  font-size: 11px;
+  line-height: 15px;
+  text-decoration: none;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+[data-activity="controls"] [data-slot="inline-button"]:enabled:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+[data-activity="controls"] [data-slot="inline-button"]:nth-child(2):enabled:hover {
+  color: var(--destructive);
+}
+[data-activity="process"] > svg,
+[data-activity="command"] > svg {
+  width: 14px;
+  height: 14px;
+  color: var(--muted-foreground);
+  flex: none;
+}
+[data-activity="command"] {
+  margin-block: 3px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--foreground) 4.5%, transparent);
+  color: var(--muted-foreground);
+  line-height: 16px;
+}
+[data-activity="command"] code {
+  font-size: 11px;
+}
+
+/* Dictation capsules (`VoiceInputPill`). A capsule in a field's action row sits on the field;
+   only one floating above an editor casts the pill's shadow and enters like the pill. */
+[data-slot="voice-input-pill"]:not([data-voice-pill-float] > *) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+[data-voice-pill-float] > [data-slot="voice-input-pill"] {
+  transform-origin: bottom center;
+  transition:
+    opacity 150ms ease,
+    transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@starting-style {
+  [data-voice-pill-float] > [data-slot="voice-input-pill"] {
+    opacity: 0;
+    transform: translateY(3px) scale(0.94);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-voice-pill-float] > [data-slot="voice-input-pill"] {
+    transition: none;
+  }
+}
+[data-slot="voice-input-pill"] [data-slot="button"] {
+  font-size: inherit;
+  border-color: transparent;
+}
+/* The focus ring is a box shadow; keep it and drop only the outline variant's lift. */
+[data-slot="voice-input-pill"] [data-slot="button"]:not(:focus-visible) {
+  box-shadow: none;
+}
+[data-slot="voice-input-pill"] [data-slot="button"]::before {
+  box-shadow: none;
+}
+[data-slot="voice-input-pill"] [data-slot="button"]:hover {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+/* The capsule's one recovery action, filled like the pill's end button. */
+[data-slot="voice-input-pill"] [data-voice-pill-action] {
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+[data-slot="voice-input-pill"] [data-voice-pill-action]:hover {
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+/* The window-wide indicator: the composer pill, pinned to the top of the window while the draft
+   it records into is off screen. Its end button stops or dismisses. */
+[data-voice-indicator] {
+  position: fixed;
+  inset-inline: 0;
+  top: 12px;
+  z-index: 100;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  padding-inline: 16px;
+  container-type: inline-size;
+}
+[data-voice-indicator] [data-activity="dictation"] {
+  height: 100%;
+  justify-content: center;
+  border-radius: 999px;
+}
+[data-voice-indicator] [data-activity="dictation"]:enabled {
+  cursor: pointer;
+}
+[data-voice-indicator] [data-activity="dictation"]:enabled:hover {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+[data-voice-indicator] [data-voice-thread] {
+  font-weight: 400;
+  max-width: 40cqi;
+}
+
+/* A delegated child's question in its parent's pill: who asks, how many wait, and the way into
+   the child. Supporting text, so it stays small and muted above the question. */
+[data-activity="asker"] {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 26px;
+  padding-inline: 4px 2px;
+  margin-bottom: 2px;
+  color: var(--muted-foreground);
+}
+[data-activity="asker"] > svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+[data-activity="asker"] > .truncate {
+  min-width: 0;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--foreground) 95%, transparent);
+}
+[data-activity="asker"] > [data-slot="inline-button"] {
+  margin-inline-start: auto;
+}
+[data-activity="stepper"] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1px;
+}
+[data-activity="stepper"] button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+[data-activity="stepper"] button:hover {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  color: var(--foreground);
+}
+[data-activity="stepper"] svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* A notice on the pill: a server update, a held send, read aloud, a prompt too long to send.
+   Its label gives way before its actions do; its actions are the pill's quiet buttons. */
+[data-activity="notice-icon"] {
+  display: flex;
+  flex: none;
+  color: var(--contrast-icon-muted);
+}
+[data-activity="notice-icon"] svg {
+  width: 14px;
+  height: 14px;
+}
+[data-activity="notice-icon"][data-variant="warning"] {
+  color: var(--warning);
+}
+[data-activity="notice-icon"][data-variant="error"] {
+  color: var(--destructive);
+}
+[data-activity="main"][data-notice-face] {
+  min-width: 0;
+}
+[data-activity="notice-label"] {
+  display: flex;
+  min-width: 0;
+  gap: 6px;
+  line-height: 16px;
+}
+/* The label as a whole keeps a minimum, so a short title leaves no gap before its description. */
+[data-activity="notice-label"]:has(> :nth-child(2)),
+[data-activity="notice-label"] > :only-child {
+  min-width: min(4em, 100%);
+}
+[data-activity="notice-label"] > :first-child:not(:only-child) {
+  min-width: 0;
+}
+/* High enough that the title never loses a fraction of a pixel, which would cut its last letters. */
+[data-activity="notice-label"] > :nth-child(2) {
+  min-width: 0;
+  flex-shrink: 100000;
+  font-weight: 400;
+}
+/* A control in place of the icon, such as read aloud's pause. */
+[data-activity="leading"] {
+  display: flex;
+  flex: none;
+  padding-inline-start: 4px;
+  margin-inline-end: -10px;
+}
+[data-activity="anchor"] [data-activity="summary"] > [data-notice-actions] {
+  flex: none;
+  padding-inline-end: 4px;
+}
+:is([data-notice-actions], [data-activity="leading"]) [data-slot="button"] {
+  height: 24px;
+  min-height: 24px;
+  padding-inline: 8px;
+  border: 0;
+  border-radius: 9px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  box-shadow: none;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 15px;
+}
+:is([data-notice-actions], [data-activity="leading"]) [data-slot="button"]::before {
+  display: none;
+}
+:is([data-notice-actions], [data-activity="leading"]) [data-slot="button"]:has(> svg:only-child) {
+  width: 24px;
+  padding: 0;
+  border-radius: 999px;
+  background: transparent;
+}
+:is([data-notice-actions], [data-activity="leading"]) [data-slot="button"] svg {
+  width: 12px;
+  height: 12px;
+}
+:is([data-notice-actions], [data-activity="leading"]) [data-slot="button"]:enabled:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: var(--foreground);
+}
+:is([data-notice-actions], [data-activity="leading"]) [data-slot="button"]:focus-visible {
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+/* Opens a notice's details or the notices behind it. */
+[data-activity="toggle"] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-inline-end: 4px;
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+[data-activity="toggle"]:hover {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  color: var(--foreground);
+}
+[data-activity="toggle"] svg {
+  width: 12px;
+  height: 12px;
+}
+/* The newest passive fact beside whatever the pill shows. */
+[data-activity="suffix"] {
+  display: flex;
+  align-items: center;
+  flex: 0 1000 auto;
+  min-width: 0;
+  max-width: 40cqi;
+  margin-inline-start: -7px;
+  padding-inline-end: 9px;
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+[data-activity="suffix"]::before {
+  content: "·";
+  flex: none;
+  margin-inline-end: 6px;
+}
+[data-activity="stash"] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 100%;
+  padding-inline: 4px 12px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+[data-activity="stash"]:only-child {
+  flex: 1;
+  padding-inline: 12px;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--foreground);
+}
+[data-activity="stash"]:only-child svg {
+  width: 14px;
+  height: 14px;
+}
+[data-activity="stash"]:hover {
+  color: var(--foreground);
+}
+[data-activity="stash"] svg {
+  width: 12px;
+  height: 12px;
+}
+/* What lost the pill: each notice with everything it offers, the thread's own state first. */
+[data-pill-below] {
+  max-height: min(24rem, 45dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+[data-activity="notice"] [data-activity="process"] {
+  flex-wrap: nowrap;
+  padding-block: 4px;
+}
+[data-activity="notice-copy"] {
+  flex: 1;
+  min-width: 0;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+[data-activity="notice-title"] {
+  font-weight: 500;
+  color: color-mix(in srgb, var(--foreground) 95%, transparent);
+}
+[data-activity="notice-body"] {
+  padding: 0 4px 6px 25px;
+  color: var(--muted-foreground);
+}
+[data-activity="details"] > [data-activity="notice-body"] {
+  padding-inline-start: 4px;
+}
+/* Links in a notice body (Manage usage) read as quiet text, not the accent link. */
+[data-activity="notice-body"] [data-slot="button"] {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 2px;
+}
+[data-activity="notice-body"] [data-slot="button"]:enabled:hover {
+  background: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-notice-actions], [data-activity="leading"]) [data-slot="button"],
+  [data-activity="toggle"],
+  [data-activity="stash"] {
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+}

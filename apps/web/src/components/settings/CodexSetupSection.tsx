@@ -641,7 +641,7 @@ function ManagedCodexSetup({
     ) : null;
   const callbackHelpContent =
     callbackCompletion && callbackHelpOpen ? (
-      <div id={callbackHelpId} className="w-full border-t border-border/50 pt-3">
+      <div id={callbackHelpId} className="w-full border-t border-(--calm-page-line) pt-3">
         {callbackCompletion}
       </div>
     ) : null;
@@ -685,7 +685,7 @@ function ManagedCodexSetup({
     auth?.phase === "idle" && auth.message?.startsWith("Signed out locally.") ? auth.message : null;
 
   return (
-    <section aria-label={gt`Codex setup`} className="divide-y divide-border/50">
+    <section aria-label={gt`Codex setup`} className="divide-y divide-(--calm-page-line)">
       {accountPicker}
       <SettingsRow
         title={gt`ChatGPT account`}

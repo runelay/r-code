@@ -16,6 +16,7 @@ const decodeProviderInstanceId = Schema.decodeUnknownOption(ProviderInstanceId);
 
 function SettingsProvidersRoute() {
   const target = Route.useSearch();
+  const navigate = Route.useNavigate();
   const { environment, scope, configPending } = useSettingsScope();
   const gt = useGT();
   if (!environment && configPending) {
@@ -38,6 +39,13 @@ function SettingsProvidersRoute() {
     <ProviderSettingsPanel
       environmentId={environment.environmentId}
       {...(target.instanceId ? { instanceId: target.instanceId } : {})}
+      onOpenInstance={(instanceId) =>
+        void navigate({
+          search: (previous) => ({ ...previous, instanceId }),
+          hash: "",
+          state: { settingsFromList: true },
+        })
+      }
       projectIds={
         scope.kind === "project" || scope.kind === "checkout"
           ? scope.members

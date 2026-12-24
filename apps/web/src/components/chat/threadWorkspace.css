@@ -1,0 +1,73 @@
+[data-details-stack] {
+  --details-divider: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+}
+
+:is([data-details-stack], [data-workspace-tray])
+  > :has([data-thread-details-block]:not(:empty))
+  ~ * {
+  border-top: var(--details-divider);
+}
+
+[data-workspace-rows],
+[data-workspace-meters] {
+  padding: 5px 7px;
+}
+[data-workspace-meters] section {
+  padding: 0;
+}
+[data-row-actions] [data-slot="select-icon"] {
+  display: none;
+}
+
+[data-panel-inline-actions] {
+  width: auto;
+  flex: none;
+}
+[data-panel-inline-actions] > button {
+  justify-content: center;
+  width: 26px;
+  padding: 0;
+  flex: none;
+}
+[data-panel-inline-actions] > button:first-child > span {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+[data-details-stack] [data-thread-details-block-id] > button[aria-roledescription] {
+  inset-inline-start: 0;
+  width: 7px;
+}
+[data-details-stack] [data-thread-details-block-id] > button[aria-roledescription] > svg {
+  flex: none;
+}
+[data-workspace-tray] [data-thread-details-block-id] > button[aria-roledescription] {
+  inset-inline-start: -7px;
+  top: 0;
+}
+@media (pointer: fine) {
+  [data-workspace-tray] [data-thread-details-block-id] > button[aria-roledescription] {
+    height: 28px;
+  }
+  [data-workspace-rows]
+    :is(
+      [data-composer-context-control],
+      [data-toolbar-control],
+      [role="group"] > button,
+      button:has(> [data-slot="select-label"])
+    ),
+  [data-workspace-meters] [data-meter-row] {
+    min-height: 28px;
+    height: auto;
+    padding-block: 0;
+  }
+  [data-workspace-rows] [data-row-actions] > button:not([aria-haspopup]) {
+    height: 28px;
+  }
+  [data-workspace-rows] [data-slot="select-icon"] {
+    width: 28px;
+  }
+}

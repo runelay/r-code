@@ -22,6 +22,7 @@ interface ComposerPendingApprovalActionsProps {
   isResponding: boolean;
   canRespond: boolean;
   disabled?: boolean;
+  compact?: boolean;
   options?: ReadonlyArray<ProviderApprovalOption> | undefined;
   onRespondToApproval: (
     requestId: RuntimeRequestId,
@@ -51,6 +52,7 @@ export const ComposerPendingApprovalActions = memo(function ComposerPendingAppro
   isResponding,
   canRespond,
   disabled = false,
+  compact = false,
   options: providerOptions,
   onRespondToApproval,
 }: ComposerPendingApprovalActionsProps) {
@@ -93,8 +95,9 @@ export const ComposerPendingApprovalActions = memo(function ComposerPendingAppro
           <Button
             key={option.decision}
             {...buttonProps}
-            size="sm-multiline"
-            variant={option.decision === "accept" ? "default" : "outline"}
+            size={compact ? "xs-multiline" : "sm-multiline"}
+            className={compact ? "min-w-0 flex-1 wrap-anywhere" : undefined}
+            variant={compact ? "ghost" : option.decision === "accept" ? "default" : "outline"}
           >
             {content}
           </Button>
@@ -110,7 +113,11 @@ export const ComposerPendingApprovalActions = memo(function ComposerPendingAppro
           <MenuTrigger
             disabled={disabled || isResponding || !canRespond}
             render={
-              <Button size="icon-sm" variant="outline" aria-label={gt`More approval options`} />
+              <Button
+                size="icon-sm"
+                variant={compact ? "ghost-muted" : "outline"}
+                aria-label={gt`More approval options`}
+              />
             }
           >
             <EllipsisIcon />

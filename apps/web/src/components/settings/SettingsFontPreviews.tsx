@@ -155,9 +155,7 @@ export function TerminalFontPreview({ family, size }: { family: string; size: nu
     void surface.setFont(previewTerminalFont(family, size)).then(() => {
       const mount = mountRef.current;
       if (!mount) return;
-      // The border sits inside the box's height and is not part of the terminal's grid.
-      const border = mount.offsetHeight - mount.clientHeight;
-      mount.style.height = `${surface.heightForRows(TERMINAL_PREVIEW_ROWS) + border}px`;
+      mount.style.height = `${surface.heightForRows(TERMINAL_PREVIEW_ROWS)}px`;
       surface.fit();
     });
   }, [surface, family, size]);
@@ -233,12 +231,14 @@ export function TerminalFontPreview({ family, size }: { family: string; size: nu
   };
 
   return (
-    <div
-      ref={mountSurface}
-      // The preview fits its transcript; wheel input belongs to the Settings page.
-      onWheelCapture={(event) => event.stopPropagation()}
-      className="relative mt-1 mb-2 h-52 overflow-hidden rounded-lg border border-border"
-      aria-label={gt`Terminal font preview`}
-    />
+    <div className="mt-1 mb-2 rounded-lg border border-border bg-(--terminal-background) p-3">
+      <div
+        ref={mountSurface}
+        // The preview fits its transcript; wheel input belongs to the Settings page.
+        onWheelCapture={(event) => event.stopPropagation()}
+        className="relative h-52 overflow-hidden"
+        aria-label={gt`Terminal font preview`}
+      />
+    </div>
   );
 }

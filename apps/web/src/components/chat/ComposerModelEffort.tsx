@@ -23,17 +23,26 @@ import {
   MenuTrigger,
 } from "../ui/menu";
 import { Switch } from "../ui/switch";
-import type { ComposerControlSize } from "./ComposerControl";
+import { ComposerControl, type ComposerControlSize } from "./ComposerControl";
 import { ComposerPermissionsSection, type RuntimeModeOption } from "./ComposerFooterControls";
-import { composerFloatingLayerProps, focusCheckedPermission } from "./composerEventScope";
+import {
+  composerFloatingLayerProps,
+  focusCheckedPermission,
+  takeOpenTarget,
+  useComposerMenuProps,
+} from "./composerEventScope";
 import { EffortGlyph, FastBolt, resolveEffortGlyph } from "./EffortGlyph";
 import { DockedPickerContext } from "./ProviderModelPicker";
 import {
   getTraitsSectionVisibility,
+  isComposerModelOption,
+  isReasoningMenuOption,
+  TraitsMenuContent,
   type TraitsSelectionInput,
   ULTRATHINK_IN_BODY_NOTE,
   useTraitsSelection,
 } from "./TraitsPicker";
+import { useComposerMenuState } from "./useComposerMenuState";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 type SelectDescriptor = Extract<ProviderOptionDescriptor, { type: "select" }>;
@@ -79,11 +88,7 @@ function columnControls(
   return { effort, others: controls.filter((control) => control !== effort) };
 }
 
-/**
- * What the model trigger shows after the model name: the effort word (or bars, per the
- * Appearance setting), a bolt for Fast, a workflow icon for Ultracode, and other traits such as a
- * context window.
- */
+/** The reasoning chip keeps the effort display preference, spells out Fast, and marks Ultracode. */
 export function describeComposerEffort(
   traits: TraitsSelectionInput | null,
   effortDisplay: EffortDisplay,
@@ -92,27 +97,34 @@ export function describeComposerEffort(
 ): { suffix: ReactNode; detail: string | null } {
   if (!traits) return { suffix: null, detail: null };
   const visibility = getTraitsSectionVisibility({ ...traits, resolve });
-  if (!visibility.hasAnyControls) return { suffix: null, detail: null };
+  if (!visibility.hasAnyControls && !visibility.descriptors.some(isComposerModelOption))
+    return { suffix: null, detail: null };
   const modelSelection =
     traits.instanceId && traits.model
       ? { instanceId: traits.instanceId, model: traits.model, options: traits.modelOptions ?? [] }
       : null;
-  const primary = visibility.primarySelectDescriptor;
+  const reasoning =
+    columnControls(visibility.selectDescriptors, visibility.booleanDescriptors).effort
+      ?.descriptor ?? null;
+  const descriptors = visibility.descriptors.filter(isReasoningMenuOption);
+  if (descriptors.length === 0) {
+    if (!visibility.modelIsUnavailable && !visibility.descriptors.some(isComposerModelOption))
+      return { suffix: null, detail: null };
+    const detail = resolve(msg({ context: "heading for model options" })`Options`);
+    return { detail, suffix: <span data-composer-control-label>{detail}</span> };
+  }
   const display = buildTraitsTriggerDisplay(
     {
-      descriptors: visibility.descriptors,
-      primarySelectDescriptorId: primary?.id ?? null,
+      descriptors,
+      primarySelectDescriptorId: reasoning?.type === "select" ? reasoning.id : null,
       ultrathinkPromptControlled: visibility.ultrathinkPromptControlled,
       modelSelection,
       reportedModelSelection: traits.reportedModelSelection,
     },
     resolve,
   );
-  // The same reasoning control the column lists, wherever the agent put it among its options.
-  const reasoning =
-    columnControls(visibility.selectDescriptors, visibility.booleanDescriptors).effort
-      ?.descriptor ?? null;
-  const ultrathink = visibility.ultrathinkPromptControlled && reasoning === primary;
+  const ultrathink =
+    visibility.ultrathinkPromptControlled && reasoning === visibility.primarySelectDescriptor;
   const glyph =
     reasoning?.type === "select"
       ? resolveEffortGlyph(
@@ -138,50 +150,82 @@ export function describeComposerEffort(
               modelSelection,
               traits.reportedModelSelection,
             ) ?? (reasoning.id === "thinking" ? reasoning.label : null));
-  // Agent options such as modes live in the picker; the trigger adds only the context window.
-  const contextWindow =
-    visibility.contextWindowDescriptor &&
-    getProviderOptionCurrentLabel(
-      visibility.contextWindowDescriptor,
-      modelSelection,
-      traits.reportedModelSelection,
-    );
-  if (!word && !glyph && !display.speedIcon && !display.ultracode && !contextWindow)
-    return { suffix: null, detail: display.label };
+  const detail = display.label || resolve(msg({ context: "model speed tier" })`Normal`);
   return {
-    detail: display.label,
+    detail,
     suffix: (
-      <span
-        className={cn(
-          "flex shrink-0 items-center gap-1.5 text-muted-foreground group-hover/model-trigger:text-foreground group-data-pressed/model-trigger:text-foreground group-data-popup-open/model-trigger:text-foreground",
-          // A word space after the model name: the regular trigger's gap is wider than one.
-          size === "sm" && "-ms-0.5",
-        )}
-      >
-        {word ? (
+      <>
+        {glyph ? <EffortGlyph count={glyph.count} filled={glyph.filled} size={size} /> : null}
+        {word || !glyph ? (
           <span data-composer-control-label className="max-w-24 truncate">
-            {word}
+            {word ?? detail}
           </span>
-        ) : glyph ? (
-          <EffortGlyph count={glyph.count} filled={glyph.filled} size={size} />
         ) : null}
         {display.speedIcon ? <FastBolt ultra={display.speedIcon === "ultrafast"} /> : null}
         {display.ultracode ? (
           <WorkflowIcon aria-hidden="true" data-composer-control-icon className="size-3" />
         ) : null}
-        {contextWindow ? (
-          <span
-            // A label, so icon-only footers drop it; compacted rows drop it before the model.
-            data-composer-control-label
-            data-composer-secondary-trait
-            className="max-w-24 truncate text-xs"
-          >
-            {contextWindow}
-          </span>
-        ) : null}
-      </span>
+      </>
     ),
   };
+}
+
+/** Model-specific choices share the reasoning and speed menu. */
+export function ComposerReasoningPicker(props: {
+  traits: TraitsSelectionInput;
+  effortDisplay: EffortDisplay;
+  size: ComposerControlSize;
+  disabled: boolean;
+  hidden: boolean;
+}) {
+  const gt = useGT();
+  const messages = useMessages();
+  const [open, setOpen] = useComposerMenuState(props.disabled || props.hidden);
+  const menuProps = useComposerMenuProps();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const display = describeComposerEffort(props.traits, props.effortDisplay, props.size, messages);
+  if (!display.suffix) return null;
+  return (
+    <Menu
+      open={open}
+      onOpenChange={setOpen}
+      onOpenChangeComplete={(isOpen) => {
+        const target = takeOpenTarget(triggerRef.current);
+        if (isOpen && target === "effort") {
+          const popupId = triggerRef.current?.getAttribute("aria-controls");
+          if (popupId)
+            triggerRef.current?.ownerDocument
+              .getElementById(popupId)
+              ?.querySelector<HTMLElement>('[aria-checked="true"]')
+              ?.focus({ preventScroll: true });
+        }
+      }}
+    >
+      <SharedTooltipTrigger
+        label={display.detail ?? ""}
+        render={
+          <MenuTrigger
+            render={
+              <ComposerControl
+                ref={triggerRef}
+                size={props.size}
+                disabled={props.disabled}
+                // Quieter than the model name beside it.
+                className="text-muted-foreground hover:text-foreground data-popup-open:text-foreground"
+                aria-label={gt`Reasoning: ${{ detail: display.detail ?? gt({ context: "heading for model options" })`Options` }}`}
+                data-composer-shortcut="composer.effort"
+              />
+            }
+          />
+        }
+      >
+        {display.suffix}
+      </SharedTooltipTrigger>
+      <MenuPopup side="top" align="end" className="w-60" {...menuProps}>
+        <TraitsMenuContent {...props.traits} composer />
+      </MenuPopup>
+    </Menu>
+  );
 }
 
 const COLUMN_ROW =
@@ -273,21 +317,31 @@ function moveBetweenRows(event: KeyboardEvent<HTMLElement>) {
   next.scrollIntoView({ block: "nearest" });
 }
 
-function EffortLevels(props: { traits: TraitsSelectionInput }) {
+function EffortLevels(props: { traits: TraitsSelectionInput; optionsOnly?: boolean }) {
   const traits = useTraitsSelection(props.traits);
-  const { effort, others } = columnControls(traits.selectDescriptors, traits.booleanDescriptors);
+  const { effort: reasoning, others } = columnControls(
+    traits.selectDescriptors,
+    traits.booleanDescriptors,
+  );
+  const effort = props.optionsOnly ? null : reasoning;
   if (traits.modelIsUnavailable) {
     return (
       <>
-        {traits.descriptors.map((descriptor) => {
-          const value = traits.currentLabel(descriptor);
-          return value ? (
-            <div key={descriptor.id}>
-              <div className={COLUMN_LABEL}>{descriptor.label}</div>
-              <div className="px-2 pb-1.5 text-muted-foreground/80 text-xs">{value}</div>
-            </div>
-          ) : null;
-        })}
+        {traits.descriptors
+          .filter(
+            (descriptor) =>
+              !props.optionsOnly ||
+              others.some((control) => control.descriptor.id === descriptor.id),
+          )
+          .map((descriptor) => {
+            const value = traits.currentLabel(descriptor);
+            return value ? (
+              <div key={descriptor.id}>
+                <div className={COLUMN_LABEL}>{descriptor.label}</div>
+                <div className="px-2 pb-1.5 text-muted-foreground/80 text-xs">{value}</div>
+              </div>
+            ) : null;
+          })}
       </>
     );
   }
@@ -545,7 +599,10 @@ function NoEffortRow() {
 }
 
 /** The model picker's effort column: the selected model's levels and its other options. */
-export function ComposerEffortColumn(props: { traits: TraitsSelectionInput | null }) {
+export function ComposerEffortColumn(props: {
+  traits: TraitsSelectionInput | null;
+  optionsOnly?: boolean;
+}) {
   const gt = useGT();
   const messages = useMessages();
   const picker = use(DockedPickerContext);
@@ -561,11 +618,13 @@ export function ComposerEffortColumn(props: { traits: TraitsSelectionInput | nul
       {/* Matches the search row's box, so one rule runs across the top of the popup. */}
       <div className="shrink-0 px-3 pt-2.5">
         <div className="flex h-8.25 -translate-y-px items-center gap-2 border-b border-border/70 pb-1.5 text-sm">
-          <span className="text-muted-foreground">
-            {controls?.effort?.descriptor.label ??
-              (controls?.others.length
-                ? gt({ context: "heading for model options" })`Options`
-                : gt({ context: "heading for reasoning effort levels" })`Effort`)}
+          <span dir="auto" className="max-w-2/3 shrink-0 truncate text-muted-foreground">
+            {props.optionsOnly
+              ? gt({ context: "heading for model options" })`Options`
+              : (controls?.effort?.descriptor.label ??
+                (controls?.others.length
+                  ? gt({ context: "heading for model options" })`Options`
+                  : gt({ context: "heading for reasoning effort levels" })`Effort`))}
           </span>
           {visibility?.modelIsUnavailable ? null : (
             <span className="ms-auto min-w-0 truncate text-muted-foreground text-xs">
@@ -580,7 +639,11 @@ export function ComposerEffortColumn(props: { traits: TraitsSelectionInput | nul
         // Capture, so Up and Down on an option row move rows instead of opening its menu.
         onKeyDownCapture={moveBetweenRows}
       >
-        {props.traits ? <EffortLevels traits={props.traits} /> : <NoEffortRow />}
+        {props.traits ? (
+          <EffortLevels traits={props.traits} optionsOnly={props.optionsOnly === true} />
+        ) : (
+          <NoEffortRow />
+        )}
       </div>
     </>
   );

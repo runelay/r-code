@@ -9,12 +9,11 @@ const base = {
 };
 
 describe("resolveComposerControlsOwnership", () => {
-  it("shows a labelled chip that owns composer.mode when the mode differs", () => {
+  it("shows a labelled chip when the mode differs", () => {
     const result = resolveComposerControlsOwnership({ ...base, matchesDefault: false });
     expect(result).toMatchObject({
       accessDisplay: "label",
       showModeBlock: true,
-      pickerOwnsModeShortcut: false,
     });
   });
 });

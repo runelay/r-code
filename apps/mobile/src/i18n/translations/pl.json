@@ -8114,25 +8114,20 @@
   "269e47d8a7ec6d2c": "To urządzenie nie może się połączyć z r/code Connect",
   "8f820ec6dbabefd2": ["To urządzenie nie może się połączyć z tunelem ", ["host"]],
   "4f294820113ae5a2": ["r/code Connect nie mógł połączyć się z tunelem ", ["host"]],
-  "bb54c41bcdcd711b": [
-    "Na ",
-    ["host"],
-    " sprawdź Ustawienia > Udostępnianie i dostęp lub uruchom `t3 connect status`."
-  ],
   "f00d3e95b8f188d1": "Połącz to urządzenie z internetem. r/code połączy się ponownie sam.",
   "604bcc3e9f6282a9": "Odczekaj chwilę. r/code ponowi próbę sam.",
   "df79f106b2d6845b": "Jeśli będzie dalej czekać, odśwież lub zrestartuj r/code na tym urządzeniu.",
-  "d8acbd125d2486c5": [
+  "6be1c3dcc26df5d5": [
     "Na urządzeniu już połączonym z ",
     ["host"],
-    " otwórz Ustawienia > Udostępnianie i dostęp i zatwierdź urządzenie pokazujące ",
+    " otwórz Ustawienia > Dostęp i zatwierdź urządzenie pokazujące ",
     ["code"],
     "."
   ],
-  "da67210520c11ad7": [
+  "d7572efd29352b95": [
     "Na urządzeniu już połączonym z ",
     ["host"],
-    " otwórz Ustawienia > Udostępnianie i dostęp i zatwierdź to urządzenie."
+    " otwórz Ustawienia > Dostęp i zatwierdź to urządzenie."
   ],
   "f3e316ff9ac84c8f": [
     "Albo uruchom `t3 auth connect-device approve ",
@@ -8352,7 +8347,7 @@
   "ef1c3cc4ca798ef0": ["Relay odrzucił dowód linku środowiska (", ["reason"], ")."],
   "726471d25d3652ef": "Relay nie ma aktywnego linku dla tego środowiska. Jeśli został wyrejestrowany z r/code Connect, połącz go ponownie na tej maszynie.",
   "3efa311379fe05a5": "Tunel r/code Connect tego środowiska jest nadal konfigurowany.",
-  "15ab7e257672cb79": "To środowisko jest połączone tylko do publikowania aktywności agentów, więc nie może przyjmować połączeń. Na tym komputerze otwórz Ustawienia > Udostępnianie i dostęp i włącz r/code Connect.",
+  "2e2d24dc7bd3cc5b": "To środowisko jest połączone tylko do publikowania aktywności agentów, więc nie może przyjmować połączeń. Na tym komputerze otwórz Ustawienia > Dostęp i włącz r/code Connect.",
   "0185144978496216": ["Relay odrzucił żądanie połączenia środowiska (", ["reason"], ")."],
   "7862e9408c2e2094": "Relay odrzucił żądanie połączenia środowiska.",
   "a7ae4d73f8f95762": ["Relay nie mógł dotrzeć do punktu końcowego środowiska (", ["reason"], ")."],
@@ -15001,6 +14996,11 @@
   "99764ff16fb386f2": ["To urządzenie nie ma uprawnień do dostępu do ", ["host"]],
   "f84bceb7276af5cd": ["r/code na ", ["host"], " nie zaakceptował tego urządzenia"],
   "16a1847326b41f4a": ["r/code na ", ["host"], " nie odpowiedział"],
+  "437fd88f7459f061": [
+    "Na ",
+    ["host"],
+    " sprawdź Ustawienia > Dostęp lub uruchom `t3 connect status`."
+  ],
   "296de0abdaad2844": [
     "Sesja tego urządzenia na ",
     ["host"],
@@ -15036,11 +15036,7 @@
     " albo sparuj to urządzenie ponownie."
   ],
   "07501a7c0bc63ea2": "Sprawdź, czy to urządzenie jest zalogowane do tego samego konta r/code Connect co host.",
-  "2288a363af441717": [
-    "Na ",
-    ["host"],
-    " otwórz Ustawienia > Udostępnianie i dostęp i włącz r/code Connect."
-  ],
+  "537d5744d8860b2c": ["Na ", ["host"], " otwórz Ustawienia > Dostęp i włącz r/code Connect."],
   "0b44c8586428bcaa": "Odczekaj minutę. r/code ponowi próbę sam.",
   "40a4c42a7de0a4c7": "Odczekaj kilka minut. r/code ponowi próbę sam.",
   "be9c037310085460": [

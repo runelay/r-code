@@ -4,16 +4,16 @@ import {
   CHATGPT_WORKSPACE_ADMIN_REQUEST,
   CHATGPT_WORKSPACE_USAGE_LIMIT_CODE,
 } from "@t3tools/shared/usageLimits";
-import { getMessages, msg, T, useGT } from "gt-react";
-import { memo } from "react";
+import { getMessages, msg, T } from "gt-react";
+import type { MessageResolver } from "~/i18n/messages";
 import { writeTextToClipboard } from "../../hooks/useCopyToClipboard";
-import { Alert, AlertAction, AlertDescription } from "../ui/alert";
 import { Button } from "../ui/button";
 import { toastManager } from "../ui/toast";
-import { CircleAlertIcon, XIcon } from "lucide-react";
+import { CircleAlertIcon } from "lucide-react";
 import { OpenAI } from "../Icons";
 import { ChatGptUsageButton } from "../settings/ChatGptUsageButton";
 import { ExpandableText } from "../settings/ExpandableText";
+import type { ComposerBannerStackItem } from "./ComposerBannerStack";
 
 export function copyAdminRequest() {
   void writeTextToClipboard(CHATGPT_WORKSPACE_ADMIN_REQUEST, {
@@ -35,6 +35,11 @@ export function copyAdminRequest() {
         title: (await getMessages())(msg("Could not copy the request")),
       }),
   );
+}
+
+/** A ChatGPT limit comes with actions of its own, so its notice shows wherever else it is said. */
+export function isChatGptLimitCode(code: string | null): boolean {
+  return code === CHATGPT_WORKSPACE_USAGE_LIMIT_CODE || code === CHATGPT_USAGE_LIMIT_CODE;
 }
 
 export function getThreadErrorBannerMessage(error: string): string {
@@ -84,68 +89,59 @@ export function isThreadErrorBannerDismissedForSession(bannerKey: string | null)
   return bannerKey !== null && sessionDismissedThreadErrorBannerKeys.has(bannerKey);
 }
 
-export const ThreadErrorBanner = memo(function ThreadErrorBanner({
-  error,
-  onDismiss,
-  errorClass,
-  errorCode,
-}: {
-  error: string | null;
-  errorClass?: OrchestrationV2ProviderFailureClass | null;
-  errorCode?: string | null;
-  onDismiss?: () => void;
-}) {
-  const gt = useGT();
-  if (!error) return null;
+/** The thread error for the composer's pill, with what can be done about it. */
+export function threadErrorBannerItem(
+  input: {
+    readonly id: string;
+    readonly error: string;
+    /** The provider's own failure, as opposed to something this app could not do. */
+    readonly fromProvider: boolean;
+    readonly errorClass: OrchestrationV2ProviderFailureClass | null;
+    readonly errorCode: string | null;
+    readonly onDismiss: () => void;
+  },
+  resolve: MessageResolver,
+): ComposerBannerStackItem {
+  const { error, errorCode } = input;
   const workspaceLimit = errorCode === CHATGPT_WORKSPACE_USAGE_LIMIT_CODE;
-  const chatGptLimit = workspaceLimit || errorCode === CHATGPT_USAGE_LIMIT_CODE;
-  const variant = errorClass === "usage_limit" || chatGptLimit ? "warning" : "error";
-  return (
-    <div className="pointer-events-auto mx-auto w-fit max-w-[min(48rem,calc(100%-2rem))] pt-3">
-      <Alert variant={variant} surface="glass" controlAlignment="first-line" data-variant={variant}>
-        {chatGptLimit ? (
-          <OpenAI className="size-4 text-foreground!" aria-hidden="true" />
-        ) : (
-          <CircleAlertIcon />
-        )}
-        <AlertDescription>
-          {chatGptLimit ? (
-            <div className="space-y-1">
-              <p className="font-medium">
-                <T>ChatGPT usage limit reached</T>
-              </p>
-              {workspaceLimit ? (
-                <p>
-                  {gt`You've reached your workspace's limit for using your ChatGPT plan in other apps. Copy a request to ask your workspace admin for increased usage limits.`}
-                </p>
-              ) : null}
-            </div>
-          ) : (
-            <ExpandableText text={error} collapsedText={getThreadErrorBannerMessage(error)} />
-          )}
-        </AlertDescription>
-        {(chatGptLimit || onDismiss) && (
-          <AlertAction>
-            {workspaceLimit ? (
-              <Button variant="default" size="sm" onClick={copyAdminRequest}>
-                <T>Copy request for admin</T>
-              </Button>
-            ) : chatGptLimit ? (
-              <ChatGptUsageButton variant="default" size="sm" />
-            ) : null}
-            {onDismiss ? (
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                aria-label={gt`Dismiss error`}
-                onClick={onDismiss}
-              >
-                <XIcon />
-              </Button>
-            ) : null}
-          </AlertAction>
-        )}
-      </Alert>
-    </div>
-  );
-});
+  const chatGptLimit = isChatGptLimitCode(errorCode);
+  const shared = {
+    id: input.id,
+    // Kept beside a drawer over the composer, which hides every other group.
+    group: "environment",
+    dismissLabel: resolve(msg("Dismiss error")),
+    onDismiss: input.onDismiss,
+  } as const;
+  if (chatGptLimit) {
+    return {
+      ...shared,
+      variant: "warning",
+      icon: <OpenAI aria-hidden="true" />,
+      title: resolve(msg("ChatGPT usage limit reached")),
+      description: workspaceLimit
+        ? resolve(
+            msg(
+              "You've reached your workspace's limit for using your ChatGPT plan in other apps. Copy a request to ask your workspace admin for increased usage limits.",
+            ),
+          )
+        : undefined,
+      actions: workspaceLimit ? (
+        <Button size="xs" variant="ghost" onClick={copyAdminRequest}>
+          <T>Copy request for admin</T>
+        </Button>
+      ) : (
+        <ChatGptUsageButton size="xs" variant="ghost" />
+      ),
+    };
+  }
+  const message = getThreadErrorBannerMessage(error);
+  return {
+    ...shared,
+    variant: input.errorClass === "usage_limit" ? "warning" : "error",
+    icon: <CircleAlertIcon />,
+    title: input.fromProvider ? resolve(msg("Provider error")) : resolve(msg("Error")),
+    description: message,
+    // The pill's panel shows the readable message; the raw payload stays one click behind it.
+    children: message === error ? undefined : <ExpandableText text={error} collapsedText="" />,
+  };
+}

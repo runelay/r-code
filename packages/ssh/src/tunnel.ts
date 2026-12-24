@@ -37,7 +37,6 @@ import { HttpClient } from "effect/http";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 import * as SshAuth from "./auth.ts";
-import * as SshSandbox from "./sandbox.ts";
 import {
   baseSshArgs,
   buildSshHostSpecEffect,
@@ -1409,9 +1408,6 @@ export class SshMissingRunnerError extends Schema.TaggedError<SshMissingRunnerEr
   }
 }
 
-const resolveReleaseBaseUrl = (input?: RemoteT3RunnerOptions) =>
-  cliReleaseDownloadBaseUrl("", input?.releaseBaseUrl ?? undefined).replace(/\/v$/u, "");
-
 export function buildRemoteT3RunnerScript(input?: RemoteT3RunnerOptions): string {
   const nodeScriptPath = input?.nodeScriptPath?.trim() || "";
   const archiveVersion = input?.archiveVersion?.trim() || "";
@@ -1421,7 +1417,10 @@ export function buildRemoteT3RunnerScript(input?: RemoteT3RunnerOptions): string
   if (archiveVersion !== "" && !EXACT_ARCHIVE_VERSION.test(archiveVersion)) {
     throw new SshInvalidArchiveVersionError({ archiveVersion });
   }
-  const releaseBaseUrl = resolveReleaseBaseUrl(input);
+  const releaseBaseUrl = cliReleaseDownloadBaseUrl("", input?.releaseBaseUrl ?? undefined).replace(
+    /\/v$/u,
+    "",
+  );
   return stripTrailingNewlines(
     applyScriptPlaceholders(REMOTE_RUNNER_SCRIPT, {
       T3_NODE_SCRIPT_PATH: shellSingleQuote(nodeScriptPath),
@@ -1480,15 +1479,6 @@ function buildRemotePairingScript(stateKey: string, input?: RemoteT3RunnerOption
   });
 }
 
-function resolveSandboxArchiveVersion(input?: RemoteT3RunnerOptions): string {
-  const archiveVersion = input?.archiveVersion?.trim() || "";
-  if (archiveVersion === "") throw new SshMissingRunnerError();
-  if (!EXACT_ARCHIVE_VERSION.test(archiveVersion)) {
-    throw new SshInvalidArchiveVersionError({ archiveVersion });
-  }
-  return archiveVersion;
-}
-
 // Launcher IDs are interpolated into remote shell commands, so only hex passes.
 const validLauncherId = (launcherId: string | null | undefined) =>
   typeof launcherId === "string" && /^[0-9a-f]{32}$/u.test(launcherId) ? launcherId : null;
@@ -1542,22 +1532,11 @@ export const launchOrReuseRemoteServer = Effect.fn("ssh/tunnel.launchOrReuseRemo
     });
     const result = yield* runSshCommand(target, {
       remoteCommandArgs: remoteLoginShellArgs(launchArgs),
-      stdin:
-        target.sandbox === undefined
-          ? buildRemoteLaunchScript(runner)
-          : SshSandbox.buildSandboxLaunchScript({
-              stateKey,
-              size: target.sandbox,
-              hostLabel: target.alias || target.hostname,
-              archiveVersion: resolveSandboxArchiveVersion(runner),
-              releaseBaseUrl: resolveReleaseBaseUrl(runner),
-              launcherId: validId,
-            }),
+      stdin: buildRemoteLaunchScript(runner),
       // The fixed archive budget must cover migration grace for the lock holder and our launch.
-      timeoutMs:
-        isNodeScriptRunner(runner) && target.sandbox === undefined
-          ? REMOTE_LAUNCH_TIMEOUT_MS
-          : REMOTE_ARCHIVE_LAUNCH_TIMEOUT_MS + 2 * REMOTE_MIGRATION_GRACE_MS,
+      timeoutMs: isNodeScriptRunner(runner)
+        ? REMOTE_LAUNCH_TIMEOUT_MS
+        : REMOTE_ARCHIVE_LAUNCH_TIMEOUT_MS + 2 * REMOTE_MIGRATION_GRACE_MS,
       ...(input?.authSecret === undefined ? {} : { authSecret: input.authSecret }),
       ...(input?.batchMode === undefined ? {} : { batchMode: input.batchMode }),
       ...(input?.interactiveAuth === undefined ? {} : { interactiveAuth: input.interactiveAuth }),
@@ -1616,10 +1595,7 @@ export const issueRemotePairingToken = Effect.fn("ssh/tunnel.issueRemotePairingT
   });
   const result = yield* runSshCommand(target, {
     remoteCommandArgs: remoteLoginShellArgs(),
-    stdin:
-      target.sandbox === undefined
-        ? buildRemotePairingScript(stateKey, runner)
-        : SshSandbox.buildSandboxPairingScript(stateKey),
+    stdin: buildRemotePairingScript(stateKey, runner),
     ...(isNodeScriptRunner(runner) ? {} : { timeoutMs: REMOTE_ARCHIVE_LAUNCH_TIMEOUT_MS }),
     ...(input?.authSecret === undefined ? {} : { authSecret: input.authSecret }),
     ...(input?.batchMode === undefined ? {} : { batchMode: input.batchMode }),
@@ -1672,10 +1648,7 @@ const stopRemoteServer = Effect.fn("ssh/tunnel.stopRemoteServer")(function* (
   });
   yield* runSshCommand(target, {
     remoteCommandArgs: ["sh", "-s"],
-    stdin:
-      target.sandbox === undefined
-        ? buildRemoteStopScript(stateKey, validLauncherId(launcherId))
-        : SshSandbox.buildSandboxStopScript(stateKey, validLauncherId(launcherId)),
+    stdin: buildRemoteStopScript(stateKey, validLauncherId(launcherId)),
     ...(input?.authSecret === undefined ? {} : { authSecret: input.authSecret }),
     ...(input?.batchMode === undefined ? {} : { batchMode: input.batchMode }),
     ...(input?.interactiveAuth === undefined ? {} : { interactiveAuth: input.interactiveAuth }),
@@ -1694,13 +1667,9 @@ const readRemoteServerLogTail = Effect.fn("ssh/tunnel.readRemoteServerLogTail")(
   SshCommandError | SshInvalidTargetError,
   ChildProcessSpawner.ChildProcessSpawner | Digest.Digest | FileSystem.FileSystem | Path.Path
 > {
-  const stateKey = yield* remoteStateKey(target);
   const result = yield* runSshCommand(target, {
     remoteCommandArgs: ["sh", "-s"],
-    stdin:
-      target.sandbox === undefined
-        ? buildRemoteLogTailScript(stateKey)
-        : SshSandbox.buildSandboxLogTailScript(stateKey),
+    stdin: buildRemoteLogTailScript(yield* remoteStateKey(target)),
     timeoutMs: 10_000,
     ...(input?.authSecret === undefined ? {} : { authSecret: input.authSecret }),
     ...(input?.batchMode === undefined ? {} : { batchMode: input.batchMode }),
@@ -2332,12 +2301,7 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
       remotePort,
       remoteServerKind: remoteLaunch.remoteServerKind,
     });
-    const localPort = yield* reserveLocalTunnelPort(
-      preferredPorts.get(input.key) ??
-        (input.resolvedTarget.sandbox === undefined
-          ? undefined
-          : SshSandbox.sandboxLocalPort(yield* remoteStateKey(input.resolvedTarget))),
-    );
+    const localPort = yield* reserveLocalTunnelPort(preferredPorts.get(input.key));
     const httpBaseUrl = `http://127.0.0.1:${localPort}/`;
     const wsBaseUrl = `ws://127.0.0.1:${localPort}/`;
     yield* Effect.logDebug("ssh.environment.localPort.reserved", {
@@ -2562,7 +2526,6 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
       ...baseResolved,
       ...(target.username !== null ? { username: target.username } : {}),
       ...(target.port !== null ? { port: target.port } : {}),
-      ...(target.sandbox === undefined ? {} : { sandbox: target.sandbox }),
     };
     const key = targetConnectionKey(resolvedTarget);
     yield* Effect.logDebug("ssh.environment.target.resolved", {
@@ -2644,7 +2607,6 @@ const makeSshEnvironmentManager = Effect.fn("ssh/tunnel.SshEnvironmentManager.ma
       ...baseResolved,
       ...(target.username !== null ? { username: target.username } : {}),
       ...(target.port !== null ? { port: target.port } : {}),
-      ...(target.sandbox === undefined ? {} : { sandbox: target.sandbox }),
     };
     const key = targetConnectionKey(resolvedTarget);
     yield* withTargetLock(

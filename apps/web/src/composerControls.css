@@ -1,0 +1,30 @@
+/* Shared styles of the composer's activity pill and model picker. Adapted from refurnish by
+   maria-rcks (MIT): https://github.com/maria-rcks/refurnish. License: components/chat/refurnish.LICENSE.txt. */
+
+/* Focus in the pill and the model picker is neutral; the accent reads as a primary action.
+   Utilities read --contrast-ring, so it is recomputed from this ring. */
+[data-activity="anchor"],
+[data-model-picker-content] {
+  --ring: color-mix(in srgb, var(--foreground) 45%, transparent);
+  --contrast-ring: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--ring) var(--appearance-contrast-base), var(--background)),
+    var(--appearance-contrast-target) var(--appearance-contrast-border-boost)
+  );
+}
+
+/* Reveal the content once the expanding pill has room for it. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-activity="frame"][data-expanded="true"]
+    :is([data-activity="question"], [data-activity="details"]) {
+    animation: composer-pill-reveal 105ms 125ms ease-out backwards;
+  }
+  @keyframes composer-pill-reveal {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

@@ -16,7 +16,6 @@ export function PullRequestCompactFilterMenu<Value extends string>({
   triggerIcon,
   triggerLabel,
   outlined = false,
-  small = false,
   iconOnly = false,
   value,
   options,
@@ -27,7 +26,7 @@ export function PullRequestCompactFilterMenu<Value extends string>({
   triggerIcon?: ReactNode;
   triggerLabel?: string;
   outlined?: boolean;
-  small?: boolean;
+  /** Shows `triggerIcon`, or the chosen option's icon, and names it in a tooltip. */
   iconOnly?: boolean;
   value: Value;
   options: ReadonlyArray<PullRequestFilterOption<Value>>;
@@ -37,24 +36,28 @@ export function PullRequestCompactFilterMenu<Value extends string>({
   const gt = useGT();
   const current = options.find((option) => option.value === value) ?? options[0];
   if (!current) return null;
+  const described = gt`${{ label }}: ${{ value: current.label }}`;
   return (
     <Menu>
-      <MenuTrigger
-        aria-label={
-          triggerLabel || iconOnly ? gt`${{ label }}: ${{ value: current.label }}` : label
-        }
-        title={iconOnly ? gt`${{ label }}: ${{ value: current.label }}` : undefined}
+      <SharedTooltipTrigger
+        disabled={!iconOnly}
+        label={described}
         render={
-          outlined ? (
-            <Button variant="outline" size={iconOnly ? "icon" : small ? "xs" : "default"} />
-          ) : (
-            <Button variant="ghost-muted" size="sm" />
-          )
+          <MenuTrigger
+            aria-label={triggerLabel || iconOnly ? described : label}
+            render={
+              outlined ? (
+                <Button variant="outline" size="xs" />
+              ) : (
+                <Button variant="ghost-muted" size={iconOnly ? "icon-sm" : "sm"} />
+              )
+            }
+            className={cn("min-w-0", className)}
+          />
         }
-        className={cn("min-w-0", className)}
       >
         {iconOnly ? (
-          <current.Icon aria-hidden className="size-4" />
+          (triggerIcon ?? <current.Icon aria-hidden className="size-4" />)
         ) : triggerLabel ? (
           <>
             {triggerIcon}
@@ -66,7 +69,7 @@ export function PullRequestCompactFilterMenu<Value extends string>({
             <ChevronDownIcon aria-hidden className="size-3 shrink-0 text-muted-foreground/70" />
           </>
         )}
-      </MenuTrigger>
+      </SharedTooltipTrigger>
       <MenuPopup align="start" side="bottom">
         <MenuRadioGroup value={value} onValueChange={(next) => onChange(next as Value)}>
           {options.map((option) => {

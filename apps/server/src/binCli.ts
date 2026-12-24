@@ -30,6 +30,7 @@ import type { serveCommand, startCommand } from "./cli/serverCommand.ts";
 import { sharedServerCommandFlags } from "./cli/serverFlags.ts";
 import type { serviceCommand } from "./cli/service.ts";
 import type { servicePreflightCommand } from "./cli/servicePreflight.ts";
+import type { speechWorkerCommand } from "./cli/speechWorker.ts";
 import type { sshHelperCommand } from "./cli/sshHelper.ts";
 import type { themeCommand } from "./cli/theme.ts";
 import type { threadCommand } from "./cli/thread.ts";
@@ -137,6 +138,7 @@ type LoadedCliSubcommand =
   | typeof uninstallCommand
   | typeof serviceLauncherCommand
   | typeof claudeHistoryCommand
+  | typeof speechWorkerCommand
   | typeof sshHelperCommand
   | typeof servicePreflightCommand
   | typeof themeCommand
@@ -272,6 +274,11 @@ function makeSubcommandEntries(
       name: "__claude-history",
       unlisted: true,
       load: () => import("./cli/claudeHistory.ts").then((m) => m.claudeHistoryCommand),
+    },
+    {
+      name: "__speech-worker",
+      unlisted: true,
+      load: () => import("./cli/speechWorker.ts").then((m) => m.speechWorkerCommand),
     },
     {
       name: "__ssh-helper",

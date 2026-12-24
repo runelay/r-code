@@ -1,6 +1,6 @@
 import type { PullRequestInvolvement, PullRequestListState } from "@t3tools/contracts";
 import { T, useGT, useMessages } from "gt-react";
-import { Plug2Icon, SearchIcon } from "lucide-react";
+import { SearchIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 import { isElectron } from "~/env";
@@ -17,6 +17,7 @@ import { WorkspacePageHeader } from "../WorkspacePageHeader";
 import { workspaceAreaProps } from "../../lib/workspaceFocus";
 import { PullRequestCompactFilterMenu } from "./PullRequestCompactFilterMenu";
 import type { PullRequestFilterOption } from "./PullRequestListFilters";
+import { PullRequestListToolbar } from "./PullRequestListToolbar";
 import { isPullRequestSearchShortcut } from "./pullRequestList.logic";
 import { INVOLVEMENT_TABS, resolveFilterOptions, STATE_TABS } from "./pullRequestListOptions";
 
@@ -241,7 +242,7 @@ export function PullRequestsColumn({
                 topbarSearchFocusedRef.current = focused;
               }}
             />
-            <PullRequestRefreshControl compact refreshing={refreshing} onRefresh={onRefresh} />
+            <PullRequestRefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           </div>
         ) : null}
         {rightPanelControl}
@@ -251,28 +252,32 @@ export function PullRequestsColumn({
         ref={scrollRef}
         className="topbar-scroll-fade scrollbar-gutter-both min-h-0 flex-1 overflow-y-auto"
       >
-        <WorkspacePageContainer width="expanded" className="min-h-full gap-4">
+        <WorkspacePageContainer width="expanded" className="min-h-full gap-5 pt-4">
           <div className="flex flex-col gap-3">
-            <div ref={inFlowSearchRef} className="flex flex-wrap items-center gap-2">
-              <div className="min-w-0 basis-full @lg/pr-list:basis-0 @lg/pr-list:flex-1">
-                {searchInput}
-              </div>
-              {sortMenu}
-              {filtersMenu}
-              {savedViewsMenu}
-              <PullRequestCompactFilterMenu
-                label={gt`Filter by provider`}
-                outlined
-                iconOnly={host !== undefined}
-                triggerIcon={<Plug2Icon aria-hidden className="size-4" />}
-                triggerLabel={gt({ context: "all providers" })`All`}
-                value={host ?? ""}
-                options={hostMenuOptions}
-                onChange={(next) => onHost(next === "" ? undefined : next)}
-              />
-              {!condensed ? (
-                <PullRequestRefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-              ) : null}
+            <div ref={inFlowSearchRef}>
+              <PullRequestListToolbar
+                label={gt`Filter by involvement`}
+                value={involvement}
+                options={resolveFilterOptions(INVOLVEMENT_TABS, resolve)}
+                onChange={onInvolvement}
+                search={searchInput}
+              >
+                {sortMenu}
+                {filtersMenu}
+                {savedViewsMenu}
+                {hostMenuOptions.length > 2 || host !== undefined ? (
+                  <PullRequestCompactFilterMenu
+                    label={gt`Filter by provider`}
+                    iconOnly
+                    value={host ?? ""}
+                    options={hostMenuOptions}
+                    onChange={(next) => onHost(next === "" ? undefined : next)}
+                  />
+                ) : null}
+                <div className={cn("flex", condensed && "invisible")}>
+                  <PullRequestRefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+                </div>
+              </PullRequestListToolbar>
             </div>
             <div ref={markerRef} aria-hidden className="-mt-3 h-px w-full" />
           </div>
@@ -285,19 +290,17 @@ export function PullRequestsColumn({
 }
 
 function PullRequestRefreshControl({
-  compact = false,
   refreshing,
   onRefresh,
 }: {
-  compact?: boolean;
   refreshing: boolean;
   onRefresh: () => void;
 }) {
   const gt = useGT();
   return (
     <Button
-      size={compact ? "icon-sm" : "icon"}
-      variant={compact ? "ghost" : "outline"}
+      size="icon-sm"
+      variant="ghost-muted"
       aria-label={gt`Refresh pull requests`}
       onClick={onRefresh}
       disabled={refreshing}

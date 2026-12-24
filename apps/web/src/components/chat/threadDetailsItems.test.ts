@@ -10,29 +10,20 @@ import {
 
 describe("thread details items", () => {
   it.each([
+    { items: { usage: false }, usage: false, context: true, gitActions: true, repositories: true },
     {
-      legacy: true,
-      items: { usage: false },
-      usage: false,
-      context: true,
-      repositories: true,
-    },
-    {
-      legacy: false,
-      items: { usage: true, retired: false, gitActions: false },
+      items: { retired: false, gitActions: false },
       usage: true,
-      context: false,
+      context: true,
+      gitActions: false,
       repositories: false,
     },
-  ])("resolves Usage and Context from overrides and the retired Labs flag: %o", (row) => {
-    const visibility = resolveThreadDetailsVisibility({
-      threadDetailsItems: row.items,
-      threadDetailsUsageEnabled: row.legacy,
-    });
+  ])("resolves items from stored overrides and defaults: %o", (row) => {
+    const visibility = resolveThreadDetailsVisibility({ threadDetailsItems: row.items });
     expect(visibility.usage).toBe(row.usage);
     expect(visibility.context).toBe(row.context);
     expect(visibility.servers).toBe(true);
-    expect(visibility.gitActions).toBe(false);
+    expect(visibility.gitActions).toBe(row.gitActions);
     expect(visibility.branch).toBe(true);
     expect(visibility.changes).toBe(true);
     expect(visibility.repositories).toBe(row.repositories);
@@ -41,7 +32,7 @@ describe("thread details items", () => {
   it.each([{}, { gitActions: false }, { gitActions: true, repositories: false }])(
     "keeps Repositories where it was when Git actions changes: %o",
     (items) => {
-      const settings = { threadDetailsItems: items, threadDetailsUsageEnabled: false };
+      const settings = { threadDetailsItems: items };
       const before = resolveThreadDetailsVisibility(settings);
       const gitActions = THREAD_DETAILS_ITEMS.find((item) => item.id === "gitActions")!;
       const after = resolveThreadDetailsVisibility({
@@ -61,16 +52,16 @@ describe("thread details items", () => {
     ).toEqual([
       "relationships",
       "tasks",
-      "usage",
-      "context",
-      "machineLoad",
       "environment",
-      "workspace",
       "openIn",
-      "scripts",
+      "workspace",
       "branch",
       "git",
       "repositories",
+      "scripts",
+      "usage",
+      "context",
+      "machineLoad",
       "servers",
     ]);
   });
@@ -83,12 +74,18 @@ describe("thread details items", () => {
       moveThreadDetailsBlock(
         resolveThreadDetailsOrder({ threadDetailsOrder: moved }),
         "usage",
-        "tasks",
+        "scripts",
       ),
     ).toEqual([]);
-    expect(moveThreadDetailsBlock(order, "environment", "workspace").slice(0, 2)).toEqual([
-      "workspace",
+    expect(moveThreadDetailsBlock(order, "environment", "openIn").slice(0, 2)).toEqual([
+      "openIn",
       "environment",
     ]);
+    expect(
+      moveThreadDetailsBlock(order, "environment", "workspace", { environment: "openIn" }).slice(
+        0,
+        3,
+      ),
+    ).toEqual(["workspace", "environment", "openIn"]);
   });
 });

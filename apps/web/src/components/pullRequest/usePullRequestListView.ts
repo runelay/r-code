@@ -25,6 +25,7 @@ import { useEffect, useState } from "react";
 import { useAllEnvironmentShellsBootstrapped, useProjects } from "~/state/entities";
 import { useEnvironments } from "~/state/environments";
 import {
+  FINISHED_PULL_REQUEST_GROUPS,
   applyPullRequestOverrides,
   findProjectForRepository,
   findScopedProject,
@@ -202,6 +203,13 @@ export function usePullRequestScope(
     selectedProject,
     queryEnvironmentIds,
     environmentQueries,
+    reviewedFilterEnvironmentIds: new Set(
+      capableEnvironments
+        .filter(
+          ({ serverConfig }) => serverConfig?.environment.capabilities.pullRequestReviewedFilter,
+        )
+        .map(({ environmentId }) => environmentId),
+    ),
     preferredEnvironmentQueries,
     assignmentKey,
     linkedSelection,
@@ -338,7 +346,8 @@ export function usePullRequestDisplayGroups({
         group.entries.map((entry) => withDiffStat(entry, statsByRow)),
         overrides,
         pullRequestEntryKey,
-        state,
+        // These sections bring rows of a state the list did not ask for.
+        FINISHED_PULL_REQUEST_GROUPS.has(group.key) ? "all" : state,
       );
       return {
         ...group,

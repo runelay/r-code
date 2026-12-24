@@ -212,7 +212,10 @@ function LinkedEnvironmentRow({
               }
               pingClassName={null}
             />
-            <h3 className="text-sm font-medium text-foreground" dir={textDirection(link.label)}>
+            <h3
+              className="text-inbox-title font-medium text-foreground"
+              dir={textDirection(link.label)}
+            >
               {link.label}
             </h3>
           </div>

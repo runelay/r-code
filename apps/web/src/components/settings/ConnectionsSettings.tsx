@@ -157,9 +157,7 @@ import {
   LocalEnvironmentMcpUrlRow,
   SavedBackendListRow,
 } from "./SavedEnvironmentRows";
-import { AddEnvironmentDialog, type AddEnvironmentMode } from "./AddEnvironmentDialog";
-import { SandboxSettings } from "./SandboxSettings";
-import { useSandboxLending } from "./useSandboxLending";
+import { AddEnvironmentDialog } from "./AddEnvironmentDialog";
 import {
   type ConnectDeviceRevokeRequest,
   RevokeConnectDeviceDialog,
@@ -289,7 +287,6 @@ function ConnectionsSettingsContent({
   const { environments } = useEnvironments();
   const primaryEnvironment = usePrimaryEnvironment();
   const peerLinkHosts = usePeerLinkHosts();
-  const lending = useSandboxLending();
   const removeEnvironment = useAtomCommand(environmentCatalog.remove, { reportFailure: false });
   const setEnvironmentEnabled = useAtomCommand(environmentCatalog.setEnabled, {
     reportFailure: false,
@@ -381,7 +378,6 @@ function ConnectionsSettingsContent({
   >(null);
   const [isRevokingOtherDesktopClients, setIsRevokingOtherDesktopClients] = useState(false);
   const [addBackendDialogOpen, setAddBackendDialogOpen] = useState(false);
-  const [addMode, setAddMode] = useState<AddEnvironmentMode>("remote");
   const [routeTarget, setRouteTarget] = useState<EnvironmentPresentation | null>(null);
   const [savedBackendError, setSavedBackendError] = useState<string | null>(null);
   // Set by a read-only linked thread whose machine this client is about to pair with.
@@ -393,14 +389,7 @@ function ConnectionsSettingsContent({
     } else {
       setSavedBackendError(null);
       setAddPrefill(null);
-      setAddMode("remote");
     }
-  };
-  const openAddSandbox = () => {
-    setRouteTarget(null);
-    setSavedBackendError(null);
-    setAddMode("sandbox");
-    setAddBackendDialogOpen(true);
   };
   const openAddRoute = (target: EnvironmentPresentation) => {
     setRouteTarget(target);
@@ -781,7 +770,6 @@ function ConnectionsSettingsContent({
     const environmentId = environment.environmentId;
     setRemovingSavedEnvironmentId(environmentId);
     setSavedBackendError(null);
-    if (lending.loanOf(environmentId)) await lending.stop(environmentId);
     const result = await removeEnvironment(environmentId);
     setRemovingSavedEnvironmentId(null);
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
@@ -1123,7 +1111,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
             >
               <SelectTrigger
                 size="sm"
-                className="w-full sm:w-56"
+                className="w-full sm:w-45"
                 aria-label={gt`WSL backend`}
                 disabled={isUpdatingWslBackend}
               >
@@ -1809,7 +1797,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                     <T>Enter a port from 1 to 65535.</T>
                   </p>
                 ) : null}
-                <div className="rounded-md border border-border/70 bg-muted/20 px-3 py-2">
+                <div className="rounded-md border border-(--calm-page-line) bg-muted/20 px-3 py-2">
                   <p className="text-xs font-medium text-muted-foreground">
                     <T>HTTPS endpoint</T>
                   </p>
@@ -1871,7 +1859,6 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
           <LocalEnvironmentSetting />
         </SettingsSection>
       ) : null}
-      <SandboxSettings environments={listedEnvironments} onConnect={openAddSandbox} />
       <SettingsSection
         {...searchableSetting("remote-environments")}
         title={gt`Environments`}
@@ -1901,8 +1888,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
             ) : null}
             {/* Actions on several machines at once, such as linking several, go here. */}
             <AddEnvironmentDialog
-              key={addPrefill?.environmentId ?? addMode}
-              initialMode={addMode}
+              key={addPrefill?.environmentId ?? "any"}
               open={addBackendDialogOpen || addPrefill !== null}
               prefill={addPrefill}
               routeTarget={routeTarget}

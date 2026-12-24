@@ -99,6 +99,15 @@ export function EffortGlyph(props: { count: number; filled: number; size?: Compo
   );
 }
 
+export function EffortOptionGlyph(props: { descriptor: SelectDescriptor; value: string }) {
+  const glyph = resolveEffortGlyph(props.descriptor, props.value);
+  return (
+    <span className="me-1 inline-flex min-w-4.5 shrink-0 text-muted-foreground">
+      {glyph ? <EffortGlyph count={glyph.count} filled={glyph.filled} /> : null}
+    </span>
+  );
+}
+
 /** One bolt for Fast. Ultrafast adds an outlined echo behind it, cut away by the surface color. */
 export function FastBolt(props: { ultra: boolean }) {
   if (!props.ultra) {

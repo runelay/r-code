@@ -21,6 +21,7 @@ export type SettingsPath =
   | "/settings/projects"
   | "/settings/general"
   | "/settings/diagnostics"
+  | "/settings/voice"
   | "/settings/appearance"
   | "/settings/chat"
   | "/settings/diffs"
@@ -115,6 +116,7 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
   "/settings/secrets": msg("Secrets"),
   "/settings/maintenance": msg("Maintenance"),
   "/settings/about": msg("About"),
+  "/settings/voice": msg("Voice"),
   "/settings/archived": msg("Archive"),
 };
 
@@ -142,6 +144,7 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
       "/settings/chat",
       "/settings/diffs",
       "/settings/keybindings",
+      "/settings/voice",
     ],
   },
   {
@@ -583,6 +586,131 @@ const SETTINGS_SEARCH_ITEMS = [
         "accessibility a11y screen reader nvda jaws voiceover orca narrator window title tab title alt tab taskbar thread status order working approval",
       ),
     ],
+  },
+  {
+    id: "voice-transcription-destination",
+    title: msg("Transcribe with"),
+    to: "/settings/voice",
+    searchTerms: [
+      msg(
+        "send microphone audio dictation destination speech voice stt transcription environment machine consent privacy cloud OpenAI Grok OpenRouter",
+      ),
+    ],
+  },
+  {
+    id: "voice-microphone",
+    title: msg("Microphone"),
+    to: "/settings/voice",
+    searchTerms: [msg("mic input audio device order priority preferred")],
+  },
+  {
+    id: "dictation-shortcut-mode",
+    title: msg("Dictation shortcut"),
+    to: "/settings/voice",
+    searchTerms: [msg("speech voice keyboard hotkey hold toggle auto")],
+  },
+  {
+    id: "speech-language",
+    title: msg("Transcription language"),
+    to: "/settings/voice",
+    searchTerms: [msg("speech voice translate english auto detect")],
+  },
+  {
+    id: "speech-dictionary",
+    title: msg("Dictionary"),
+    to: "/settings/voice",
+    searchTerms: [
+      msg("Your dictionary"),
+      msg("speech voice transcription vocabulary names glossary alias"),
+    ],
+  },
+  {
+    id: "speech-project-dictionary",
+    title: msg("Project dictionary"),
+    to: "/settings/voice",
+    scope: "project-defaults",
+    searchTerms: [
+      msg("Shared dictionary"),
+      msg("speech voice transcription vocabulary shared dictionary team environment glossary"),
+    ],
+  },
+  {
+    id: "speech-post-processing-model",
+    title: msg("Cleanup model"),
+    to: "/settings/voice",
+    scope: "environment",
+    searchTerms: [msg("speech voice transcript cleanup provider model post-processing")],
+  },
+  {
+    id: "speech-correction-word",
+    title: msg("Correction cue"),
+    to: "/settings/voice",
+    searchTerms: [msg("speech voice cleanup sorry scratch that fix mistake")],
+  },
+  {
+    id: "speech-silence-filtering",
+    title: msg("Silence filtering"),
+    to: "/settings/voice",
+    searchTerms: [msg("voice speech vad silero pauses noise")],
+  },
+  {
+    id: "remove-filler-words",
+    title: msg("Remove filler words"),
+    to: "/settings/voice",
+    searchTerms: [msg("voice speech transcription hesitation um uh cleanup")],
+  },
+  {
+    id: "speech-post-processing",
+    title: msg("Clean up transcripts"),
+    to: "/settings/voice",
+    searchTerms: [
+      msg("Cleanup"),
+      msg("speech transcription polish clean provider prompt post-processing"),
+    ],
+  },
+  {
+    id: "voice-raw-audio",
+    title: msg("Raw audio"),
+    to: "/settings/voice",
+    searchTerms: [
+      msg("Attach a recording instead of transcribing it when the model supports audio."),
+    ],
+  },
+  {
+    id: "speech-models",
+    title: msg("Transcription models"),
+    to: "/settings/voice",
+    searchTerms: [
+      msg(
+        "speech voice stt download whisper parakeet canary moonshine accuracy speed benchmark languages",
+      ),
+    ],
+  },
+  {
+    id: "speech-hardware",
+    title: msg("Transcription hardware and model unloading"),
+    to: "/settings/voice",
+    searchTerms: [msg("speech voice stt advanced gpu cpu acceleration memory unload idle")],
+  },
+  {
+    id: "speech-streaming",
+    title: msg("Streaming transcription"),
+    to: "/settings/voice",
+    searchTerms: [
+      msg("speech voice stt advanced native live preview batch after stopping slow lag"),
+    ],
+  },
+  {
+    id: "microphone-test",
+    title: msg("Test microphone"),
+    to: "/settings/voice",
+    searchTerms: [msg("test mic audio playback loopback record input level")],
+  },
+  {
+    id: "transcription-test",
+    title: msg("Test model"),
+    to: "/settings/voice",
+    searchTerms: [msg("test voice speech model transcription recognition")],
   },
   {
     id: "auto-settle-inactive-threads",
@@ -1437,6 +1565,7 @@ const SETTINGS_CATEGORY_SCOPES: Readonly<Record<SettingsPath, SettingsSearchScop
   "/settings/diagnostics": "environment",
   "/settings/projects": "project",
   "/settings/general": null,
+  "/settings/voice": null,
   "/settings/appearance": null,
   "/settings/chat": null,
   "/settings/diffs": null,

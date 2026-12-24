@@ -1,6 +1,7 @@
 /* Clerk injects its component styles into the clerk layer (clerkAppearance.cssLayerName). */
 @layer theme, base, clerk, components, utilities;
 @import "tailwindcss";
+@import "./composerControls.css";
 /* The terminal surface builds its DOM with utility classes from the shared package. */
 @source "../../../packages/terminal-ghostty/src";
 
@@ -204,6 +205,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
      3xs is 10px. Provider icon overlays use 4xs (8px) and 5xs (7px) to fit
      their smaller badges. Registered with tailwind-merge in
      lib/utils.ts so cn() treats them as font sizes, not colours. */
+  --text-inbox-title: 0.8125rem;
+  --text-inbox-title--line-height: 1.125rem;
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: calc(1 / 0.6875);
   --text-3xs: 0.625rem;
@@ -258,6 +261,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --animate-step-in: step-in 180ms ease-out;
   --animate-step-ping: step-ping 520ms ease-out;
   --animate-check-draw: check-draw 200ms ease-out;
+  /* The voice level's bars grow in once when its capsule appears. */
+  --animate-voice-level-in: voice-level-in 240ms ease-out;
   --color-warning-foreground: var(--warning-foreground);
   --color-warning: var(--warning);
   --color-warning-surface: var(--warning-surface);
@@ -394,6 +399,43 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
       stroke-dashoffset: 12;
     }
   }
+  @keyframes voice-live-word-in {
+    0% {
+      opacity: 0;
+      color: color-mix(in srgb, var(--foreground) 32%, transparent);
+      filter: blur(1.5px);
+    }
+    45% {
+      opacity: 0.94;
+      color: color-mix(in srgb, var(--foreground) 54%, transparent);
+      filter: blur(0);
+    }
+    100% {
+      opacity: 1;
+      color: var(--foreground);
+      filter: none;
+    }
+  }
+  @keyframes voice-live-tentative-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes voice-live-caret-pulse {
+    0%,
+    100% {
+      opacity: 0.92;
+    }
+    50% {
+      opacity: 0.22;
+    }
+  }
+  @keyframes voice-level-in {
+    from {
+      opacity: 0;
+      scale: 1 0.2;
+    }
+  }
   @keyframes status-ping {
     /* Burst first (immediate feedback for click ripples), then hold
        invisible for the rest of the cycle. Mirrors animate-ping's
@@ -408,6 +450,23 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
       opacity: 0;
       scale: 2;
     }
+  }
+}
+
+/* One line of text that fades out where it is cut off, rather than ending in an ellipsis. The fade
+   covers only the end padding while the text fits. */
+@utility truncate-fade {
+  --truncate-fade-direction: to right;
+  overflow: hidden;
+  white-space: nowrap;
+  padding-inline-end: 1.5rem;
+  mask-image: linear-gradient(
+    var(--truncate-fade-direction),
+    black calc(100% - 1.5rem),
+    transparent
+  );
+  &:dir(rtl) {
+    --truncate-fade-direction: to left;
   }
 }
 
@@ -2915,8 +2974,7 @@ code {
       0.75rem + var(--chat-lane-inset-end, 0px) - var(--chat-timeline-gutter, 0px)
     );
   }
-  .chat-scroll-to-bottom,
-  .chat-banner-lane {
+  .chat-scroll-to-bottom {
     inset-inline-start: var(--chat-lane-inset-start, 0px);
     inset-inline-end: var(--chat-lane-inset-end, 0px);
   }
@@ -3098,5 +3156,65 @@ code {
     [role^="menuitem"]
   ):not(:disabled, [aria-disabled="true"], [data-disabled]) {
     cursor: pointer;
+  }
+}
+
+[data-voice-live-preview="true"] [data-composer-placeholder] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+[data-voice-live-caret="true"] .composer-tiptap {
+  caret-color: transparent;
+}
+
+.composer-voice-live-preview {
+  pointer-events: none;
+  user-select: none;
+  white-space: pre-wrap;
+}
+
+.composer-voice-live-word {
+  transition: color 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.composer-voice-live-word[data-voice-word="committed"] {
+  color: var(--foreground);
+}
+
+.composer-voice-live-word[data-voice-word="tentative"] {
+  color: color-mix(in srgb, var(--foreground) 50%, transparent);
+}
+
+.composer-voice-live-word[data-voice-word="committed"][data-voice-animate="true"] {
+  animation: voice-live-word-in 300ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.composer-voice-live-word[data-voice-word="tentative"][data-voice-animate="true"] {
+  animation: voice-live-tentative-in 160ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.composer-voice-live-caret {
+  display: none;
+  width: 1.5px;
+  height: 1.12em;
+  margin-inline-start: 1px;
+  vertical-align: -0.18em;
+  border-radius: 1px;
+  background: var(--foreground);
+  animation: voice-live-caret-pulse 1.05s ease-in-out infinite;
+}
+
+[data-voice-live-caret="true"] .composer-voice-live-caret {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .composer-voice-live-word,
+  .composer-voice-live-word[data-voice-animate="true"],
+  .composer-voice-live-caret {
+    transition: none;
+    animation: none;
   }
 }

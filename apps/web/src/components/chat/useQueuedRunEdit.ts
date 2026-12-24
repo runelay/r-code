@@ -347,10 +347,17 @@ export function useQueuedRunEdit(input: {
     // A reply shows above the composer while its message is edited, not as a chip in the text.
     // Only the reply the text still points at: a removed or replaced one stays behind as a record.
     const reply = records.find(isResponseContextRecord);
-    const text = restoreTrailingTokenSpace(
-      reply ? removeInlineContextReference(sentText, reply.contextId).prompt : sentText,
-      collectComposerPromptInlineTokens,
-    );
+    // Older runs can still have inline attachment tokens. Keep their files in
+    // existingAttachments so editing the prompt cannot remove them.
+    let editableText = reply
+      ? removeInlineContextReference(sentText, reply.contextId).prompt
+      : sentText;
+    for (const attachment of request.attachments) {
+      for (const id of attachmentContextIdsForRecord(context, attachment)) {
+        editableText = removeInlineContextReference(editableText, id).prompt;
+      }
+    }
+    const text = restoreTrailingTokenSpace(editableText, collectComposerPromptInlineTokens);
     const run = serverProjection?.runs.find((run) => run.id === request.runId);
     const followsThreadSelection = message?.followsThreadSelection === true;
     const originalModelSelection = followsThreadSelection

@@ -76,10 +76,7 @@ export function parseSshResolveOutput(alias: string, stdout: string): DesktopSsh
 }
 
 export function targetConnectionKey(target: DesktopSshEnvironmentTarget): string {
-  const host = `${target.alias}\u0000${target.hostname}\u0000${target.username ?? ""}\u0000${target.port ?? ""}`;
-  return target.sandbox === undefined
-    ? host
-    : `${host}\u0000${target.sandbox.cpus}x${target.sandbox.memoryMb}`;
+  return `${target.alias}\u0000${target.hostname}\u0000${target.username ?? ""}\u0000${target.port ?? ""}`;
 }
 
 export const remoteStateKey = Effect.fn("ssh/command.remoteStateKey")(function* (
@@ -234,9 +231,6 @@ export function sshTargetLogFields(target: DesktopSshEnvironmentTarget) {
     hostname: target.hostname,
     username: target.username,
     port: target.port,
-    ...(target.sandbox === undefined
-      ? {}
-      : { sandbox: `${target.sandbox.cpus}x${target.sandbox.memoryMb}` }),
   };
 }
 

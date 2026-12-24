@@ -7338,23 +7338,18 @@
   "269e47d8a7ec6d2c": "Den här enheten når inte r/code Connect",
   "8f820ec6dbabefd2": ["Den här enheten når inte tunneln för ", ["host"]],
   "4f294820113ae5a2": ["r/code Connect kunde inte nå tunneln för ", ["host"]],
-  "bb54c41bcdcd711b": [
-    "Öppna Inställningar > Delning och åtkomst på ",
-    ["host"],
-    " eller kör `t3 connect status`."
-  ],
   "f00d3e95b8f188d1": "Anslut den här enheten till internet. r/code återansluter av sig själv.",
   "604bcc3e9f6282a9": "Vänta en stund. r/code försöker igen av sig själv.",
   "df79f106b2d6845b": "Om den fortsätter att vänta, läs in igen eller starta om r/code på den här enheten.",
-  "d8acbd125d2486c5": [
-    "Öppna Inställningar > Delning och åtkomst på en enhet som redan är ansluten till ",
+  "6be1c3dcc26df5d5": [
+    "Öppna Inställningar > Åtkomst på en enhet som redan är ansluten till ",
     ["host"],
     " och godkänn enheten som visar ",
     ["code"],
     "."
   ],
-  "da67210520c11ad7": [
-    "Öppna Inställningar > Delning och åtkomst på en enhet som redan är ansluten till ",
+  "d7572efd29352b95": [
+    "Öppna Inställningar > Åtkomst på en enhet som redan är ansluten till ",
     ["host"],
     " och godkänn den här enheten."
   ],
@@ -7566,7 +7561,7 @@
   "ef1c3cc4ca798ef0": ["Reläet avvisade beviset för miljölänken (", ["reason"], ")."],
   "726471d25d3652ef": "Reläet har ingen aktiv länk för den här miljön. Om den avregistrerades från r/code Connect, länka den igen på den datorn.",
   "3efa311379fe05a5": "Miljöns r/code Connect-tunnel håller fortfarande på att konfigureras.",
-  "15ab7e257672cb79": "Den här miljön är bara länkad för att publicera agentaktivitet, så den kan inte ta emot anslutningar. Öppna Inställningar > Delning och åtkomst på den datorn och aktivera r/code Connect.",
+  "2e2d24dc7bd3cc5b": "Den här miljön är bara länkad för att publicera agentaktivitet, så den kan inte ta emot anslutningar. Öppna Inställningar > Åtkomst på den datorn och aktivera r/code Connect.",
   "0185144978496216": ["Reläet avvisade miljöns anslutningsbegäran (", ["reason"], ")."],
   "7862e9408c2e2094": "Reläet avvisade miljöns anslutningsbegäran.",
   "a7ae4d73f8f95762": ["Reläet kunde inte nå miljöns slutpunkt (", ["reason"], ")."],
@@ -13792,6 +13787,11 @@
   "99764ff16fb386f2": ["Den här enheten har inte behörighet att komma åt ", ["host"]],
   "f84bceb7276af5cd": ["r/code på ", ["host"], " godtog inte den här enheten"],
   "16a1847326b41f4a": ["r/code på ", ["host"], " svarade inte"],
+  "437fd88f7459f061": [
+    "Öppna Inställningar > Åtkomst på ",
+    ["host"],
+    " eller kör `t3 connect status`."
+  ],
   "296de0abdaad2844": [
     "Den här enhetens session på ",
     ["host"],
@@ -13827,8 +13827,8 @@
     ", eller parkoppla den här enheten igen."
   ],
   "07501a7c0bc63ea2": "Kontrollera att den här enheten är inloggad på samma r/code Connect-konto som värden.",
-  "2288a363af441717": [
-    "Öppna Inställningar > Delning och åtkomst på ",
+  "537d5744d8860b2c": [
+    "Öppna Inställningar > Åtkomst på ",
     ["host"],
     " och aktivera r/code Connect."
   ],

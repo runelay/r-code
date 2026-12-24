@@ -7375,25 +7375,20 @@
   "269e47d8a7ec6d2c": "Dieses Gerät kann r/code Connect nicht erreichen",
   "8f820ec6dbabefd2": ["Dieses Gerät kann den Tunnel von ", ["host"], " nicht erreichen"],
   "4f294820113ae5a2": ["r/code Connect konnte den Tunnel von ", ["host"], " nicht erreichen"],
-  "bb54c41bcdcd711b": [
-    "Prüfe auf ",
-    ["host"],
-    " Einstellungen > Freigabe & Zugriff oder führe `t3 connect status` aus."
-  ],
   "f00d3e95b8f188d1": "Verbinde dieses Gerät mit dem Internet. r/code verbindet sich von selbst neu.",
   "604bcc3e9f6282a9": "Warte einen Moment. r/code versucht es von selbst erneut.",
   "df79f106b2d6845b": "Wenn es weiter wartet, lade r/code auf diesem Gerät neu oder starte es neu.",
-  "d8acbd125d2486c5": [
+  "6be1c3dcc26df5d5": [
     "Öffne auf einem Gerät, das bereits mit ",
     ["host"],
-    " verbunden ist, Einstellungen > Freigabe & Zugriff und genehmige das Gerät mit dem Code ",
+    " verbunden ist, Einstellungen > Zugriff und genehmige das Gerät mit dem Code ",
     ["code"],
     "."
   ],
-  "da67210520c11ad7": [
+  "d7572efd29352b95": [
     "Öffne auf einem Gerät, das bereits mit ",
     ["host"],
-    " verbunden ist, Einstellungen > Freigabe & Zugriff und genehmige dieses Gerät."
+    " verbunden ist, Einstellungen > Zugriff und genehmige dieses Gerät."
   ],
   "f3e316ff9ac84c8f": [
     "Oder führe `t3 auth connect-device approve ",
@@ -7611,7 +7606,7 @@
   ],
   "726471d25d3652ef": "Das Relay hat keine aktive Verknüpfung für diese Umgebung. Falls sie bei r/code Connect abgemeldet wurde, verknüpfe sie auf diesem Rechner erneut.",
   "3efa311379fe05a5": "Der r/code-Connect-Tunnel der Umgebung wird noch eingerichtet.",
-  "15ab7e257672cb79": "Diese Umgebung ist nur zum Veröffentlichen von Agentenaktivität verknüpft und kann daher keine Verbindungen annehmen. Öffne auf diesem Computer Einstellungen > Freigabe & Zugriff und aktiviere r/code Connect.",
+  "2e2d24dc7bd3cc5b": "Diese Umgebung ist nur zum Veröffentlichen von Agentenaktivität verknüpft und kann daher keine Verbindungen annehmen. Öffne auf diesem Computer Einstellungen > Zugriff und aktiviere r/code Connect.",
   "0185144978496216": [
     "Das Relay hat die Verbindungsanfrage der Umgebung abgelehnt (",
     ["reason"],
@@ -13959,6 +13954,11 @@
   "99764ff16fb386f2": ["Dieses Gerät hat keine Berechtigung für den Zugriff auf ", ["host"]],
   "f84bceb7276af5cd": ["r/code auf ", ["host"], " hat dieses Gerät nicht akzeptiert"],
   "16a1847326b41f4a": ["r/code auf ", ["host"], " hat nicht geantwortet"],
+  "437fd88f7459f061": [
+    "Prüfe auf ",
+    ["host"],
+    " Einstellungen > Zugriff oder führe `t3 connect status` aus."
+  ],
   "296de0abdaad2844": [
     "Die Sitzung dieses Geräts auf ",
     ["host"],
@@ -13994,10 +13994,10 @@
     " oder kopple dieses Gerät erneut."
   ],
   "07501a7c0bc63ea2": "Prüfe, ob dieses Gerät beim selben r/code-Connect-Konto angemeldet ist wie der Host.",
-  "2288a363af441717": [
+  "537d5744d8860b2c": [
     "Öffne auf ",
     ["host"],
-    " Einstellungen > Freigabe & Zugriff und aktiviere r/code Connect."
+    " Einstellungen > Zugriff und aktiviere r/code Connect."
   ],
   "0b44c8586428bcaa": "Warte eine Minute. r/code versucht es von selbst erneut.",
   "40a4c42a7de0a4c7": "Warte ein paar Minuten. r/code versucht es von selbst erneut.",

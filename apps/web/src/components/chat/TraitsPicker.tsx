@@ -5,6 +5,7 @@ import {
   replaceDescriptorCurrentValue,
   selectableProviderOptionChoices,
   isReasoningSelect,
+  isReasoningControl,
 } from "@t3tools/client-runtime/model-traits";
 import {
   type ModelSelection,
@@ -31,6 +32,7 @@ import {
   MenuPopup,
   MenuRadioGroup,
   MenuRadioItem,
+  MenuRadioItemIndicator,
   MenuSeparator as MenuDivider,
   MenuTrigger,
 } from "../ui/menu";
@@ -39,6 +41,7 @@ import { getProviderModelCapabilities, keepsUnavailableModelOptions } from "../.
 import type { MessageResolver } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
 import { Badge } from "../ui/badge";
+import { EffortOptionGlyph } from "./EffortGlyph";
 import { ComposerControl, ComposerControlIcon, type ComposerControlSize } from "./ComposerControl";
 import { useComposerMenuState } from "./useComposerMenuState";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -392,27 +395,48 @@ export const ULTRATHINK_IN_BODY_NOTE = msg(
   'Your prompt contains "ultrathink" in the text. Remove it to change this option.',
 );
 
+export function isReasoningMenuOption(descriptor: ProviderOptionDescriptor) {
+  return (
+    isReasoningControl(descriptor) ||
+    descriptor.id === "serviceTier" ||
+    descriptor.id === "fastMode" ||
+    descriptor.id === "ultracode"
+  );
+}
+
+/** Never spend space on a fixed provider default, e.g. a single Standard tier. */
+export function isComposerModelOption(descriptor: ProviderOptionDescriptor) {
+  return (
+    isReasoningMenuOption(descriptor) ||
+    descriptor.type === "boolean" ||
+    (descriptor.type === "select" && selectableProviderOptionChoices(descriptor).length > 1)
+  );
+}
+
 type TraitsPickerProps = TraitsSelectionInput & { closeOnClick?: boolean };
 
-const TraitsMenuContent = memo(function TraitsMenuContentImpl({
+export const TraitsMenuContent = memo(function TraitsMenuContentImpl({
   closeOnClick = true,
   ...props
-}: TraitsPickerProps) {
+}: TraitsPickerProps & { composer?: boolean }) {
   const traits = useTraitsSelection(props);
   const resolve = useMessages();
   const {
     descriptors,
-    selectDescriptors,
-    booleanDescriptors,
+    selectDescriptors: allSelects,
+    booleanDescriptors: allToggles,
     primarySelectDescriptor,
     ultrathinkInBodyText,
     hasAnyControls,
     modelIsUnavailable,
   } = traits;
 
-  if (!hasAnyControls) {
+  if (!hasAnyControls && !(props.composer && descriptors.some(isComposerModelOption))) {
     return null;
   }
+
+  const selectDescriptors = props.composer ? allSelects.filter(isComposerModelOption) : allSelects;
+  const booleanDescriptors = props.composer ? allToggles.filter(isComposerModelOption) : allToggles;
 
   if (modelIsUnavailable) {
     return (
@@ -464,8 +488,12 @@ const TraitsMenuContent = memo(function TraitsMenuContentImpl({
                 >
                   <span className="flex w-full min-w-0 flex-col">
                     <span className="flex min-w-0 items-center gap-1">
+                      {props.composer && isReasoningSelect(descriptor) ? (
+                        <EffortOptionGlyph descriptor={descriptor} value={option.id} />
+                      ) : null}
                       <span className="min-w-0 truncate">{option.label}</span>
                       {option.isDefault ? <DefaultBadge /> : null}
+                      {props.composer ? <MenuRadioItemIndicator className="ms-auto" /> : null}
                     </span>
                     {option.description ? (
                       <span className="max-w-56 text-pretty text-muted-foreground/80 text-xs">
@@ -500,6 +528,7 @@ const TraitsMenuContent = memo(function TraitsMenuContentImpl({
                         <T context="toggle state">Off</T>
                       )}
                     </span>
+                    {props.composer ? <MenuRadioItemIndicator /> : null}
                   </span>
                 </MenuRadioItem>
               ))}

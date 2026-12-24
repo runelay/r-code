@@ -16,7 +16,7 @@ interface BaseFreshness {
   readonly methods: ReadonlyArray<PullRequestUpdateMethod>;
 }
 
-function PullRequestBaseFreshnessWarning({
+export function PullRequestBaseFreshnessWarning({
   baseBranch,
   freshness,
   pending,

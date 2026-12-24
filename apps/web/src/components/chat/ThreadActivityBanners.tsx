@@ -51,6 +51,7 @@ export function extensionStatusBannerItem(
   return {
     id: "pi-extension-status",
     variant: "default",
+    passive: true,
     icon: <span>▸</span>,
     title: <output>{`Pi · ${statuses.map((status) => status.text).join(" · ")}`}</output>,
   };
@@ -82,6 +83,7 @@ export function childInputNowItem(
       <MessageCircleIcon className="text-info-foreground" />
     ),
     title: childThreadInputsTitle(childThreadInputs, resolve),
+    childThreadIds: childThreadInputs.map((child) => child.id),
     waitingLabel: childThreadInputs.every((child) => child.lineage.sideChat === true)
       ? resolve(msg("Side chat waiting"))
       : resolve(msg("Subagent waiting")),
@@ -279,15 +281,18 @@ function backgroundWorkNowItem(
   const presentation = presentPendingBackgroundWork(input.tasks, resolve);
   if (presentation === null) return null;
   const rows = presentation.items.map((task) => {
-    const itemKey =
-      input.tasks.find((pending) => pending.taskId === task.taskId)?.nativeItemId ?? task.taskId;
+    const pending = input.tasks.find((entry) => entry.taskId === task.taskId);
+    const itemKey = pending?.nativeItemId ?? task.taskId;
     // Same key derivePendingBackgroundWork gives turn-item tasks; subagent items carry progress.
-    const item = input.turnItems.findLast(
-      (candidate) => (candidate.nativeItemRef?.nativeId || candidate.id) === itemKey,
+    const item = input.turnItems.findLast((candidate) =>
+      pending?.itemId !== undefined
+        ? candidate.id === pending.itemId
+        : candidate.id === itemKey || candidate.nativeItemRef?.nativeId === itemKey,
     );
     const subagent = item?.type === "subagent" ? item : undefined;
     return {
       task,
+      command: pending?.command ?? (item?.type === "command_execution" ? item.input : undefined),
       taskId: task.taskId,
       kind: task.kind,
       label:
@@ -311,8 +316,62 @@ function backgroundWorkNowItem(
     .toSorted((left, right) => right.updatedAtMs - left.updatedAtMs)[0];
   const isCommand = (row: (typeof rows)[number]) => row.task.kind !== "subagent";
   const startedAtMs = only?.startedAtMs ?? null;
+  const controls = (lineLabel?: string) => (
+    <>
+      <BackgroundWorkDetailsTrigger
+        environmentId={input.environmentId}
+        threadId={input.threadId}
+        tasks={input.tasks}
+        turnItems={input.turnItems}
+        lineLabel={lineLabel}
+      />
+      {input.showStop ? (
+        <InlineButton disabled={input.stopDisabled} onClick={() => void input.onStop()}>
+          {input.stopping ? <T>Stopping...</T> : <T context="verb, stops background work">Stop</T>}
+        </InlineButton>
+      ) : null}
+    </>
+  );
+  const details = (lineLabel?: string) => (
+    <BackgroundWorkDetailsPanel
+      environmentId={input.environmentId}
+      threadId={input.threadId}
+      tasks={input.tasks}
+      turnItems={input.turnItems}
+      onOpenThread={onOpenThread}
+      lineLabel={lineLabel}
+    />
+  );
+  // A provider can use a whole shell script as the task description. Keep it out of the summary.
+  const summary = !only
+    ? presentation.title
+    : only.kind !== "subagent" && !presentation.waiting
+      ? resolve(msg("Running in the background"))
+      : presentPendingBackgroundWork(
+          input.tasks.map((task) => ({ ...task, description: "" })),
+          resolve,
+        )?.title;
+  const preview = only?.command
+    ? commandDisplayText(only.command)
+    : (only?.task.label ??
+      compactBackgroundWorkLabels(presentation.items, resolve)
+        .map((row) => row.label)
+        .join(" · "));
   return {
     id: `${forUser ? "user-action" : "background-work"}:${input.threadId}`,
+    ...(!forUser && summary
+      ? {
+          background: {
+            summary,
+            waiting: presentation.waiting,
+            preview,
+            command: !!only?.command || only?.kind === "command" || only?.kind === "monitor",
+            startedAtMs,
+            controls: controls(),
+            details: details(),
+          },
+        }
+      : {}),
     icon: forUser ? (
       <UserExclamationIcon className="text-info-foreground" />
     ) : rows.every(isCommand) ? (
@@ -366,34 +425,10 @@ function backgroundWorkNowItem(
             className="tabular-nums"
           />
         )}
-        <BackgroundWorkDetailsTrigger
-          environmentId={input.environmentId}
-          threadId={input.threadId}
-          tasks={input.tasks}
-          turnItems={input.turnItems}
-          lineLabel={forUser ? undefined : only?.task.label}
-        />
-        {input.showStop ? (
-          <InlineButton disabled={input.stopDisabled} onClick={() => void input.onStop()}>
-            {input.stopping ? (
-              <T>Stopping...</T>
-            ) : (
-              <T context="verb, stops background work">Stop</T>
-            )}
-          </InlineButton>
-        ) : null}
+        {controls(forUser ? undefined : only?.task.label)}
       </>
     ),
-    details: (
-      <BackgroundWorkDetailsPanel
-        environmentId={input.environmentId}
-        threadId={input.threadId}
-        tasks={input.tasks}
-        turnItems={input.turnItems}
-        onOpenThread={onOpenThread}
-        lineLabel={forUser ? undefined : only?.task.label}
-      />
-    ),
+    details: details(forUser ? undefined : only?.task.label),
   };
 }
 

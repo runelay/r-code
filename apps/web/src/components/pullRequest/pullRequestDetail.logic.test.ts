@@ -48,6 +48,7 @@ import {
   shouldLoadPullRequestActivity,
   shouldRefreshPullRequestActivityRead,
   buildPullRequestTimeline,
+  pullRequestActivityEntries,
   writePullRequestDetailSnapshot,
   samePullRequestReadExceptStamps,
   seenPullRequestHead,
@@ -228,6 +229,44 @@ describe("pull request timeline", () => {
       ["comments", "old-comment-1", "old-comment-2"],
       ["event", "created"],
     ]);
+  });
+
+  it("puts events between the shown conversations and counts one author's commits together", () => {
+    const commit = TIMELINE_SOURCE.commits[0]!;
+    const at = (day: number) => `2026-07-0${day}T12:00:00Z`;
+    const source = {
+      ...TIMELINE_SOURCE,
+      createdAt: at(1),
+      comments: [2, 6].map((day) => ({
+        ...TIMELINE_SOURCE.comments[0]!,
+        id: `comment-${day}`,
+        createdAt: at(day),
+      })),
+      commits: [
+        { ...commit, oid: "before-opening", committedDate: "2026-06-30T00:00:00Z" },
+        ...[3, 4, 7].map((day) => ({ ...commit, oid: `commit-${day}`, committedDate: at(day) })),
+      ],
+      mergedAt: at(8),
+    };
+    const conversations = pullRequestConversationItems(source.comments, []);
+    const entries = (shown: typeof conversations) =>
+      pullRequestActivityEntries(shown, buildPullRequestTimeline(source), {
+        openedAt: source.createdAt,
+        olderHidden: shown.length < conversations.length,
+      }).map((entry) =>
+        entry.kind === "event" ? `${entry.event.id} x${entry.count}` : entry.item.id,
+      );
+
+    expect(entries(conversations)).toEqual([
+      "created x1",
+      "comment-2",
+      "commit-4 x2",
+      "comment-6",
+      "commit-7 x1",
+      "merged x1",
+    ]);
+    // Events older than the oldest shown conversation wait with the hidden ones.
+    expect(entries(conversations.slice(1))).toEqual(["comment-6", "commit-7 x1", "merged x1"]);
   });
 
   it("keeps the indent of a comment that opens with indented code", () => {

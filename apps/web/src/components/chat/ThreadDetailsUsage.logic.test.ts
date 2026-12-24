@@ -8,7 +8,12 @@ import {
 } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { poolSources, resolveThreadDetailsLimits } from "./ThreadDetailsUsage.logic";
+import {
+  poolSources,
+  readThreadUsage,
+  resolveThreadDetailsLimits,
+  threadUsageSelections,
+} from "./ThreadDetailsUsage.logic";
 
 const now = Date.parse("2026-10-30T12:00:00.000Z");
 const checkedAt = "2026-10-30T11:59:00.000Z";
@@ -123,5 +128,33 @@ describe("resolveThreadDetailsLimits", () => {
       kind: "pool",
       rows: [{ label: "Session", left: 70, accounts: 1, from: { hubs: ["Hub"], signedIn: false } }],
     });
+  });
+});
+
+describe("readThreadUsage", () => {
+  it("summarizes the tightest limit among the models at work, and lists every model's limits", () => {
+    const codexId = ProviderInstanceId.make("codex");
+    const providers = [
+      claudeInstance(limitsAt(95)),
+      { ...claudeInstance(limitsAt(30)), instanceId: codexId, driver: codex },
+    ];
+    const claudeRun = (status: "running" | "completed") => ({
+      status,
+      modelSelection: { instanceId, model: "claude-opus-5-6" },
+    });
+    const read = (status: "running" | "completed") =>
+      readThreadUsage(
+        threadUsageSelections({ instanceId: codexId, model: "gpt" }, [claudeRun(status)], []),
+        providers,
+        [],
+        now,
+        false,
+      );
+    expect(read("running").tightest).toMatchObject({ instanceId, reading: { left: 5 } });
+    expect(read("completed").tightest).toMatchObject({
+      instanceId: codexId,
+      reading: { left: 70 },
+    });
+    expect(read("completed").rows.map((row) => row.instanceId)).toEqual([codexId, instanceId]);
   });
 });
