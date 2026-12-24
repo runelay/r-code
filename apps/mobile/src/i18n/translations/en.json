@@ -7273,25 +7273,20 @@
   "269e47d8a7ec6d2c": "This device can't reach r/code Connect",
   "8f820ec6dbabefd2": ["This device can't reach ", ["host"], "'s tunnel"],
   "4f294820113ae5a2": ["r/code Connect could not reach ", ["host"], "'s tunnel"],
-  "bb54c41bcdcd711b": [
-    "On ",
-    ["host"],
-    ", check Settings > Sharing & access or run `t3 connect status`."
-  ],
   "f00d3e95b8f188d1": "Connect this device to the internet. r/code reconnects on its own.",
   "604bcc3e9f6282a9": "Wait a moment. r/code retries on its own.",
   "df79f106b2d6845b": "If it keeps waiting, reload or restart r/code on this device.",
-  "d8acbd125d2486c5": [
+  "6be1c3dcc26df5d5": [
     "On a device already connected to ",
     ["host"],
-    ", open Settings > Sharing & access and approve the device showing ",
+    ", open Settings > Access and approve the device showing ",
     ["code"],
     "."
   ],
-  "da67210520c11ad7": [
+  "d7572efd29352b95": [
     "On a device already connected to ",
     ["host"],
-    ", open Settings > Sharing & access and approve this device."
+    ", open Settings > Access and approve this device."
   ],
   "f3e316ff9ac84c8f": ["Or run `t3 auth connect-device approve ", ["code"], "` on ", ["host"], "."],
   "61102c1c2de2a535": ["Update r/code on ", ["host"], "."],
@@ -7483,7 +7478,7 @@
   "ef1c3cc4ca798ef0": ["Relay rejected the environment link proof (", ["reason"], ")."],
   "726471d25d3652ef": "Relay has no active link for this environment. If it was deregistered from r/code Connect, link it again on that machine.",
   "3efa311379fe05a5": "The environment's r/code Connect tunnel is still being set up.",
-  "15ab7e257672cb79": "This environment is linked only to publish agent activity, so it cannot accept connections. On that computer, open Settings > Sharing & access and turn r/code Connect on.",
+  "2e2d24dc7bd3cc5b": "This environment is linked only to publish agent activity, so it cannot accept connections. On that computer, open Settings > Access and turn r/code Connect on.",
   "0185144978496216": ["Relay rejected the environment connection request (", ["reason"], ")."],
   "7862e9408c2e2094": "Relay rejected the environment connection request.",
   "a7ae4d73f8f95762": ["Relay could not reach the environment endpoint (", ["reason"], ")."],
@@ -13694,6 +13689,7 @@
   "99764ff16fb386f2": ["This device does not have permission to access ", ["host"]],
   "f84bceb7276af5cd": ["r/code on ", ["host"], " did not accept this device"],
   "16a1847326b41f4a": ["r/code on ", ["host"], " did not answer"],
+  "437fd88f7459f061": ["On ", ["host"], ", check Settings > Access or run `t3 connect status`."],
   "296de0abdaad2844": [
     "This device's session on ",
     ["host"],
@@ -13729,11 +13725,7 @@
     ", or pair this device again."
   ],
   "07501a7c0bc63ea2": "Check that this device is signed in to the same r/code Connect account as the host.",
-  "2288a363af441717": [
-    "On ",
-    ["host"],
-    ", open Settings > Sharing & access and turn r/code Connect on."
-  ],
+  "537d5744d8860b2c": ["On ", ["host"], ", open Settings > Access and turn r/code Connect on."],
   "0b44c8586428bcaa": "Wait a minute. r/code retries on its own.",
   "40a4c42a7de0a4c7": "Wait a few minutes. r/code retries on its own.",
   "be9c037310085460": [

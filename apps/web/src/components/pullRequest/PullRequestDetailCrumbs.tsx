@@ -64,13 +64,11 @@ function BackButton({ onBack, focusable }: { onBack: () => void; focusable: bool
 function NumberLink({
   detail,
   threadRef,
-  toneClassName,
   openOnHostText,
   focusable,
 }: {
   detail: CrumbsPullRequest;
   threadRef: ScopedThreadRef | null;
-  toneClassName: string;
   openOnHostText: string;
   focusable: boolean;
 }) {
@@ -88,10 +86,7 @@ function NumberLink({
             if (event.button === 1) void openLink(detail.url, { event }).catch(console.error);
           }}
           onContextMenu={(event) => openNumberContextMenu(event, detail, m)}
-          className={cn(
-            "inline-flex shrink-0 cursor-pointer items-center gap-0.5 font-medium underline-offset-2 hover:underline",
-            toneClassName,
-          )}
+          className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 font-medium underline-offset-2 hover:text-foreground hover:underline"
           aria-label={gt`Open ${select(
             {
               term: changeRequestTermKind(sourceControlClients.get(detail.provider).changeRequest),
@@ -119,7 +114,6 @@ function NumberLink({
 export function PullRequestDetailCrumbs({
   detail,
   threadRef,
-  toneClassName,
   condensed,
   repositoryUrl,
   openOnHostText,
@@ -127,7 +121,6 @@ export function PullRequestDetailCrumbs({
 }: {
   detail: CrumbsPullRequest | null;
   threadRef: ScopedThreadRef | null;
-  toneClassName: string | null;
   condensed: boolean;
   repositoryUrl: string | null;
   openOnHostText: string;
@@ -135,7 +128,7 @@ export function PullRequestDetailCrumbs({
 }) {
   const gt = useGT();
   const openLink = useOpenLink(threadRef);
-  const ready = detail !== null && toneClassName !== null;
+  const ready = detail !== null;
   return (
     <div className="pl-4 grid h-7 min-w-0 items-center overflow-hidden">
       <div
@@ -183,7 +176,6 @@ export function PullRequestDetailCrumbs({
             <NumberLink
               detail={detail}
               threadRef={threadRef}
-              toneClassName={toneClassName}
               openOnHostText={openOnHostText}
               focusable
             />
@@ -207,7 +199,6 @@ export function PullRequestDetailCrumbs({
             <NumberLink
               detail={detail}
               threadRef={threadRef}
-              toneClassName={toneClassName}
               openOnHostText={openOnHostText}
               focusable={condensed}
             />

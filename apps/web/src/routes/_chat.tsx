@@ -1,7 +1,8 @@
-import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
+import { Outlet, createFileRoute, redirect, useMatches } from "@tanstack/react-router";
 
 import { ThreadRouteView } from "../components/ThreadRouteView";
-import { isAppModalPage } from "../components/sidebar/mainAppLocation";
+import { GlobalVoiceInputIndicator } from "../components/chat/GlobalVoiceInputIndicator";
+import { isAppModalPage, isSettingsPage } from "../components/sidebar/mainAppLocation";
 import { SidebarInset } from "../components/ui/sidebar";
 import { resolveThreadRouteTarget } from "../threadRoutes";
 import { retainThreadFindForRoute } from "../components/chat/threadFindStore";
@@ -11,19 +12,24 @@ import { useShownThreadRouteTarget } from "../hooks/useShownThreadRouteTarget";
 function ChatRouteLayout() {
   // Render both routes here so draft promotion keeps the same ChatView mounted.
   const { shownTarget, modalOpen } = useShownThreadRouteTarget();
+  const settingsOpen = useMatches({
+    select: (matches) => matches.some((match) => isSettingsPage(match.pathname)),
+  });
+  const settingsPane = modalOpen && settingsOpen ? <Outlet /> : null;
   return (
     <>
       {shownTarget?.kind === "server" && !modalOpen ? (
         <ThreadLinkPrompt threadRef={shownTarget.threadRef} />
       ) : null}
       {shownTarget ? (
-        <ThreadRouteView target={shownTarget} background={modalOpen} />
+        <ThreadRouteView target={shownTarget} background={modalOpen} overlay={settingsPane} />
       ) : modalOpen ? (
-        <SidebarInset className="h-dvh" />
+        <SidebarInset className="h-dvh">{settingsPane}</SidebarInset>
       ) : (
         <Outlet />
       )}
-      {modalOpen ? <Outlet /> : null}
+      {modalOpen && !settingsOpen ? <Outlet /> : null}
+      <GlobalVoiceInputIndicator hidden={modalOpen} />
     </>
   );
 }

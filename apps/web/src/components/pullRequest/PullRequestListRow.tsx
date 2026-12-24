@@ -7,9 +7,10 @@ import type { ReactNode } from "react";
 
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
-import { RelativeTime } from "~/components/RelativeTime";
+import { CompactRelativeTime, RelativeTime } from "~/components/RelativeTime";
 
 import { MiddleTruncate } from "../ui/middle-truncate";
+import { ConventionalTitle } from "./ConventionalTitle";
 import {
   PullRequestActorAvatar,
   PullRequestConflictGlyph,
@@ -21,7 +22,10 @@ export const PULL_REQUEST_ROW_CLASS =
   "group/pr-row flex w-full items-center gap-2 rounded-md py-1 pr-1 text-left";
 
 export const PULL_REQUEST_PAGE_ROW_CLASS =
-  "min-w-0 flex-1 cursor-pointer px-3 py-2.5 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
+  "@container/page-row min-w-0 flex-1 cursor-pointer gap-3 px-3 py-2 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring";
+
+export const PULL_REQUEST_PAGE_ROW_NUMBER_CLASS =
+  "shrink-0 text-xs tabular-nums text-muted-foreground/70";
 
 export const PULL_REQUEST_ROW_NUMBER_CLASS =
   "shrink-0 font-mono text-xs tabular-nums text-muted-foreground";
@@ -68,9 +72,7 @@ export function PullRequestRowLines({
   signals,
   meta,
   metaClassName,
-  metaStatus,
   updatedAt,
-  layout = "panel",
 }: {
   number: ReactNode;
   title: string;
@@ -78,34 +80,15 @@ export function PullRequestRowLines({
   signals?: ReactNode;
   meta?: ReactNode;
   metaClassName?: string;
-  /** Right of the second line, before the time: what the pull request is waiting on. */
-  metaStatus?: ReactNode;
   updatedAt?: string | null | undefined;
-  /** Page rows read title first with the number after it; narrow panels lead with the number. */
-  layout?: "panel" | "page";
 }) {
-  const page = layout === "page";
   return (
     <span className="min-w-0 flex-1">
-      <span
-        className={cn(
-          "flex min-w-0 items-center gap-1.5",
-          // A narrow list gives the title its own line or two; the number and signals follow it.
-          page && "@max-md/pr-list:flex-wrap @max-md/pr-list:gap-y-1",
-        )}
-      >
-        {page ? null : number}
-        <span
-          className={cn(
-            "min-w-0 truncate text-sm",
-            page &&
-              "@max-md/pr-list:w-full @max-md/pr-list:line-clamp-2 @max-md/pr-list:whitespace-normal @max-md/pr-list:wrap-anywhere",
-          )}
-          dir={textDirection(title)}
-        >
+      <span className="flex min-w-0 items-center gap-1.5">
+        {number}
+        <span className="min-w-0 truncate text-sm" dir={textDirection(title)}>
           {title}
         </span>
-        {page ? number : null}
         {signals ? (
           <span className="flex shrink-0 items-center gap-1 text-2xs">{signals}</span>
         ) : null}
@@ -116,23 +99,52 @@ export function PullRequestRowLines({
       <span
         className={cn(
           "flex min-w-0 items-center gap-1.5 overflow-hidden text-2xs text-muted-foreground",
-          metaStatus && "@max-md/pr-list:flex-wrap @max-md/pr-list:gap-y-1",
           metaClassName,
         )}
       >
         {meta}
-        {metaStatus ? (
-          <span className="ml-auto flex min-w-0 max-w-3/5 shrink-0 items-center gap-2 pl-2 @max-md/pr-list:ml-0 @max-md/pr-list:max-w-none @max-md/pr-list:basis-full @max-md/pr-list:justify-between @max-md/pr-list:pl-0">
-            {metaStatus}
-            {updatedAt ? (
-              <span className="shrink-0 whitespace-nowrap tabular-nums">
-                <RelativeTime timestamp={updatedAt} />
-              </span>
-            ) : null}
-          </span>
-        ) : updatedAt ? (
+        {updatedAt ? (
           <span className="ml-auto shrink-0 whitespace-nowrap tabular-nums">
             <RelativeTime timestamp={updatedAt} />
+          </span>
+        ) : null}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * A page row: the title and everything about it on one line at any width. A narrow list drops the
+ * number and lets the title fade out. Queries the `page-row` container on the row's button.
+ */
+export function PullRequestPageRowLine({
+  number,
+  title,
+  signals,
+  details,
+  updatedAt,
+}: {
+  number: ReactNode;
+  title: string;
+  signals?: ReactNode;
+  /** Right-aligned before the time, most dispensable first. */
+  details: ReactNode;
+  updatedAt: string | null | undefined;
+}) {
+  return (
+    <span className="flex min-w-0 flex-1 items-center gap-x-3">
+      <span className="flex min-w-0 flex-1 items-center">
+        <span className="truncate-fade min-w-0 text-sm" dir={textDirection(title)}>
+          <ConventionalTitle title={title} />
+        </span>
+        <span className="hidden shrink-0 items-center gap-1.5 @xl/page-row:flex">{number}</span>
+        {signals ? <span className="ms-1.5 flex shrink-0 items-center">{signals}</span> : null}
+      </span>
+      <span className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
+        {details}
+        {updatedAt ? (
+          <span className="min-w-7 shrink-0 whitespace-nowrap text-right tabular-nums">
+            <CompactRelativeTime timestamp={updatedAt} />
           </span>
         ) : null}
       </span>

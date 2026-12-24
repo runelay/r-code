@@ -3,14 +3,14 @@ import { useNavigate, useRouter, type AnyRouter } from "@tanstack/react-router";
 import { withoutAssistantCitationHash } from "../../lib/assistantCitationNavigation";
 import { resolveThreadRouteTarget, type ThreadRouteTarget } from "../../threadRoutes";
 
-/** Settings and Usage open as modals over the last main-app view. */
+/** Settings is a pane over the last main-app view, inside the main panel. */
+export function isSettingsPage(pathname: string) {
+  return pathname === "/settings" || pathname.startsWith("/settings/");
+}
+
+/** Settings and Usage open over the last main-app view. */
 export function isAppModalPage(pathname: string) {
-  return (
-    pathname === "/settings" ||
-    pathname.startsWith("/settings/") ||
-    pathname === "/usage" ||
-    pathname === "/usage/"
-  );
+  return isSettingsPage(pathname) || pathname === "/usage" || pathname === "/usage/";
 }
 
 export function isSidebarUtilityPage(pathname: string) {

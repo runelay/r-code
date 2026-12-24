@@ -35,8 +35,10 @@ describe("chat canvas model", () => {
         detailsCardInlineOpen: true,
       }).detailsCardMode;
     expect(resolve(1400)).toBe("inline");
-    expect(resolve(900)).toBe("popover");
-    expect(resolve(1400, 900)).toBe("popover");
+    expect(resolve(864)).toBe("inline"); // 1120px window with a 256px sidebar
+    expect(resolve(852)).toBe("inline");
+    expect(resolve(851)).toBe("popover");
+    expect(resolve(1400, 851)).toBe("popover");
   });
 
   it("gives a closed card the presentation it opens in beside a dragged preview", () => {

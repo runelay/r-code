@@ -1,4 +1,3 @@
-import { scopedProjectKey, scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { availableScratchWorkspaceRoot } from "@t3tools/client-runtime/operations/projects";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
@@ -15,7 +14,6 @@ import {
 } from "@t3tools/client-runtime/state/project-grouping";
 import { useProjects } from "../state/entities";
 import { useEnvironments, usePrimaryEnvironmentId } from "../state/environments";
-import { useSandboxCopyStore } from "../sandboxCopyStore";
 import { useClientSettings } from "./useSettings";
 
 export function useLogicalProjectEnvironments(
@@ -27,13 +25,7 @@ export function useLogicalProjectEnvironments(
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const projectGroupingSettings = useClientSettings(selectProjectGroupingSettings);
 
-  const sandboxOriginals = useSandboxCopyStore((state) => state.originals);
-
   if (!activeProject) return [];
-  const originalKey = (project: EnvironmentProject) => {
-    const key = scopedProjectKey(scopeProjectRef(project.environmentId, project.id));
-    return sandboxOriginals[key] ?? key;
-  };
   const environmentById = new Map(
     environments.map((environment) => [environment.environmentId, environment]),
   );
@@ -68,15 +60,10 @@ export function useLogicalProjectEnvironments(
     }
   } else {
     const logicalKey = deriveLogicalProjectKeyFromSettings(activeProject, projectGroupingSettings);
-    const activeOriginalKey = originalKey(activeProject);
     const seen = new Set<string>();
     for (const p of allProjects) {
       if (seen.has(p.environmentId)) continue;
-      if (
-        deriveLogicalProjectKeyFromSettings(p, projectGroupingSettings) !== logicalKey &&
-        originalKey(p) !== activeOriginalKey
-      )
-        continue;
+      if (deriveLogicalProjectKeyFromSettings(p, projectGroupingSettings) !== logicalKey) continue;
       seen.add(p.environmentId);
       pushEnvironment(p.environmentId, p.id);
     }

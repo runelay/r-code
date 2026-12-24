@@ -7379,25 +7379,20 @@
   "269e47d8a7ec6d2c": "Este dispositivo no puede acceder a r/code Connect",
   "8f820ec6dbabefd2": ["Este dispositivo no puede acceder al túnel de ", ["host"]],
   "4f294820113ae5a2": ["r/code Connect no pudo acceder al túnel de ", ["host"]],
-  "bb54c41bcdcd711b": [
-    "En ",
-    ["host"],
-    ", revisa Ajustes > Compartir y acceso o ejecuta `t3 connect status`."
-  ],
   "f00d3e95b8f188d1": "Conecta este dispositivo a internet. r/code se vuelve a conectar solo.",
   "604bcc3e9f6282a9": "Espera un momento. r/code lo reintenta solo.",
   "df79f106b2d6845b": "Si sigue esperando, recarga o reinicia r/code en este dispositivo.",
-  "d8acbd125d2486c5": [
+  "6be1c3dcc26df5d5": [
     "En un dispositivo ya conectado a ",
     ["host"],
-    ", abre Ajustes > Compartir y acceso y aprueba el dispositivo que muestra ",
+    ", abre Ajustes > Acceso y aprueba el dispositivo que muestra ",
     ["code"],
     "."
   ],
-  "da67210520c11ad7": [
+  "d7572efd29352b95": [
     "En un dispositivo ya conectado a ",
     ["host"],
-    ", abre Ajustes > Compartir y acceso y aprueba este dispositivo."
+    ", abre Ajustes > Acceso y aprueba este dispositivo."
   ],
   "f3e316ff9ac84c8f": [
     "O ejecuta `t3 auth connect-device approve ",
@@ -7619,7 +7614,7 @@
   "ef1c3cc4ca798ef0": ["El relay rechazó la prueba de vinculación del entorno (", ["reason"], ")."],
   "726471d25d3652ef": "El relay no tiene ningún vínculo activo para este entorno. Si se dio de baja de r/code Connect, vuelve a vincularlo en esa máquina.",
   "3efa311379fe05a5": "El túnel de r/code Connect del entorno aún se está configurando.",
-  "15ab7e257672cb79": "Este entorno solo está vinculado para publicar la actividad de los agentes, así que no puede aceptar conexiones. En ese equipo, abre Ajustes > Compartir y acceso y activa r/code Connect.",
+  "2e2d24dc7bd3cc5b": "Este entorno solo está vinculado para publicar la actividad de los agentes, así que no puede aceptar conexiones. En ese equipo, abre Ajustes > Acceso y activa r/code Connect.",
   "0185144978496216": ["El relay rechazó la solicitud de conexión al entorno (", ["reason"], ")."],
   "7862e9408c2e2094": "El relay rechazó la solicitud de conexión al entorno.",
   "a7ae4d73f8f95762": ["El relay no pudo acceder al endpoint del entorno (", ["reason"], ")."],
@@ -13937,6 +13932,7 @@
   "99764ff16fb386f2": ["Este dispositivo no tiene permiso para acceder a ", ["host"]],
   "f84bceb7276af5cd": ["r/code en ", ["host"], " no aceptó este dispositivo"],
   "16a1847326b41f4a": ["r/code en ", ["host"], " no respondió"],
+  "437fd88f7459f061": ["En ", ["host"], ", revisa Ajustes > Acceso o ejecuta `t3 connect status`."],
   "296de0abdaad2844": [
     "La sesión de este dispositivo en ",
     ["host"],
@@ -13972,11 +13968,7 @@
     ", o empareja este dispositivo de nuevo."
   ],
   "07501a7c0bc63ea2": "Comprueba que este dispositivo ha iniciado sesión en la misma cuenta de r/code Connect que el host.",
-  "2288a363af441717": [
-    "En ",
-    ["host"],
-    ", abre Ajustes > Compartir y acceso y activa r/code Connect."
-  ],
+  "537d5744d8860b2c": ["En ", ["host"], ", abre Ajustes > Acceso y activa r/code Connect."],
   "0b44c8586428bcaa": "Espera un minuto. r/code lo reintenta solo.",
   "40a4c42a7de0a4c7": "Espera unos minutos. r/code lo reintenta solo.",
   "be9c037310085460": [

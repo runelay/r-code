@@ -108,6 +108,8 @@ export interface ProviderChangeRequest {
   readonly mergedAt?: string | null;
   readonly updatedAt: string;
   readonly reviewRequestLogins: ReadonlyArray<string>;
+  /** The viewer is asked only through a team, which `reviewRequestLogins` cannot say. */
+  readonly viewerTeamReviewRequested?: boolean;
   readonly labels: ReadonlyArray<PullRequestLabel>;
   readonly reviewDecision?: PullRequestReviewDecision | null | undefined;
   readonly checksState?: PullRequestChecksState | null | undefined;
@@ -418,6 +420,8 @@ export interface PullRequestProviderApi {
   readonly readsPublicHostWithoutCheckout?: boolean;
   /** Concurrent summary reads share requests, so callers may keep many in flight. */
   readonly batchesReads?: boolean;
+  /** Listings honor the `reviewed` filter. Repositories of other providers are left out of it. */
+  readonly filtersReviewed?: true;
   /**
    * Absent means every host detected as this kind is read. A host it refuses is listed as one that
    * cannot be browsed here, and nothing is sent for it.

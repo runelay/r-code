@@ -1,3 +1,5 @@
+import "./calmPages.css";
+import "./calmPages.css";
 import { SettingsGroup } from "./SettingsGroup";
 import { textDirection } from "../../textDirection";
 import { AuthSettingsWriteScope } from "@t3tools/contracts";
@@ -195,7 +197,7 @@ export function SettingsSearchTarget({
 
 // Settings pickers reuse composer controls but match the bordered selects beside them.
 export const SETTINGS_PICKER_TRIGGER_CLASSNAME =
-  "min-w-0 max-w-none shrink-0 border-input bg-background font-normal text-foreground shadow-xs/5 hover:bg-accent/50 dark:bg-input/32 [&_svg[data-composer-control-chevron]]:stroke-[1.75] [&_svg[data-composer-control-chevron]]:opacity-70";
+  "min-w-0 max-w-none shrink-0 border-(--calm-page-line) bg-background font-normal text-foreground shadow-xs/5 hover:bg-accent/50 dark:bg-input/32 [&_svg[data-composer-control-chevron]]:stroke-[1.75] [&_svg[data-composer-control-chevron]]:opacity-70";
 
 export function PolicyTooltip({ children }: { readonly children: string }) {
   const gt = useGT();
@@ -218,9 +220,19 @@ export function PolicyTooltip({ children }: { readonly children: string }) {
   );
 }
 
+/** Section headings inside a settings page: a small muted label, never a second title. */
+export const SETTINGS_SECTION_HEADING_CLASSNAME =
+  "flex min-h-7 items-center gap-2 text-xs font-medium text-muted-foreground [&_svg]:size-3.5";
+
+/** The hairline that runs from a section heading to the end of the column. */
+export function SettingsSectionRule() {
+  return <span aria-hidden className="h-px min-w-4 flex-1 bg-(--calm-page-line)" />;
+}
+
 export function SettingsSection({
   title,
   hideTitle = false,
+  pageTitle = false,
   icon,
   titleAction,
   headerAction,
@@ -232,6 +244,8 @@ export function SettingsSection({
 }: Omit<ComponentPropsWithoutRef<"section">, "title"> & {
   title: ReactNode;
   hideTitle?: boolean;
+  /** The section titles its page (a provider's own step), so it keeps the page title's size. */
+  pageTitle?: boolean;
   icon?: ReactNode;
   titleAction?: ReactNode;
   headerAction?: ReactNode;
@@ -247,17 +261,23 @@ export function SettingsSection({
       {...sectionProps}
       ref={targetRef}
       tabIndex={sectionProps.id ? -1 : sectionProps.tabIndex}
-      className={cn(!hideTitle && "space-y-2.5", className)}
+      className={cn(!hideTitle && "space-y-1", className)}
     >
       {hideTitle ? (
         <h2 className="sr-only">{title}</h2>
       ) : (
         <div
           data-settings-scroll-target
-          className="flex min-h-7 flex-wrap items-start justify-between gap-x-4 gap-y-1 px-3 sm:px-4"
+          className="flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1 px-3 sm:px-4"
         >
           <div className="flex min-w-0 items-center gap-1">
-            <h2 className="flex min-h-7 items-center gap-2 text-base font-semibold text-foreground">
+            <h2
+              className={
+                pageTitle
+                  ? "flex min-h-7 items-center gap-2 text-sm font-medium text-foreground/95"
+                  : SETTINGS_SECTION_HEADING_CLASSNAME
+              }
+            >
               {icon}
               <span dir={typeof title === "string" ? textDirection(title) : undefined}>
                 {title}
@@ -265,6 +285,7 @@ export function SettingsSection({
             </h2>
             {titleAction}
           </div>
+          {pageTitle ? <div className="min-w-0 flex-1" /> : <SettingsSectionRule />}
           {headerAction ? (
             <div className="flex min-h-7 min-w-7 items-center justify-end">{headerAction}</div>
           ) : null}
@@ -290,7 +311,7 @@ export function SettingsUnavailableGroup({
   if (message === undefined) return children;
 
   return (
-    <div className="border-border/60 bg-muted/20 py-1.5">
+    <div className="border-(--calm-page-line) bg-muted/20 py-1.5">
       <div className="flex items-start gap-2 px-3 py-2 text-xs leading-relaxed text-muted-foreground sm:px-4">
         <InfoIcon className="mt-0.5 size-3.5 shrink-0 text-warning" />
         <p>{message}</p>
@@ -516,7 +537,7 @@ export function SettingsRow({
       <div className="flex flex-col gap-3 @min-[32rem]/settings-row:grid @min-[32rem]/settings-row:grid-cols-[minmax(0,1fr)_auto] @min-[32rem]/settings-row:items-center @min-[32rem]/settings-row:gap-8">
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex min-h-5 items-center gap-1.5">
-            <h3 id={titleId} className="min-w-0 text-sm font-medium text-foreground">
+            <h3 id={titleId} className="min-w-0 text-inbox-title font-medium text-foreground">
               {title}
             </h3>
             {renderedReset ? (
@@ -539,16 +560,21 @@ export function SettingsRow({
             ) : null}
           </div>
           {description ? (
-            <p className="max-w-2xl text-pretty text-xs leading-normal text-muted-foreground">
+            <p
+              data-settings-row-description=""
+              className="max-w-2xl text-pretty text-xs leading-normal text-muted-foreground"
+            >
               {description}
             </p>
           ) : null}
           {renderedStatus ? (
-            <div className="pt-0.5 text-xs text-muted-foreground">{renderedStatus}</div>
+            <div data-settings-row-status="" className="pt-0.5 text-xs text-muted-foreground">
+              {renderedStatus}
+            </div>
           ) : null}
         </div>
         {renderedControl ? (
-          <div className="flex w-full min-w-0 shrink-0 items-center gap-2 @min-[32rem]/settings-row:w-auto @min-[32rem]/settings-row:justify-end @min-[32rem]/settings-row:[&_[data-slot=select-trigger]]:min-w-40">
+          <div className="flex w-full min-w-0 shrink-0 items-center gap-2 @min-[32rem]/settings-row:w-auto @min-[32rem]/settings-row:justify-end @min-[32rem]/settings-row:min-w-45 @min-[32rem]/settings-row:[&_[data-slot=select-trigger]]:min-w-45">
             {renderedControl}
           </div>
         ) : null}
@@ -786,7 +812,13 @@ export function SettingsPageContainer({
         className="topbar-scroll-fade scrollbar-gutter-both flex-1 overflow-y-auto"
         data-settings-page-scroll
       >
-        <WorkspacePageContainer width={width} className={cn("gap-8", className)}>
+        {/* Settings is one narrow column; only a page that asks for room grows past it. Its
+            inset and top match the settings list's, so a step's first row starts where the
+            list's did. */}
+        <WorkspacePageContainer
+          width={width}
+          className={cn("gap-8 px-4 pt-2 sm:px-4", width === "readable" && "max-w-2xl", className)}
+        >
           <SettingsScopeSentence />
           {children}
         </WorkspacePageContainer>

@@ -1910,7 +1910,7 @@ const FleetScene = memo(function FleetScene({
             >
               <span className="flex min-h-0 min-w-0 flex-1 flex-col justify-center px-2.5 pr-8">
                 <span className="flex items-center gap-1.5">
-                  <span className="truncate text-xs leading-4 font-semibold text-foreground">
+                  <span className="truncate text-xs leading-4 font-medium text-foreground">
                     {group ?? rangeLabel}
                   </span>
                   {group === null ? null : (
@@ -1944,7 +1944,7 @@ const FleetScene = memo(function FleetScene({
                 // The headline of a stack that is partly down: its own band, never cut short.
                 <span
                   style={{ height: partialBand }}
-                  className="flex shrink-0 items-center gap-1.5 border-t border-warning/30 bg-warning/16 px-2.5 text-2xs leading-none font-semibold text-warning-foreground forced-colors:border-t-2"
+                  className="flex shrink-0 items-center gap-1.5 border-t border-warning/30 bg-warning/16 px-2.5 text-2xs leading-none font-medium text-warning-foreground forced-colors:border-t-2"
                 >
                   <TriangleAlertIcon aria-hidden className="size-3 shrink-0 text-warning" />
                   <span className="shrink-0 whitespace-nowrap tabular-nums">
@@ -2030,7 +2030,7 @@ const FleetScene = memo(function FleetScene({
               )}
             >
               <ClientIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-              <span className="truncate text-xs font-semibold" dir={textDirection(node.label)}>
+              <span className="truncate text-xs font-medium" dir={textDirection(node.label)}>
                 {node.label}
               </span>
             </button>
@@ -2161,7 +2161,7 @@ const FleetScene = memo(function FleetScene({
               <CloudIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
               <span className="min-w-0 flex-1">
                 <span
-                  className="block truncate text-xs leading-4 font-semibold text-foreground"
+                  className="block truncate text-xs leading-4 font-medium text-foreground"
                   dir={textDirection(node.label)}
                 >
                   {node.label}
@@ -2231,7 +2231,7 @@ const FleetScene = memo(function FleetScene({
               </span>
               <span className={cn("min-w-0 flex-1 pr-1.5", dimmed && "opacity-70")}>
                 <span
-                  className="line-clamp-2 text-xs leading-4 font-semibold [overflow-wrap:anywhere]"
+                  className="line-clamp-2 text-xs leading-4 font-medium [overflow-wrap:anywhere]"
                   dir={textDirection(node.label)}
                 >
                   {node.label}

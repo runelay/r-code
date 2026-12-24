@@ -4,10 +4,25 @@ import { T, useGT, useMessages } from "gt-react";
 import { type ComponentProps, memo, use, useId, useRef, useState } from "react";
 
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { Menu, MenuPopup, MenuTrigger } from "../ui/menu";
+import {
+  Menu,
+  MenuItemDetail,
+  MenuPopup,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuRadioItemIndicator,
+  MenuSub,
+  MenuSubPopup,
+  MenuSubTrigger,
+  MenuTrigger,
+} from "../ui/menu";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { ComposerControl, ComposerControlIcon } from "./ComposerControl";
-import { focusRequestedPermission, useComposerMenuProps } from "./composerEventScope";
+import {
+  composerFloatingLayerProps,
+  focusRequestedPermission,
+  useComposerMenuProps,
+} from "./composerEventScope";
 import { ComposerPrimaryActions, type ComposerStopHandle } from "./ComposerPrimaryActions";
 import { resolveModelPickerSelectedModel } from "./ModelPickerContent";
 import { ProviderModelPicker } from "./ProviderModelPicker";
@@ -41,7 +56,7 @@ export const ComposerFooterModeControls = memo(function ComposerFooterModeContro
     props.runtimeModeOptions.find((option) => option.mode === props.runtimeMode) ??
     resolveRuntimeModeOption("approval-required", messages);
   const RuntimeModeIcon = runtimeModeOption.icon;
-  // The chip opens the same Permissions toggle used in the model picker and the overflow menu.
+  // The chip opens the same Permissions toggle used in the overflow menu.
   const permissionsTooltip = gt`Permissions: ${{ mode: runtimeModeOption.label }}. ${{ description: runtimeModeOption.description }}`;
   const permissionsChip = (
     <Menu
@@ -99,8 +114,7 @@ export const ComposerFooterModeControls = memo(function ComposerFooterModeContro
 /**
  * Permission modes as one horizontal toggle, with the shown mode named below.
  * Each segment is a real menu radio item, so arrow keys reach it from the rest of the menu
- * and a pick closes the menu. Lives inside a Menu: the permissions chip, the model picker,
- * or the overflow menu.
+ * and a pick closes the menu. Lives inside a Menu: the permissions chip or the overflow menu.
  */
 export function ComposerPermissionsSection(props: {
   runtimeMode: RuntimeMode;
@@ -193,7 +207,89 @@ export function ComposerPermissionsSection(props: {
   );
 }
 
+/** The "+" menu's Permissions row: the current mode, and a submenu that lists every mode. */
+export function ComposerPermissionsSubmenu({
+  triggerRef,
+  ...props
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  triggerRef: React.RefObject<HTMLDivElement | null>;
+  runtimeMode: RuntimeMode;
+  runtimeModeOptions: ReadonlyArray<RuntimeModeOption>;
+  onRuntimeModeChange: (mode: RuntimeMode) => void;
+}) {
+  const messages = useMessages();
+  const current =
+    props.runtimeModeOptions.find((option) => option.mode === props.runtimeMode) ??
+    resolveRuntimeModeOption("approval-required", messages);
+  const CurrentIcon = current.icon;
+  return (
+    <MenuSub open={props.open} onOpenChange={props.onOpenChange}>
+      <MenuSubTrigger ref={triggerRef}>
+        <CurrentIcon aria-hidden="true" />
+        <T>Permissions</T>
+        <MenuItemDetail>{current.label}</MenuItemDetail>
+      </MenuSubTrigger>
+      <MenuSubPopup {...composerFloatingLayerProps}>
+        <PermissionsRadioList {...props} />
+      </MenuSubPopup>
+    </MenuSub>
+  );
+}
+
+function PermissionsRadioList(props: {
+  runtimeMode: RuntimeMode;
+  runtimeModeOptions: ReadonlyArray<RuntimeModeOption>;
+  onRuntimeModeChange: (mode: RuntimeMode) => void;
+}) {
+  const gt = useGT();
+  const descriptionId = useId();
+  // Mounted only while the submenu is open, so this asks the server again each time it opens.
+  useProviderRuntimeModeLimits(use(RuntimeModeLimitsTargetContext), "picker");
+  return (
+    <MenuRadioGroup
+      data-composer-permissions
+      aria-label={gt`Permissions`}
+      value={props.runtimeMode}
+      onValueChange={(value: RuntimeMode) => {
+        if (value !== props.runtimeMode) props.onRuntimeModeChange(value);
+      }}
+    >
+      {props.runtimeModeOptions.map((option) => {
+        const OptionIcon = option.icon;
+        return (
+          <MenuRadioItem
+            key={option.mode}
+            value={option.mode}
+            disabled={option.disabledReason !== undefined}
+            label={option.label}
+            aria-label={option.label}
+            aria-describedby={`${descriptionId}-${option.mode}`}
+            closeOnClick
+          >
+            <span className="flex w-72 max-w-full gap-2 py-0.5">
+              <OptionIcon aria-hidden="true" className="mt-0.5 size-4 text-muted-foreground" />
+              <span className="grid min-w-0 gap-0.5">
+                <span>{option.label}</span>
+                <span
+                  id={`${descriptionId}-${option.mode}`}
+                  className="text-muted-foreground text-xs"
+                >
+                  {option.disabledReason ?? option.description}
+                </span>
+              </span>
+              <MenuRadioItemIndicator className="ms-auto self-center" />
+            </span>
+          </MenuRadioItem>
+        );
+      })}
+    </MenuRadioGroup>
+  );
+}
+
 export const ComposerFooterPrimaryActions = memo(function ComposerFooterPrimaryActions(props: {
+  children?: React.ReactNode;
   compact: boolean;
   canOperateThread: boolean;
   isPreparingWorktree: boolean;
@@ -213,6 +309,7 @@ export const ComposerFooterPrimaryActions = memo(function ComposerFooterPrimaryA
   stopShortcutLabel?: string | null;
   isSendBusy: boolean;
   isSendHeld?: boolean;
+  voiceInputActive?: boolean;
   sendDisabledReason: string | null;
   isEnvironmentUnavailable: boolean;
   hasSendableContent: boolean;
@@ -244,6 +341,7 @@ export const ComposerFooterPrimaryActions = memo(function ComposerFooterPrimaryA
         stopShortcutLabel={props.stopShortcutLabel ?? null}
         isSendBusy={props.isSendBusy}
         isSendHeld={props.isSendHeld ?? false}
+        voiceInputActive={props.voiceInputActive ?? false}
         sendDisabledReason={props.sendDisabledReason}
         isEnvironmentUnavailable={props.isEnvironmentUnavailable}
         isPreparingWorktree={props.isPreparingWorktree}
@@ -260,7 +358,9 @@ export const ComposerFooterPrimaryActions = memo(function ComposerFooterPrimaryA
         hideCompactToggle={props.hideCompactToggle}
         keepFullHistory={props.keepFullHistory}
         onToggleKeepFullHistory={props.onToggleKeepFullHistory}
-      />
+      >
+        {props.children}
+      </ComposerPrimaryActions>
     </>
   );
 });

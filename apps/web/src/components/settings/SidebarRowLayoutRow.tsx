@@ -150,7 +150,7 @@ export function SidebarRowLayoutRow() {
           }}
         >
           <DialogTrigger
-            render={<Button type="button" variant="outline" size="sm" className="w-full sm:w-40" />}
+            render={<Button type="button" variant="outline" size="sm" className="w-full sm:w-45" />}
           >
             <T>Customize</T>
           </DialogTrigger>
@@ -759,7 +759,7 @@ function PreviewSidebar(props: { layout: SidebarRowLayout }) {
         </span>
       </div>
       {/* The whole box scrolls, so the wheel works anywhere over the preview. */}
-      <div className="flex max-h-96 justify-center overflow-y-auto overscroll-contain rounded-lg border border-border/60 bg-muted/60 px-4 py-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex max-h-96 justify-center overflow-y-auto overscroll-contain rounded-lg border border-(--calm-page-line) bg-muted/60 px-4 py-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div
           className="relative h-fit max-w-full shrink-0 rounded-md bg-sidebar text-sidebar-foreground"
           style={{ width }}

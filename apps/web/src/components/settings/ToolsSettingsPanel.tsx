@@ -544,7 +544,7 @@ function McpServerRows({
           <div
             aria-hidden
             className={cn(
-              "hidden border-b border-border/50 px-4 py-2 text-xs font-normal text-muted-foreground/75 @min-[42rem]/tools-table:grid @min-[42rem]/tools-table:items-center",
+              "hidden border-b border-(--calm-page-line) px-4 py-2 text-xs font-normal text-muted-foreground/75 @min-[42rem]/tools-table:grid @min-[42rem]/tools-table:items-center",
               !hasTopBanner && "rounded-t-xl",
               SUBGRID_ROW,
             )}
@@ -565,7 +565,7 @@ function McpServerRows({
                     key={`group:${group}`}
                     className={cn(
                       "px-4 pt-2.5 pb-1 text-xs font-medium text-muted-foreground @min-[42rem]/tools-table:col-span-full",
-                      groupIndex > 0 && "border-t border-border/50",
+                      groupIndex > 0 && "border-t border-(--calm-page-line)",
                     )}
                   >
                     {m(MCP_SERVER_GROUP_LABELS[group])}
@@ -926,7 +926,7 @@ function McpGatewayServerRow({
           "grid min-h-10.5 items-center gap-y-0.5 px-4 py-2 transition-colors last:rounded-b-xl hover:bg-muted/25 @min-[42rem]/tools-table:py-1.5",
           canManage ? "grid-cols-[minmax(0,1fr)_auto] gap-x-3" : "grid-cols-1",
           SUBGRID_ROW,
-          divided && "border-t border-border/50",
+          divided && "border-t border-(--calm-page-line)",
           topRoundedOnNarrow && "@max-[42rem]/tools-table:rounded-t-xl",
         )}
       >
@@ -1255,7 +1255,7 @@ function AgentMcpServerRows({
         <div
           aria-hidden
           className={cn(
-            "hidden border-b border-border/50 px-4 py-2 text-xs font-normal text-muted-foreground/75 first:rounded-t-xl @min-[42rem]/tools-table:grid @min-[42rem]/tools-table:items-center",
+            "hidden border-b border-(--calm-page-line) px-4 py-2 text-xs font-normal text-muted-foreground/75 first:rounded-t-xl @min-[42rem]/tools-table:grid @min-[42rem]/tools-table:items-center",
             SUBGRID_ROW,
           )}
         >
@@ -1288,7 +1288,7 @@ function AgentMcpServerRows({
               key={`${server.name}\n${server.sources.map((source) => `${source.file}:${source.project ?? ""}`).join("\n")}`}
             >
               {index === remote.length ? (
-                <div className="col-span-full border-t border-border/50 px-4 pt-5 pb-2">
+                <div className="col-span-full border-t border-(--calm-page-line) px-4 pt-5 pb-2">
                   <h3 className="text-sm font-semibold text-foreground">
                     <T>Only on this computer</T>
                   </h3>
@@ -1301,7 +1301,9 @@ function AgentMcpServerRows({
                 className={cn(
                   "grid min-h-10.5 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-4 py-2 transition-colors last:rounded-b-xl hover:bg-muted/25 @min-[42rem]/tools-table:py-1.5",
                   SUBGRID_ROW,
-                  index > 0 ? "border-t border-border/50" : "@max-[42rem]/tools-table:rounded-t-xl",
+                  index > 0
+                    ? "border-t border-(--calm-page-line)"
+                    : "@max-[42rem]/tools-table:rounded-t-xl",
                 )}
               >
                 <div className="min-w-0">
@@ -1403,7 +1405,7 @@ function AgentMcpServerRows({
               "grid min-h-10.5 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2 last:rounded-b-xl @min-[42rem]/tools-table:py-1.5",
               SUBGRID_ROW,
               servers.length + index > 0
-                ? "border-t border-border/50"
+                ? "border-t border-(--calm-page-line)"
                 : "@max-[42rem]/tools-table:rounded-t-xl",
             )}
           >

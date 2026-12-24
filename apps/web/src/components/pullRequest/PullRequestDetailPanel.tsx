@@ -328,14 +328,6 @@ const loadCodeTab = () => import("./PullRequestCodeTab");
 const PullRequestCodeTab = lazy(loadCodeTab);
 const PullRequestArtifactsTab = lazy(() => import("./PullRequestArtifactsTab"));
 
-function reportCheckoutCommandError(error: Error, m: MessageResolver) {
-  toastManager.add({
-    type: "error",
-    title: m(msg("Could not copy checkout command")),
-    description: thrownErrorMessage(error, m),
-  });
-}
-
 function resolvePullRequestReference(
   requestedReference: PullRequestRef,
   repositoryIdentity: Parameters<typeof resolvePullRequestReferenceHost>[1],
@@ -495,6 +487,7 @@ export function PullRequestDetailPanel({
   useEnvironmentQuery(pullRequestEnvironment.changeBreakdown({ environmentId, input: reference }));
   const [threadPickerOpen, setThreadPickerOpen] = useState(false);
   const [openReviewRequest, setOpenReviewRequest] = useState(0);
+  const reviewButtonRef = useRef<HTMLButtonElement>(null);
   const backgroundThread = use(BackgroundThreadContext);
   // The panel's own window: a thread pop-out's panel must not take the main window's keys.
   const view = useOwnerWindow();
@@ -1746,14 +1739,19 @@ export function PullRequestDetailPanel({
   const startFixFindingStable = useStableCallback(startFixFinding);
   const addCommentToChatStable = useStableCallback(addCommentToChat);
   const refreshFromHostStable = useStableCallback(refreshFromHost);
+  const performCommentActionStable = useStableCallback(performCommentAction);
+  const openReview = useStableCallback(() => setOpenReviewRequest((count) => count + 1));
+  const canComment =
+    detail != null && detail.capabilities.comment && detail.viewerPermissions.comment;
+  const updateBranchStable = useStableCallback((method: PullRequestUpdateMethod) => {
+    void perform("update-branch", undefined, method);
+  });
 
   if (detailQuery.isPending && !detail) {
     return (
       <PullRequestDetailGhost
         seed={matchingListEntry}
         summary={sharedSummary}
-        checkoutCommand={checkoutCommand}
-        onCheckoutError={(error) => reportCheckoutCommandError(error, resolve)}
         number={reference.number}
         tabs={visibleTabs}
         activeTab={tab}
@@ -1793,14 +1791,14 @@ export function PullRequestDetailPanel({
       <div
         className={cn(
           "@container/pr-header grid min-w-0 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 in-data-[preview-panel-mode=inline]:pt-3",
-          detail && "border-b border-border/60",
+          detail && "border-b",
+          condensed || tab !== "summary" ? "border-border/60" : "border-transparent",
           !detail && !onClose && "hidden",
         )}
       >
         <PullRequestDetailCrumbs
           detail={detail}
           threadRef={threadRef}
-          toneClassName={statePresentation?.toneClassName ?? null}
           condensed={condensed}
           repositoryUrl={repositoryUrl}
           openOnHostText={openOnHostText}
@@ -1931,6 +1929,7 @@ export function PullRequestDetailPanel({
                 perform={perform}
                 openOnHostText={openOnHostText}
                 copyReference={copyReference}
+                checkoutCommand={checkoutCommand}
               />
             </>
           ) : null}
@@ -2091,38 +2090,6 @@ export function PullRequestDetailPanel({
                     </T>
                   </span>
                 }
-                checkout={
-                  checkoutCommand ? (
-                    <PullRequestCopyableCode
-                      key={checkoutCommand}
-                      value={checkoutCommand}
-                      target={{
-                        target: `${terminology.singular} checkout command`,
-                        unavailableMessage: msg`Clipboard API is unavailable while copying ${select(
-                          { term: changeRequestTermKind(terminology) },
-                          {
-                            mr: "merge request",
-                            cr: "change request",
-                            other: "pull request",
-                          },
-                        )} checkout command.`,
-                        failureMessage: msg`Failed to copy ${select(
-                          { term: changeRequestTermKind(terminology) },
-                          {
-                            mr: "merge request",
-                            cr: "change request",
-                            other: "pull request",
-                          },
-                        )} checkout command to the clipboard.`,
-                      }}
-                      copyLabel={gt`Copy checkout command`}
-                      copiedLabel={gt`Checkout command copied`}
-                      className="ml-auto font-mono"
-                      tooltipSide="bottom"
-                      onError={(error) => reportCheckoutCommandError(error, resolve)}
-                    />
-                  ) : null
-                }
                 base={
                   <PullRequestBaseBranch
                     baseBranch={detail.baseBranch}
@@ -2155,13 +2122,6 @@ export function PullRequestDetailPanel({
                     copiedLabel={gt`Branch name copied`}
                   />
                 }
-                files={gt`${plural(
-                  { count: detail.changedFiles },
-                  {
-                    one: part`${{ formatted: formatCount(detail.changedFiles) }} file`,
-                    other: part`${{ formatted: formatCount(detail.changedFiles) }} files`,
-                  },
-                )}`}
                 diffStat={
                   <PullRequestChangeBreakdownStat
                     environmentId={environmentId}
@@ -2219,7 +2179,7 @@ export function PullRequestDetailPanel({
                 />
               ) : (
                 <PullRequestChecksStatusLine
-                  className="text-muted-foreground"
+                  className="text-muted-foreground @2xl/pr-header:hidden"
                   aria-label={
                     checksSummary
                       ? gt`Checks: ${{ summary: checksSummary }}`
@@ -2416,7 +2376,12 @@ export function PullRequestDetailPanel({
               </Suspense>
             ) : null}
             {mountedTabs.has("summary") ? (
-              <div className={cn("absolute inset-0", tab !== "summary" && "invisible")}>
+              <div
+                className={cn(
+                  "absolute inset-0 [container-type:size]",
+                  tab !== "summary" && "invisible",
+                )}
+              >
                 <PullRequestSummaryTab
                   scrollerRef={scrollerRefs.summary}
                   revealUrl={tab === "summary" ? revealUrl : undefined}
@@ -2436,6 +2401,13 @@ export function PullRequestDetailPanel({
                   {...(attachTarget === null ? {} : { onAddToChat: addCommentToChatStable })}
                   onRefresh={refreshDetail}
                   onRefreshChecks={refreshFromHostStable}
+                  checksState={checksState}
+                  actionPending={actionPending}
+                  onUpdateBranch={updateBranchStable}
+                  {...(canComment
+                    ? { onCommentAction: performCommentActionStable, onReview: openReview }
+                    : {})}
+                  reviewButtonRef={reviewButtonRef}
                 />
               </div>
             ) : null}
@@ -2566,6 +2538,7 @@ export function PullRequestDetailPanel({
             onCommented={refreshDetail}
             onReviewSubmitted={refreshDetail}
             openReviewRequest={openReviewRequest}
+            reviewAnchor={tab === "summary" && canComment ? reviewButtonRef : undefined}
           />
         </div>
       ) : null}

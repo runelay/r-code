@@ -386,7 +386,7 @@ function MenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRightIcon className="-me-0.5 ms-auto opacity-80" />
+      <ChevronRightIcon className="-me-0.5 ms-auto opacity-80 [[data-slot=menu-item-detail]+&]:ms-0" />
     </MenuPrimitive.SubmenuTrigger>
   );
 }

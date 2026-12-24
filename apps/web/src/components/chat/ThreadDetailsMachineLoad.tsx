@@ -7,6 +7,7 @@ import {
 import type { EnvironmentId, HostPressureLevel, HostResourcesSnapshot } from "@t3tools/contracts";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { useGT, plural, part } from "gt-react";
+import { CpuIcon, HardDriveIcon, MemoryStickIcon } from "lucide-react";
 import { use, useState, useSyncExternalStore } from "react";
 
 import { formatBytes } from "../../lib/formatBytes";
@@ -186,6 +187,7 @@ export function ThreadDetailsMachineLoad({
     >
       <div className="grid grid-cols-[auto_minmax(1.5rem,1fr)_auto] gap-x-3 text-xs">
         <UsageRow
+          icon={CpuIcon}
           label={gt({ context: "machine load row label" })`CPU`}
           fill={snapshot.cpuUtilization === null ? null : percentOf(snapshot.cpuUtilization)}
           tone={cpuTone}
@@ -210,6 +212,7 @@ export function ThreadDetailsMachineLoad({
           }
         />
         <UsageRow
+          icon={MemoryStickIcon}
           label={gt({ context: "machine load row label" })`Memory`}
           fill={
             snapshot.totalMemoryBytes > 0 ? percentOf(usedMemory / snapshot.totalMemoryBytes) : null
@@ -227,6 +230,7 @@ export function ThreadDetailsMachineLoad({
         />
         {storage !== null ? (
           <UsageRow
+            icon={HardDriveIcon}
             label={gt({ context: "machine load row label" })`Disk`}
             fill={storage.primary.usedPercent}
             tone={toneOf(pressure?.disk)}
@@ -244,6 +248,7 @@ export function ThreadDetailsMachineLoad({
         ) : null}
         {ioTone !== null ? (
           <UsageRow
+            icon={HardDriveIcon}
             label={gt({ context: "machine load row label" })`Disk I/O`}
             fill={null}
             tone={ioTone}

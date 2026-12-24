@@ -12,7 +12,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { toastManager } from "../ui/toast";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-import { PullRequestDetailTitleRow } from "./PullRequestDetailLayout";
+import { PullRequestDetailTitle, PullRequestDetailTitleRow } from "./PullRequestDetailLayout";
 import { PullRequestEditButton } from "./PullRequestEditButton";
 import { readableFailure } from "./pullRequestDetail.logic";
 import { canEditPullRequestChangeRequest } from "@t3tools/client-runtime/pull-request-editing";
@@ -77,14 +77,7 @@ export function PullRequestTitleEditor({
     return (
       <PullRequestDetailTitleRow className="group gap-1">
         <SharedTooltipTrigger
-          render={
-            <h1
-              className="line-clamp-2 min-w-0 flex-1 wrap-anywhere text-base font-semibold leading-snug"
-              dir={textDirection(detail.title)}
-            >
-              {detail.title}
-            </h1>
-          }
+          render={<PullRequestDetailTitle className="line-clamp-2" title={detail.title} />}
           label={detail.title}
         />
         {canEditPullRequestChangeRequest(detail) ? (

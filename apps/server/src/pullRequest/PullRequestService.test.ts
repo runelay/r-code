@@ -2323,6 +2323,44 @@ it.effect("keeps a row of a host that ignored the filters if any name of a label
   }),
 );
 
+it.effect("asks the host for reviewed ones, and leaves out a host that cannot tell", () =>
+  Effect.gen(function* () {
+    const asked: Array<unknown> = [];
+    const host = (kind: "github" | "gitlab", filtersReviewed: boolean) =>
+      fakePullRequestProvider(SourceControlProviderKind.make(kind), {
+        ...(filtersReviewed ? { filtersReviewed: true as const } : {}),
+        listChangeRequests: (input) => {
+          asked.push([kind, input.filters]);
+          return Effect.succeed({
+            items: [changeRequest(kind === "github" ? 1 : 2, "2026-07-04T00:00:00Z")],
+            truncated: false,
+            continues: false,
+          });
+        },
+      });
+    const service = yield* makeService({
+      projects: (["github", "gitlab"] as const).map((kind) =>
+        project({
+          id: kind,
+          title: kind,
+          workspaceRoot: `/${kind}`,
+          repository: `acme/${kind}`,
+          provider: SourceControlProviderKind.make(kind),
+        }),
+      ),
+      providers: [host("github", true), host("gitlab", false)],
+    });
+
+    const result = yield* service.list({ state: "open", filters: { reviewed: true } });
+
+    assert.deepStrictEqual(asked, [["github", { reviewed: true }]]);
+    assert.deepStrictEqual(
+      result.entries.map((entry) => entry.number),
+      [1],
+    );
+  }),
+);
+
 it.effect("authorizes stack rebases and refreshes sibling layers", () =>
   Effect.gen(function* () {
     let taken = 0;

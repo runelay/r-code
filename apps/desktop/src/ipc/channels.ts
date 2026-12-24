@@ -131,6 +131,9 @@ export const PORT_FORWARD_SHARES_LOOPBACK_CHANNEL = "desktop:port-forward-shares
 export const MAC_PERMISSION_HELPER_CHANNEL = "desktop:mac-permission-helper";
 
 export const CHECK_SYSTEM_PERMISSION_CHANNEL = "desktop:check-system-permission";
+export const APPLE_SPEECH_AVAILABLE_CHANNEL = "desktop:apple-speech-available";
+export const APPLE_SPEECH_PREPARE_CHANNEL = "desktop:apple-speech-prepare";
+export const APPLE_SPEECH_TRANSCRIBE_CHANNEL = "desktop:apple-speech-transcribe";
 export const SPOTIFY_GET_STATE_CHANNEL = "desktop:spotify-get-state";
 export const SPOTIFY_SEND_COMMAND_CHANNEL = "desktop:spotify-send-command";
 export const SPOTIFY_OPEN_CHANNEL = "desktop:spotify-open";

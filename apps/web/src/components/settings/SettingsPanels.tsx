@@ -408,7 +408,7 @@ function AboutVersionSection() {
             >
               <SelectTrigger
                 size="sm"
-                className="w-full sm:w-40"
+                className="w-full sm:w-45"
                 aria-label={gt`Update track`}
                 disabled={switchChannel !== null || updateRun !== null}
               >
@@ -443,7 +443,7 @@ function AboutVersionSection() {
                 );
               }}
             >
-              <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt`Update track`}>
+              <SelectTrigger size="sm" className="w-full sm:w-45" aria-label={gt`Update track`}>
                 <SelectValue>{HOSTED_APP_CHANNEL_LABEL}</SelectValue>
               </SelectTrigger>
               <SelectPopup align="end" alignItemWithTrigger={false}>
@@ -1182,7 +1182,7 @@ export function GeneralSettingsPanel() {
               >
                 <SelectTrigger
                   size="sm"
-                  className="w-full sm:w-40"
+                  className="w-full sm:w-45"
                   aria-label={gt`Quit shortcut behavior`}
                 >
                   <SelectValue>
@@ -1309,7 +1309,7 @@ export function GeneralSettingsPanel() {
                 }
               }}
             >
-              <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt`Timestamp format`}>
+              <SelectTrigger size="sm" className="w-full sm:w-45" aria-label={gt`Timestamp format`}>
                 <SelectValue>{m(TIMESTAMP_FORMAT_LABELS[settings.timestampFormat])}</SelectValue>
               </SelectTrigger>
               <SelectPopup align="end" alignItemWithTrigger={false}>
@@ -1653,7 +1653,7 @@ function ToolCallVisibilityRow() {
             if (isToolCallVisibility(value)) updateSettings({ toolCallVisibility: value });
           }}
         >
-          <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt`Tool calls in chat`}>
+          <SelectTrigger size="sm" className="w-full sm:w-45" aria-label={gt`Tool calls in chat`}>
             <SelectValue>
               {messages(TOOL_CALL_VISIBILITY_LABELS[settings.toolCallVisibility])}
             </SelectValue>
@@ -1713,7 +1713,7 @@ function ScreenReaderAnnouncementsRow() {
         >
           <SelectTrigger
             size="sm"
-            className="w-full sm:w-48"
+            className="w-full sm:w-45"
             aria-label={gt`Screen reader announcements`}
           >
             <SelectValue>
@@ -1854,7 +1854,7 @@ export function DiffsSettingsPanel() {
                 }
               }}
             >
-              <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt`Diff layout`}>
+              <SelectTrigger size="sm" className="w-full sm:w-45" aria-label={gt`Diff layout`}>
                 <SelectValue>{messages(DIFF_LAYOUT_LABELS[settings.diffLayout])}</SelectValue>
               </SelectTrigger>
               <SelectPopup align="end" alignItemWithTrigger={false}>
@@ -1919,7 +1919,7 @@ export function DiffsSettingsPanel() {
             >
               <SelectTrigger
                 size="sm"
-                className="w-full sm:w-40"
+                className="w-full sm:w-45"
                 aria-label={gt`Default diff file state`}
               >
                 <SelectValue>
@@ -2056,7 +2056,7 @@ function ScopedCompactIdleThreadsRow() {
             if (mode) updateSettings({ idleCompaction: mode.value });
           }}
         >
-          <SelectTrigger size="sm" className="w-full sm:w-56" aria-label={gt`Compact idle threads`}>
+          <SelectTrigger size="sm" className="w-full sm:w-45" aria-label={gt`Compact idle threads`}>
             <SelectValue>
               {(value: string | null) =>
                 value === null
@@ -2502,7 +2502,7 @@ export function ThreadsSettingsPanel() {
               >
                 <SelectTrigger
                   size="sm"
-                  className="w-full sm:w-56"
+                  className="w-full sm:w-45"
                   aria-label={gt`Response streaming`}
                 >
                   <SelectValue>

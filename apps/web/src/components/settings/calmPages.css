@@ -1,0 +1,42 @@
+/*
+ * Calm page layouts: settings, pull requests and issues.
+ * One hairline for every divider on these pages. When the shared `--line` token lands in
+ * index.css, this becomes `--calm-page-line: var(--line);`.
+ */
+:root {
+  --calm-page-line: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+
+/* Hairlines between settings rows (grouped rows, the provider list), inset to the rows' text column. */
+[data-settings-divided] > * + * {
+  background-image: linear-gradient(var(--calm-page-line), var(--calm-page-line));
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: calc(100% - 1.5rem) 1px;
+}
+@media (min-width: 40rem) {
+  [data-settings-divided] > * + * {
+    background-size: calc(100% - 2rem) 1px;
+  }
+}
+
+/*
+ * The pull request and issue list search: a quiet 5% field with no border, and a neutral
+ * 1px ring while typing instead of the blue focus ring.
+ */
+[data-calm-search][data-slot="input-group"] {
+  border-color: transparent;
+  background-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+  box-shadow: none;
+}
+[data-calm-search][data-slot="input-group"]::before {
+  box-shadow: none;
+}
+[data-calm-search][data-slot="input-group"]:hover {
+  background-color: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+[data-calm-search][data-slot="input-group"]:has(input:focus-visible) {
+  border-color: transparent;
+  background-color: color-mix(in srgb, var(--foreground) 8%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 45%, transparent);
+}

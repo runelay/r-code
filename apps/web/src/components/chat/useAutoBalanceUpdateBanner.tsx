@@ -110,6 +110,8 @@ export function useAutoBalanceUpdateBanner(
     id: `auto-balance-server-updates-${dismissedNotices.size}`,
     variant: failed ? "error" : "default",
     group: "environment",
+    // A running update takes the pill; one that is only available waits beside what it shows.
+    ...(running ? { pillSlot: "update" as const } : failed ? {} : { passive: true }),
     icon: <ComposerServerUpdateIcon status={status} />,
     title: (
       <Popover>

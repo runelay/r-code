@@ -400,7 +400,7 @@ function BrowserViewportSetting({ disabled }: { readonly disabled: boolean }) {
           >
             <SelectTrigger
               size="sm"
-              className="w-full min-w-0 sm:w-44"
+              className="w-full min-w-0 sm:w-45"
               aria-label={gt`Default browser viewport`}
             >
               <SelectValue>{viewportSelectLabel(viewport, m)}</SelectValue>
@@ -529,7 +529,7 @@ function BrowserZoomSetting({ disabled }: { readonly disabled: boolean }) {
             if (next !== undefined) updateSettings({ browserDefaultZoomFactor: next });
           }}
         >
-          <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt`Default browser zoom`}>
+          <SelectTrigger size="sm" className="w-full sm:w-45" aria-label={gt`Default browser zoom`}>
             <SelectValue>{zoomLabel(zoomFactor)}</SelectValue>
           </SelectTrigger>
           <SelectPopup align="end" alignItemWithTrigger={false}>
@@ -577,7 +577,7 @@ function BrowserAppearanceSetting({ disabled }: { readonly disabled: boolean }) 
         >
           <SelectTrigger
             size="sm"
-            className="w-full sm:w-40"
+            className="w-full sm:w-45"
             aria-label={gt`Default browser appearance`}
           >
             <SelectValue>{m(APPEARANCE_LABELS[appearance])}</SelectValue>
@@ -671,7 +671,7 @@ function BrowserRecordingFrameRateSetting({ disabled }: { readonly disabled: boo
         >
           <SelectTrigger
             size="sm"
-            className="w-full sm:w-40"
+            className="w-full sm:w-45"
             aria-label={gt`Browser recording frame rate`}
           >
             <SelectValue>{frameRate} fps</SelectValue>
@@ -791,7 +791,7 @@ function BrowserSearchEngineSetting() {
               }
             }}
           >
-            <SelectTrigger size="sm" className="w-full sm:w-40" aria-label={gt`Search engine`}>
+            <SelectTrigger size="sm" className="w-full sm:w-45" aria-label={gt`Search engine`}>
               <SelectValue>{m(SEARCH_ENGINE_LABELS[engine])}</SelectValue>
             </SelectTrigger>
             <SelectPopup align="end" alignItemWithTrigger={false}>
@@ -1459,7 +1459,7 @@ function BrowserProfilesSetting({ disabled }: { readonly disabled: boolean }) {
         </Menu>
       }
     >
-      <div className="mt-2 mb-2 overflow-hidden rounded-lg border border-border/60">
+      <div className="mt-2 mb-2 overflow-hidden rounded-lg border border-(--calm-page-line)">
         {listedProfiles.map((profile, index) => {
           const builtIn = isBuiltInBrowserProfileId(profile.id);
           const isDefault = profile.id === resolvedDefaultId;
@@ -1468,7 +1468,7 @@ function BrowserProfilesSetting({ disabled }: { readonly disabled: boolean }) {
               key={profile.id}
               className={cn(
                 "flex items-center gap-3 px-3 py-2",
-                index > 0 && "border-t border-border/60",
+                index > 0 && "border-t border-(--calm-page-line)",
               )}
             >
               <span className="flex min-w-0 flex-1 items-center gap-2">

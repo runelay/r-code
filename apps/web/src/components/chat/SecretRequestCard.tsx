@@ -41,6 +41,7 @@ import {
 } from "lucide-react";
 import { useEffect, useEffectEvent, useId, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
+import { cn } from "~/lib/utils";
 
 import { serverEnvironment } from "../../state/server";
 import { useEnvironmentScope } from "../../state/session";
@@ -144,11 +145,13 @@ function useSecretRequestSources(environmentId: EnvironmentId) {
     : NO_SOURCES;
 }
 
-function PendingSecretRequestForm(props: {
+/** The pending card. `inPill` drops the card chrome: the activity pill frames it like a question. */
+export function PendingSecretRequestForm(props: {
   readonly environmentId: EnvironmentId;
   readonly item: SecretRequestItem;
+  readonly inPill?: boolean;
 }) {
-  const { item } = props;
+  const { item, inPill = false } = props;
   const messages = useMessages();
   const formId = useId();
   const errorId = useId();
@@ -246,8 +249,24 @@ function PendingSecretRequestForm(props: {
   };
 
   const reason = secretRequestReasonParts(item);
+  // In the pill the title reads like a question's prompt, wrapped rather than cut.
+  const labelClass = inPill
+    ? "min-w-0 flex-1 ps-2 text-sm/5 font-medium wrap-anywhere text-foreground/95"
+    : "flex-1 truncate text-sm font-medium text-foreground";
   const privacyNote = secretRequestPrivacyNote(item, messages);
   const prefix = !multiple && VARIABLE_NAME.test(item.label) ? item.label : null;
+  // The pill styles its actions like a question's, the main one last.
+  const decline = (
+    <Button
+      type="button"
+      variant="ghost-muted"
+      data-activity={inPill ? "decline" : undefined}
+      disabled={submitting}
+      onClick={() => void send({ type: "decline" })}
+    >
+      <T>Decline</T>
+    </Button>
+  );
   const field = (input: SecretRequestInput, index: number) => (
     <SecretRequestField
       key={input.key}
@@ -268,7 +287,11 @@ function PendingSecretRequestForm(props: {
     <form
       ref={formRef}
       data-v2-item-type={item.type}
-      className="flex min-w-0 flex-col rounded-xl border border-border/60 bg-card p-1"
+      className={
+        inPill
+          ? "flex min-w-0 flex-col px-1 pt-0.5 pb-1"
+          : "flex min-w-0 flex-col rounded-xl border border-border/60 bg-card p-1"
+      }
       onSubmit={onSubmit}
       autoComplete="off"
       // On click, not pointerdown: the mousedown that follows a pointerdown
@@ -284,15 +307,21 @@ function PendingSecretRequestForm(props: {
         ownerDocument.getElementById(inputId(Math.max(empty, 0)))?.focus();
       }}
     >
-      <div className="flex min-h-9 min-w-0 items-center gap-2 px-2.5 py-1.5">
-        <KeyRoundIcon aria-hidden className="size-4 shrink-0 text-warning" />
+      <div
+        className={
+          inPill
+            ? "flex min-w-0 items-start gap-2 py-1.5"
+            : "flex min-h-9 min-w-0 items-center gap-2 px-2.5 py-1.5"
+        }
+      >
+        {/* The pill's summary carries the key icon. */}
+        {inPill ? null : <KeyRoundIcon aria-hidden className="size-4 shrink-0 text-warning" />}
         {multiple ? (
-          <p className="flex-1 truncate text-sm font-medium text-foreground">{item.label}</p>
+          <p dir="auto" className={labelClass}>
+            {item.label}
+          </p>
         ) : (
-          <label
-            htmlFor={inputId(0)}
-            className="flex-1 truncate text-sm font-medium text-foreground"
-          >
+          <label dir="auto" htmlFor={inputId(0)} className={labelClass}>
             {item.label}
           </label>
         )}
@@ -324,9 +353,20 @@ function PendingSecretRequestForm(props: {
           </PopoverPopup>
         </Popover>
       </div>
-      <div className="flex min-w-0 flex-col gap-2.5 rounded-lg border border-border bg-background px-2.5 pt-2 pb-2.5">
+      <div
+        className={
+          inPill
+            ? "flex min-w-0 flex-col gap-2 px-1"
+            : "flex min-w-0 flex-col gap-2.5 rounded-lg border border-border bg-background px-2.5 pt-2 pb-2.5"
+        }
+      >
         {reason.before !== "" || reason.link !== null ? (
-          <p className="min-w-0 px-1 text-sm wrap-anywhere whitespace-pre-line text-muted-foreground">
+          <p
+            className={cn(
+              "min-w-0 px-1 wrap-anywhere whitespace-pre-line text-muted-foreground",
+              inPill ? "text-xs" : "text-sm",
+            )}
+          >
             {reason.before}
             {reason.link !== null ? (
               <HostLink href={reason.link.href} host={reason.link.host} />
@@ -378,16 +418,13 @@ function PendingSecretRequestForm(props: {
           )}
           {/* One group, so a narrow pane wraps both buttons together. */}
           <div className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-1">
-            <Button type="submit" disabled={submitting || !canSave}>
-              <T>Save securely</T>
-            </Button>
+            {decline}
             <Button
-              type="button"
-              variant="ghost-muted"
-              disabled={submitting}
-              onClick={() => void send({ type: "decline" })}
+              type="submit"
+              data-activity={inPill ? "submit" : undefined}
+              disabled={submitting || !canSave}
             >
-              <T>Decline</T>
+              <T>Save securely</T>
             </Button>
           </div>
         </div>

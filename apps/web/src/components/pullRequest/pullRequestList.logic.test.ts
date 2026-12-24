@@ -24,6 +24,9 @@ import {
   samePullRequestListCursors,
   pullRequestEntryKey,
   groupPullRequestsByInvolvement,
+  pullRequestSections,
+  pullRequestRepositoryLabels,
+  withTeamReviewRequests,
   pullRequestStatsBatches,
   pullRequestStatsKeysToRequest,
   mergePullRequestDiffStats,
@@ -32,6 +35,7 @@ import {
   rankPullRequestMatches,
   rankPullRequestsByMergeReadiness,
   sortPullRequestGroups,
+  splitConventionalTitle,
   applyPullRequestOverrides,
   settlePullRequestOverrides,
   isPullRequestSearchShortcut,
@@ -98,6 +102,87 @@ describe("visible pull request line-count targets", () => {
     expect([...keys]).toEqual([secondKey]);
     expect(pullRequestStatsBatches(entriesByKey, keys)[0]?.input.refs).toEqual([
       { projectId: "project-1", host: "github.com", repository: "pingdotgg/t3code", number: 2 },
+    ]);
+  });
+});
+
+it("names repositories only as far as a list needs", () => {
+  const labels = (...repositories: ReadonlyArray<string>) => [
+    ...pullRequestRepositoryLabels(
+      repositories.map((repository) => ({ host: "github.com", repository })),
+    ).values(),
+  ];
+  expect(labels("acme/web", "Acme/web")).toEqual([]);
+  expect(labels("acme/web", "acme/api")).toEqual(["web", "api"]);
+  expect(labels("acme/web", "fork/web", "acme/api")).toEqual(["acme/web", "fork/web", "api"]);
+});
+
+describe("pullRequestSections", () => {
+  const listed = (sections: ReturnType<typeof pullRequestSections>) =>
+    sections.map((section) => [
+      section.key,
+      section.entries.map((row) => row.number),
+      section.truncated === true,
+    ]);
+
+  it("splits reviews by who was asked, then what is under way or done", () => {
+    const asked = [
+      entry({ number: 1, viewerReviewRequested: true }),
+      entry({ number: 2, viewerReviewRequested: true, viewerTeamReviewRequested: true }),
+    ];
+    const more = [
+      // Reviewed once and asked again: it stays where it needs the reader.
+      entry({ number: 1 }),
+      entry({ number: 3 }),
+      // The open and the any-state listing both answer with it.
+      entry({ number: 3 }),
+      entry({ number: 4, state: "merged" }),
+      entry({ number: 5, state: "closed" }),
+    ];
+    expect(
+      listed(pullRequestSections("reviewing", asked, { entries: more, truncated: new Set() })),
+    ).toEqual([
+      ["reviewRequested", [1], false],
+      ["teamReviewRequested", [2], false],
+      ["reviewed", [3], false],
+      ["done", [4, 5], false],
+    ]);
+  });
+
+  it("tells team requests apart when only the open listing knows who was asked by name", () => {
+    const asked = [1, 2, 3].map((number) => entry({ number, viewerReviewRequested: true }));
+    const open = [entry({ number: 1, viewerReviewRequested: true }), entry({ number: 2 })];
+    expect(
+      listed(
+        pullRequestSections("reviewing", withTeamReviewRequests(asked, open), {
+          entries: [],
+          truncated: new Set(),
+        }),
+      ),
+    ).toEqual([
+      ["reviewRequested", [1, 3], false],
+      ["teamReviewRequested", [2], false],
+    ]);
+  });
+
+  it("splits the viewer's own by what is left to do", () => {
+    const own = [
+      entry({ number: 1, reviewDecision: "review-required" }),
+      entry({ number: 2, reviewDecision: "approved" }),
+      entry({ number: 3, isDraft: true }),
+      entry({ number: 6, checksState: "passing" }),
+      entry({ number: 7, checksState: "failing", reviewDecision: "approved" }),
+    ];
+    const more = [entry({ number: 4, state: "merged" }), entry({ number: 5, state: "closed" })];
+    expect(
+      listed(
+        pullRequestSections("authored", own, { entries: more, truncated: new Set(["merged"]) }),
+      ),
+    ).toEqual([
+      ["ready", [2, 6], false],
+      ["open", [1, 3, 7], false],
+      ["merged", [4], true],
+      ["closed", [5], false],
     ]);
   });
 });
@@ -337,6 +422,21 @@ describe("partitioning with the hosts' own priority reads", () => {
     expect(groups.map((group) => group.key)).toEqual(["authored", "reviewRequested"]);
     expect(groups[0]!.entries.map((item) => item.number)).toEqual([1]);
     expect(groups[1]!.entries.map((item) => item.number)).toEqual([2, 3]);
+  });
+
+  it("keeps team requests out of the viewer's own", () => {
+    const row = (number: number, overrides: Partial<PullRequestListEntry> = {}) =>
+      entry({ number, url: `https://github.com/o/r/pull/${number}`, ...overrides });
+    const asked = { viewerReviewRequested: true };
+    const groups = partitionPullRequestsWithPriority(
+      [row(1, asked), row(2)],
+      [],
+      [row(1, asked), row(2, asked), row(3, { ...asked, viewerTeamReviewRequested: true })],
+    );
+    expect(groups.map((group) => [group.key, group.entries.map((item) => item.number)])).toEqual([
+      ["reviewRequested", [1]],
+      ["teamReviewRequested", [2, 3]],
+    ]);
   });
 });
 
@@ -726,5 +826,17 @@ describe("isPullRequestSearchShortcut", () => {
     ],
   ] as const)("%s", (_, event, expected) => {
     expect(isPullRequestSearchShortcut(event)).toBe(expected);
+  });
+});
+
+describe("splitConventionalTitle", () => {
+  it.each([
+    ["fix(web): keep the scroll position", "fix(web): ", "keep the scroll position"],
+    ["feat!: drop Node 20", "feat!: ", "drop Node 20"],
+    ["[Bug]: rows overlap", "[Bug]: ", "rows overlap"],
+    ["Preview: rows overlap", null, "Preview: rows overlap"],
+    ["fix:", null, "fix:"],
+  ])("%s", (title, prefix, rest) => {
+    expect(splitConventionalTitle(title)).toEqual({ prefix, rest });
   });
 });

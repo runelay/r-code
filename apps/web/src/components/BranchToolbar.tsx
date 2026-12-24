@@ -28,7 +28,6 @@ import {
 import { createPortal, flushSync } from "react-dom";
 
 import { useAtomValue } from "@effect/atom-react";
-import { useNavigate } from "@tanstack/react-router";
 import {
   useComposerDraftStore,
   type ComposerThreadTarget,
@@ -64,10 +63,7 @@ import {
   type BranchToolbarBranchSelectorHandle,
 } from "./BranchToolbarBranchSelector";
 import { BranchToolbarEnvironmentSelector } from "./BranchToolbarEnvironmentSelector";
-import { BranchToolbarSandboxSelector } from "./BranchToolbarSandboxSelector";
-import { useSandboxOptions } from "../hooks/useSandboxOptions";
 import { openAddProjectToMachine } from "./AddProjectToMachineDialog";
-import { openSendProjectToSandbox } from "./SendProjectToSandboxDialog";
 import { type AddProjectTarget, useAddProjectTargets } from "../hooks/useAddProjectTargets";
 import { BranchToolbarEnvModeSelector } from "./BranchToolbarEnvModeSelector";
 import { PreviousWorktreeItemContent } from "./PreviousWorktreeItemContent";
@@ -771,7 +767,6 @@ export const BranchToolbar = memo(function BranchToolbar({
   machineSlot = null,
   trailing,
 }: BranchToolbarProps) {
-  const navigate = useNavigate();
   const m = useMessages();
   const branchSelectorRef = useRef<BranchToolbarBranchSelectorHandle>(null);
   const threadRef = scopeThreadRef(environmentId, threadId);
@@ -829,7 +824,6 @@ export const BranchToolbar = memo(function BranchToolbar({
     openAddProjectToMachine({ projectRef: activeProjectRef, targetEnvironmentId });
   // A project on one machine still gets the picker when it can be added to another.
   const hasMultipleEnvironments = (availableEnvironments?.length ?? 0) > 1 || addTargets.length > 0;
-  const sandboxOptions = useSandboxOptions(environmentId, availableEnvironments, addTargets);
   const showEnvironmentPicker =
     !machineLocked && hasMultipleEnvironments && onEnvironmentChange !== undefined;
   const activeEnvironmentOption =
@@ -888,20 +882,26 @@ export const BranchToolbar = memo(function BranchToolbar({
       (panelSection === "all" || panelSection === "workspace");
     const showBranchRow = panelSection === "all" || panelSection === "branch";
     // Thread details hides a block only when it is `:empty`, so skip the wrapper too.
-    if (!showMachineRow && !showWorkspaceRow && !showBranchRow) return null;
+    if (!showMachineRow && !showWorkspaceRow && !showBranchRow) return trailing ?? null;
     return (
       <div className="flex w-full flex-col" data-thread-panel-run-context>
         {showMachineRow ? (
-          <RunContextSelector
-            {...runContextProps}
-            mode="machine"
-            badgeWorkspaceMode={badgeWorkspaceMode && showGitControls}
-          />
+          <div className="flex min-w-0 items-center" data-row-actions={trailing ? true : undefined}>
+            <div className="flex min-w-0 flex-1">
+              <RunContextSelector
+                {...runContextProps}
+                mode="machine"
+                badgeWorkspaceMode={badgeWorkspaceMode && showGitControls}
+              />
+            </div>
+            {panelSection === "machine" ? trailing : null}
+          </div>
         ) : null}
         {showWorkspaceRow ? <RunContextSelector {...runContextProps} mode="workspace" /> : null}
         {showBranchRow ? (
           <BranchToolbarBranchSelector
             displayMode="panel"
+            panelActions={trailing}
             forceNewWorktree={forceNewWorktree}
             className="w-full"
             environmentId={environmentId}
@@ -923,43 +923,17 @@ export const BranchToolbar = memo(function BranchToolbar({
   }
 
   const machineInSlot = machineSlot !== null && activeEnvironmentOption !== null;
-  const machines = availableEnvironments?.filter((option) => option.machine !== "sandbox") ?? [];
-  const machineTargets = addTargets.filter((target) => target.machine !== "sandbox");
-  const inSandbox = activeEnvironmentOption?.machine === "sandbox";
-  const homeMachine = machines.find((option) => option.isPrimary) ?? machines[0];
-  const separatesSandbox = homeMachine !== undefined;
   const environmentSelector =
     availableEnvironments && (machineInSlot || showEnvironmentIndicator) ? (
-      <div className="flex min-w-0 items-center gap-1">
-        <BranchToolbarEnvironmentSelector
-          autoEnvironmentLabel={autoEnvironmentLabel}
-          onAutoEnvironment={onAutoEnvironment}
-          envLocked={machineLocked}
-          environmentId={inSandbox && homeMachine ? homeMachine.environmentId : environmentId}
-          availableEnvironments={separatesSandbox ? machines : availableEnvironments}
-          {...(showEnvironmentPicker ? { onEnvironmentChange } : {})}
-          {...(machineTargets.length > 0 ? { onAddToMachine } : {})}
-        />
-        {separatesSandbox && (inSandbox || !machineLocked) ? (
-          <BranchToolbarSandboxSelector
-            environmentId={environmentId}
-            locked={machineLocked}
-            options={sandboxOptions}
-            onTurnOff={() => onEnvironmentChange?.(homeMachine.environmentId)}
-            onSelect={(option) => {
-              if (option.state === "ready") onEnvironmentChange?.(option.environmentId);
-              else if (option.state === "needs-copy") {
-                openSendProjectToSandbox({
-                  projectRef: activeProjectRef,
-                  sandboxId: option.environmentId,
-                  sandboxLabel: option.label,
-                });
-              } else onAddToMachine(option.environmentId);
-            }}
-            onCreate={() => void navigate({ to: "/settings/connections", hash: "sandbox" })}
-          />
-        ) : null}
-      </div>
+      <BranchToolbarEnvironmentSelector
+        autoEnvironmentLabel={autoEnvironmentLabel}
+        onAutoEnvironment={onAutoEnvironment}
+        envLocked={machineLocked}
+        environmentId={environmentId}
+        availableEnvironments={availableEnvironments}
+        {...(showEnvironmentPicker ? { onEnvironmentChange } : {})}
+        {...(addTargets.length > 0 ? { onAddToMachine: () => onAddToMachine(null) } : {})}
+      />
     ) : null;
   const showMachineInStrip = environmentSelector !== null && !machineInSlot;
   const machinePortal =

@@ -1,5 +1,5 @@
 import { T, useGT, useMessages, select } from "gt-react";
-import { BookmarkIcon, CheckIcon, ChevronDownIcon, PlusIcon } from "lucide-react";
+import { BookmarkIcon, CheckIcon, PlusIcon } from "lucide-react";
 import { useId, useState } from "react";
 import type * as Schema from "effect/Schema";
 import {
@@ -149,7 +149,10 @@ export function SavedViewsMenu<Preferences extends Stored, Stored, Encoded>({
       <Menu>
         <SharedTooltipTrigger
           render={
-            <MenuTrigger render={<Button variant="outline" />} aria-label={savedViewsLabel} />
+            <MenuTrigger
+              render={<Button variant="ghost-muted" size={selectedView ? "sm" : "icon-sm"} />}
+              aria-label={savedViewsLabel}
+            />
           }
           label={
             selectedView ? (
@@ -160,14 +163,12 @@ export function SavedViewsMenu<Preferences extends Stored, Stored, Encoded>({
           }
         >
           <BookmarkIcon aria-hidden className="size-4" />
-          <span
-            className="max-w-40 truncate"
-            dir={selectedView ? textDirection(selectedView.name) : undefined}
-          >
-            {selectedView?.name ?? gt({ context: "saved filter views menu" })`Views`}
-          </span>
+          {selectedView ? (
+            <span className="max-w-40 truncate" dir={textDirection(selectedView.name)}>
+              {selectedView.name}
+            </span>
+          ) : null}
           {modified ? <span aria-label={gt`Modified view`}>*</span> : null}
-          <ChevronDownIcon aria-hidden className="size-3 shrink-0" />
         </SharedTooltipTrigger>
         <MenuPopup align="start">
           {views.map((view) => (

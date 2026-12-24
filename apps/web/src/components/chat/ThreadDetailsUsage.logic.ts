@@ -1,8 +1,12 @@
 import {
   EnvironmentId,
+  ORCHESTRATION_V2_HANDOFF_BLOCKING_RUN_STATUSES,
+  type OrchestrationV2Run,
+  type OrchestrationV2Subagent,
   type ProviderInstanceId,
   type ServerProvider,
   type ServerProviderUsageLimits,
+  type ServerProviderUsageWindow,
   type UsageLimitSourceSnapshots,
 } from "@t3tools/contracts";
 import {
@@ -12,7 +16,11 @@ import {
   displayLimitWindows,
   hubRoutes,
   instanceHubs,
+  paceOf,
+  paceRemainingPercent,
+  remainingPercent,
   sortUsageWindows,
+  usageLimitDisplayPercent,
   type LimitPoolWindow,
 } from "@t3tools/shared/usageLimits";
 import { limitsNotice } from "@t3tools/shared/usageLimitsCopy";
@@ -124,4 +132,161 @@ export function poolSources(window: Pick<LimitPoolWindow, "members">) {
   );
   const signedIn = window.members.some(({ account }) => account.environments.length > 0);
   return { hubs: [...new Set(hubs)], signedIn };
+}
+
+export type UsageTone = "error" | "warning" | null;
+
+export function limitTone(left: number, ahead: boolean): UsageTone {
+  if (left <= 10) return "error";
+  if (left <= 20 || ahead) return "warning";
+  return null;
+}
+
+export function limitReading(
+  window: ServerProviderUsageWindow | LimitPoolWindow,
+  now: number,
+  showUsed: boolean,
+) {
+  const pool = "members" in window ? window : null;
+  const weeklyMembers =
+    pool?.kind === "weekly" && pool.columns.length > 1
+      ? pool.columns.filter((column) => column.window !== null)
+      : null;
+  let left = pool ? pool.remainingPercent : remainingPercent(window);
+  if (weeklyMembers) {
+    // The Usage page weights some plans by capacity. Here each reporting account counts once.
+    const used = weeklyMembers.reduce((sum, member) => sum + member.window.usedPercent, 0);
+    left = Math.round(100 - used / weeklyMembers.length);
+  }
+  const displayed = usageLimitDisplayPercent(left, showUsed);
+  const pace = pool ? pool.pace : paceOf(window, now);
+  const timeLeft = pool ? pool.paceRemainingPercent : paceRemainingPercent(window, now);
+  const next = pool && nextPoolReset(pool, now);
+  // A pooled limit can be ahead on average but refill before it runs out.
+  const untilReset = pool ? next && paceRemainingPercent(next.member.window, now) : timeLeft;
+  const ahead =
+    pace === "ahead" && left > 0 && untilReset !== null && left < untilReset && untilReset < 100;
+  const tone = limitTone(left, ahead);
+  return { window, pool, weeklyMembers, left, displayed, pace, timeLeft, next, ahead, tone };
+}
+
+export type LimitReading = ReturnType<typeof limitReading>;
+
+/** When the reading next gives usage back: a pool's next refill, else the window's own reset. */
+export function limitResetsAt(reading: LimitReading): string | undefined {
+  const { window } = reading;
+  return "members" in window ? reading.next?.member.window.resetsAt : window.resetsAt;
+}
+
+/** A window scoped to some models, such as Claude's Fable allowance, binds only those models. */
+function limitAppliesTo(window: ServerProviderUsageWindow | LimitPoolWindow, model: string) {
+  const own = "members" in window ? window.members[0]?.window : window;
+  return (
+    (own?.modelIds === undefined || own.modelIds.includes(model)) &&
+    (own?.providerIds === undefined || own.providerIds.includes(model.split("/")[0] ?? ""))
+  );
+}
+
+export interface ThreadUsageSelection {
+  readonly instanceId: ProviderInstanceId;
+  readonly model: string | null;
+  readonly active: boolean;
+}
+
+export function threadUsageSelections(
+  current: { readonly instanceId: ProviderInstanceId | null; readonly model: string | null },
+  runs: readonly Pick<OrchestrationV2Run, "modelSelection" | "status">[],
+  subagents: readonly Pick<
+    OrchestrationV2Subagent,
+    "providerInstanceId" | "modelSelection" | "model" | "status"
+  >[],
+): ThreadUsageSelection[] {
+  const working = new Set<string>(ORCHESTRATION_V2_HANDOFF_BLOCKING_RUN_STATUSES);
+  const selections = new Map<string, ThreadUsageSelection>();
+  const add = (instanceId: ProviderInstanceId, model: string | null, active: boolean) => {
+    const key = JSON.stringify([instanceId, model]);
+    if (active || !selections.has(key)) selections.set(key, { instanceId, model, active });
+  };
+  if (current.instanceId !== null) add(current.instanceId, current.model, true);
+  for (const { modelSelection, status } of runs) {
+    add(modelSelection.instanceId, modelSelection.model, working.has(status));
+  }
+  for (const { providerInstanceId, modelSelection, model, status } of subagents) {
+    add(
+      modelSelection?.instanceId ?? providerInstanceId,
+      modelSelection?.model ?? model,
+      working.has(status),
+    );
+  }
+  return [...selections.values()];
+}
+
+function readableWindows(
+  instanceId: ProviderInstanceId,
+  model: string | null,
+  providers: readonly ServerProvider[],
+  sources: UsageLimitSourceSnapshots,
+  now: number,
+) {
+  const resolved = resolveThreadDetailsLimits(instanceId, model, providers, sources, now);
+  const windows =
+    resolved?.kind === "pool"
+      ? resolved.windows
+      : resolved && limitsNotice(resolved.limits) === null
+        ? resolved.limits.windows
+        : [];
+  return [
+    ...windows.map((window) => ({
+      key: `${window.kind}:${window.id}`,
+      accountLabel: undefined,
+      window,
+    })),
+    ...resolveThreadHttpQuotas(instanceId, sources),
+  ];
+}
+
+export function readThreadUsage(
+  selections: readonly ThreadUsageSelection[],
+  providers: readonly ServerProvider[],
+  sources: UsageLimitSourceSnapshots,
+  now: number,
+  showUsed: boolean,
+) {
+  const rows = new Map<
+    string,
+    {
+      key: string;
+      instanceId: ProviderInstanceId;
+      accountLabel: string | undefined;
+      reading: LimitReading;
+    }
+  >();
+  let tightest: { instanceId: ProviderInstanceId; reading: LimitReading } | null = null;
+  for (const { instanceId, model, active } of selections) {
+    for (const row of readableWindows(instanceId, model, providers, sources, now)) {
+      const key = JSON.stringify([instanceId, row.key]);
+      const reading = limitReading(row.window, now, showUsed);
+      if (!rows.has(key)) {
+        rows.set(key, { key, instanceId, accountLabel: row.accountLabel, reading });
+      }
+      if (!active || (model !== null && !limitAppliesTo(row.window, model))) continue;
+      if (tightest === null || reading.left < tightest.reading.left) {
+        tightest = { instanceId, reading };
+      }
+    }
+  }
+  return { rows: [...rows.values()], tightest };
+}
+
+/** The lowest reading among the limits the thread details panel shows for this instance. */
+export function tightestLimit(
+  providerInstanceId: ProviderInstanceId,
+  model: string | null,
+  providers: readonly ServerProvider[],
+  sources: UsageLimitSourceSnapshots,
+  now: number,
+  showUsed: boolean,
+): LimitReading | null {
+  const selection = { instanceId: providerInstanceId, model, active: true };
+  return readThreadUsage([selection], providers, sources, now, showUsed).tightest?.reading ?? null;
 }

@@ -261,6 +261,11 @@ export interface MessagesTimelineHistoryControls {
 
 interface MessagesTimelineProps {
   pendingApprovals?: ReadonlyArray<PendingApproval>;
+  /** The approval and the request the activity pill shows, so the timeline leaves them out. */
+  composerApprovalId?: string | undefined;
+  composerRequestId?: string | undefined;
+  /** The activity pill says the thread is working, so the timeline does not repeat it. */
+  composerStatus?: boolean;
   heldApprovalRequestIds?: ReadonlySet<string> | undefined;
   respondingRequestIds?: TimelineRowSharedState["respondingRequestIds"];
   canOperateThread?: boolean;
@@ -399,6 +404,9 @@ export function MessagesTimeline(props: MessagesTimelineProps) {
 
 const ConversationTimeline = memo(function ConversationTimeline({
   pendingApprovals = EMPTY_PENDING_APPROVALS,
+  composerApprovalId,
+  composerRequestId,
+  composerStatus = false,
   heldApprovalRequestIds,
   respondingRequestIds = EMPTY_RESPONDING_REQUEST_IDS,
   canOperateThread = false,
@@ -755,12 +763,19 @@ const ConversationTimeline = memo(function ConversationTimeline({
       : paintedExpandedAttemptIds;
 
   const isVisiblePendingApproval = (approval: PendingApproval) =>
-    !heldApprovalRequestIds?.has(approval.requestId);
+    approval.requestId !== composerApprovalId && !heldApprovalRequestIds?.has(approval.requestId);
   const pendingApprovalRequestIds = new Set(
     pendingApprovals.filter(isVisiblePendingApproval).map((approval) => approval.requestId),
   );
   const rawRows = useIncrementalTimelineRows(`${listIdentityKey}\0${workspaceRoot ?? ""}`, {
-    timelineEntries,
+    timelineEntries:
+      composerApprovalId || composerRequestId
+        ? timelineEntries.filter((entry) => {
+            if (entry.kind === "event") return entry.projectedItem.item.id !== composerRequestId;
+            const item = entry.kind === "work" ? entry.entry.projectedItem?.item : null;
+            return item?.type !== "approval_request" || item.requestId !== composerApprovalId;
+          })
+        : timelineEntries,
     pendingApprovalRequestIds,
     latestRun,
     runningRunId,
@@ -769,6 +784,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
     expandedAttemptIds: visibleExpandedAttemptIds,
     expandedWorkGroupIds: paintedExpandedWorkGroupIds,
     isWorking,
+    composerStatus: composerStatus && !isPreparingWorktree && worktreeSetup?.phase !== "running",
     runlessWorkActive,
     activeTurnStartedAt,
     turnDiffSummaries,

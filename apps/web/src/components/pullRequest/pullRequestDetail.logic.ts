@@ -382,7 +382,7 @@ export function resolveThreadPanelPullRequestAction(
   return canPerformPullRequestAction(detail, "merge") ? "merge" : null;
 }
 
-export function orderPullRequestComments<T extends { readonly createdAt: string }>(
+export function orderPullRequestComments<T>(
   comments: ReadonlyArray<T>,
   order: "newest" | "oldest",
 ): ReadonlyArray<T> {
@@ -542,6 +542,61 @@ export function groupPullRequestTimelineConversations(
     }
   }
   return rows;
+}
+
+export type PullRequestActivityEntry =
+  | {
+      readonly kind: "conversation";
+      readonly at: string;
+      readonly item: PullRequestConversationItem;
+    }
+  | {
+      readonly kind: "event";
+      readonly at: string;
+      readonly event: PullRequestTimelineEvent;
+      /** Commits in a row by one author share an entry. */
+      readonly count: number;
+    };
+
+/** Conversations with what else happened between them, oldest first; `timeline` is newest first. */
+export function pullRequestActivityEntries(
+  conversations: ReadonlyArray<PullRequestConversationItem>,
+  timeline: ReadonlyArray<PullRequestTimelineEvent>,
+  { openedAt, olderHidden }: { readonly openedAt: string; readonly olderHidden: boolean },
+): ReadonlyArray<PullRequestActivityEntry> {
+  const firstShown = olderHidden && conversations[0] ? instant(conversations[0].createdAt) : null;
+  const events = timeline.toReversed().filter(
+    (event) =>
+      event.kind !== "comment" &&
+      event.kind !== "review" &&
+      // Commits the pull request was opened with are part of its opening.
+      (event.kind !== "commit" || instant(event.at) > instant(openedAt)) &&
+      (firstShown === null || instant(event.at) >= firstShown),
+  );
+  const ordered: PullRequestActivityEntry[] = [
+    ...events.map((event) => ({ kind: "event" as const, at: event.at, event, count: 1 })),
+    ...conversations.map((item) => ({
+      kind: "conversation" as const,
+      at: item.createdAt,
+      item,
+    })),
+  ].toSorted((left, right) => instant(left.at) - instant(right.at));
+  const entries: PullRequestActivityEntry[] = [];
+  for (const entry of ordered) {
+    const previous = entries.at(-1);
+    if (
+      entry.kind === "event" &&
+      previous?.kind === "event" &&
+      entry.event.kind === "commit" &&
+      previous.event.kind === "commit" &&
+      entry.event.actor?.login === previous.event.actor?.login
+    ) {
+      entries[entries.length - 1] = { ...entry, count: previous.count + 1 };
+    } else {
+      entries.push(entry);
+    }
+  }
+  return entries;
 }
 
 /** Drops surrounding blank lines but keeps leading spaces: four of them open an indented code block on the host. */

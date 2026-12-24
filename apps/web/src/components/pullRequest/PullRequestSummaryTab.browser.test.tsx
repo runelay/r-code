@@ -4,6 +4,7 @@ import {
   type ClientSettings,
 } from "@t3tools/contracts";
 import { EnvironmentId, ProjectId, type PullRequestDetailView } from "@t3tools/contracts";
+import type { ComponentProps } from "react";
 import { expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
@@ -115,7 +116,12 @@ const detail: PullRequestDetailView = {
 
 // The comment filter persists to localStorage, so tests that touch it start and end empty.
 
-const tab = (value = detail, revealUrl?: string, activityPending = false) => (
+const tab = (
+  value = detail,
+  revealUrl?: string,
+  activityPending = false,
+  props: Partial<ComponentProps<typeof PullRequestSummaryTab>> = {},
+) => (
   <PullRequestSummaryTab
     scrollerRef={() => {}}
     revealUrl={revealUrl}
@@ -127,6 +133,7 @@ const tab = (value = detail, revealUrl?: string, activityPending = false) => (
     activityPending={activityPending}
     activityError={null}
     onRefresh={() => {}}
+    {...props}
   />
 );
 
@@ -196,10 +203,113 @@ it("ticks a description checkbox placed after an attachment and edits from the t
 it("shows placeholders, not zero reviewers and comments, until activity loads", async () => {
   setup();
   await using screen = await renderUi(tab(detail, undefined, true));
-  expect(screen.container.innerText).toContain("Comments (…)");
+  expect(screen.container.innerText).toContain("Activity");
+  expect(screen.container.innerText).not.toContain("opened this pull request");
   expect(screen.container.innerText).not.toContain("None");
 
   await screen.rerender(tab(detail));
-  expect(screen.container.innerText).toContain("Comments (0)");
+  expect(screen.container.innerText).toContain("author opened this pull request");
   expect(screen.container.innerText).toContain("None");
+});
+
+it("keeps the side panel in view while the conversation scrolls", async () => {
+  setup();
+  const { container } = await renderUi(
+    <div style={{ width: 900, height: 400 }}>
+      {tab({ ...detail, body: "A long paragraph.\n\n".repeat(60) })}
+    </div>,
+  );
+  const scroller = container.querySelector<HTMLElement>("[data-pull-request-summary-scroll]")!;
+  const status = [...scroller.querySelectorAll("span")].find(
+    (node) => node.innerText === "Status",
+  )!;
+  const top = status.getBoundingClientRect().top;
+  scroller.scrollTop = 600;
+  await vi.waitFor(() => expect(scroller.scrollTop).toBe(600));
+  expect(status.getBoundingClientRect().top).toBe(top);
+});
+
+it("lists failing checks in the side panel, or in their own section without room for it", async () => {
+  setup();
+  const url = "https://github.com/owner/repo/actions/runs/1";
+  const value: PullRequestDetailView = {
+    ...detail,
+    checks: [
+      ...detail.checks,
+      { name: "Browser tests", status: "failure", description: null, url },
+    ],
+  };
+  const { container, rerender } = await renderUi(
+    <div style={{ width: 900, height: 400 }}>{tab(value)}</div>,
+  );
+  const section = container.querySelector<HTMLElement>('section[aria-label="Checks"]')!;
+  const failing = [...container.querySelectorAll("button")].find(
+    (button) => button.textContent === "Browser tests",
+  )!;
+  expect(section.checkVisibility()).toBe(false);
+  expect(failing.checkVisibility()).toBe(true);
+  await userEvent.click(failing);
+  expect(state.openLink).toHaveBeenCalledWith(url);
+
+  await rerender(<div style={{ width: 500, height: 400 }}>{tab(value)}</div>);
+  expect(section.checkVisibility()).toBe(true);
+  expect(failing.checkVisibility()).toBe(false);
+});
+
+it("posts from a comment box that stays at the bottom, then scrolls to the new comment", async () => {
+  setup();
+  // Its own URL: the tab remembers where each pull request was scrolled to.
+  const value = {
+    ...detail,
+    url: "https://github.com/owner/repo/pull/2",
+    body: "A long paragraph.\n\n".repeat(60),
+  };
+  const onRefresh = vi.fn();
+  const panel = (shown: PullRequestDetailView) => (
+    <div style={{ width: 900, height: 400 }}>
+      {tab(shown, undefined, false, {
+        onRefresh,
+        onCommentAction: async () => ({ commentPosted: false }),
+      })}
+    </div>
+  );
+  await using screen = await renderUi(panel(value));
+  const scroller = screen.container.querySelector<HTMLElement>(
+    "[data-pull-request-summary-scroll]",
+  )!;
+  const box = screen.getByPlaceholder("Leave a comment");
+  const gap = () =>
+    scroller.getBoundingClientRect().bottom - box.element().getBoundingClientRect().bottom;
+  expect(gap()).toBeGreaterThan(0);
+  expect(gap()).toBeLessThan(60);
+
+  await userEvent.type(box, "Looks good");
+  await screen.getByRole("button", { name: "Comment", exact: true }).click();
+  expect(state.update).toHaveBeenCalledWith({
+    environmentId: "environment",
+    input: expect.objectContaining({ number: 1, body: "Looks good" }),
+  });
+  await vi.waitFor(() => expect(onRefresh).toHaveBeenCalledTimes(1));
+  await expect.element(box).toHaveValue("");
+  expect(scroller.scrollTop).toBe(0);
+
+  await screen.rerender(
+    panel({
+      ...value,
+      commentCount: 1,
+      comments: [
+        {
+          id: "posted",
+          kind: "issue-comment",
+          author: value.author,
+          body: "Looks good",
+          createdAt: "2026-09-02T00:00:00Z",
+          url: null,
+          path: null,
+          reviewState: null,
+        },
+      ],
+    }),
+  );
+  await expect.element(screen.getByText("Looks good")).toBeInViewport();
 });

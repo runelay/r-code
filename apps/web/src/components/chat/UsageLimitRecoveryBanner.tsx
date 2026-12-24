@@ -14,14 +14,13 @@ import {
   CHATGPT_WORKSPACE_USAGE_LIMIT_CODE,
 } from "@t3tools/shared/usageLimits";
 import { GaugeIcon } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useDeadlinePassed } from "../../hooks/useDeadline";
 import { OpenAI } from "../Icons";
 import { ChatGptUsageButton } from "../settings/ChatGptUsageButton";
-import { Button, InlineButton } from "../ui/button";
+import { Button } from "../ui/button";
 import { formatUpcomingTimestamp } from "../../timestampFormat";
 import { toastManager } from "../ui/toast";
-import type { ComposerBannerStackItem } from "./ComposerBannerStack";
 import { copyAdminRequest } from "./ThreadErrorBanner";
 
 type RecoveryProps = {
@@ -73,23 +72,38 @@ function limitRecoveryScheduleState(
   return { canSchedule, resumes, displayAt };
 }
 
-export function useUsageLimitRecoveryBannerItem(
+/**
+ * A run stopped by a usage limit, as a state of the composer's activity pill: what stopped it,
+ * when it resets, and what can be done about it.
+ */
+export interface ComposerLimitNotice {
+  readonly id: string;
+  readonly icon: ReactNode;
+  readonly title: string;
+  readonly description: string;
+  /** The pill's own actions: resume at reset (main) and snooze until reset (quiet). */
+  readonly actions: ReactNode;
+  /** Further actions, shown when the pill opens. */
+  readonly more: ReactNode;
+}
+
+export function useUsageLimitRecoveryNotice(
   props: RecoveryProps | null,
   providedResolve?: MessageResolver,
-): ComposerBannerStackItem | null {
+): ComposerLimitNotice | null {
   const currentMessages = useMessages();
   const resolve = providedResolve ?? currentMessages;
   const displayAt = props === null ? null : limitRecoveryScheduleState(props).displayAt;
   const resetPassed = useDeadlinePassed(props === null ? null : parseEpochMs(props.resetAt));
   const displayPassed = useDeadlinePassed(parseEpochMs(displayAt));
   if (props === null) return null;
-  return usageLimitRecoveryBannerItem({ ...props, resetPassed, displayPassed }, resolve);
+  return usageLimitRecoveryNotice({ ...props, resetPassed, displayPassed }, resolve);
 }
 
-function usageLimitRecoveryBannerItem(
+function usageLimitRecoveryNotice(
   props: RecoveryProps,
   resolve: MessageResolver = mSource,
-): ComposerBannerStackItem {
+): ComposerLimitNotice {
   const { runId, errorCode, resetAt, timestampFormat } = props;
   const { canSchedule, resumes, displayAt } = limitRecoveryScheduleState(props);
   const resetAtMs = parseEpochMs(resetAt);
@@ -119,19 +133,24 @@ function usageLimitRecoveryBannerItem(
   if (!chatGptLimit) {
     return {
       id: `usage-limit-recovery:${runId}`,
-      variant: "warning",
-      group: "environment",
       icon: <GaugeIcon />,
       title: resolve(msg("Usage limit reached")),
       description: resetDescription,
       actions: recoveryActions,
+      more: null,
     };
   }
-  // OpenAI's partner guidelines specify this ChatGPT notice and its actions.
+  // OpenAI's partner guidelines specify this ChatGPT notice and its actions. Without a reset to
+  // act on, the ChatGPT action takes the pill's place for actions so it stays in view.
+  const chatGptAction = workspaceLimit ? (
+    <Button size="xs" variant="ghost" onClick={copyAdminRequest}>
+      <T>Copy request for admin</T>
+    </Button>
+  ) : (
+    <ChatGptUsageButton size="xs" variant="ghost" />
+  );
   return {
     id: `usage-limit-recovery:${runId}`,
-    variant: "warning",
-    group: "environment",
     icon: <OpenAI aria-hidden="true" />,
     title: resolve(msg("ChatGPT usage limit reached")),
     description: workspaceLimit
@@ -139,21 +158,15 @@ function usageLimitRecoveryBannerItem(
           msg("You've reached your workspace's limit for using your ChatGPT plan in other apps."),
         )
       : resetDescription,
-    actions: (
+    actions: recoveryActions ?? chatGptAction,
+    more: recoveryActions ? (
       <>
         {workspaceLimit && props.isRetry && resumes ? (
           <span className="text-muted-foreground">{resetDescription}</span>
         ) : null}
-        {recoveryActions}
-        {workspaceLimit ? (
-          <Button size="xs" variant="ghost" onClick={copyAdminRequest}>
-            <T>Copy request for admin</T>
-          </Button>
-        ) : (
-          <ChatGptUsageButton size="xs" variant="ghost" />
-        )}
+        {chatGptAction}
       </>
-    ),
+    ) : null,
   };
 }
 
@@ -201,10 +214,16 @@ function RecoveryActions({ runId, resetAt, recovery, snoozedUntil, onChange }: R
     }
     setPendingAction(null);
   }
-  // Inline errors would widen the actions column and crush the title.
+  // Errors go to toasts: inline text would widen the pill and crush its label. Resuming is the
+  // main action, since it is the way the stopped work continues; snoozing only sets it aside.
   return (
-    <span className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1">
-      <InlineButton touchTarget="padded" disabled={pending} onClick={() => void toggle("resume")}>
+    <>
+      <button
+        type="button"
+        data-activity="submit"
+        disabled={pending}
+        onClick={() => void toggle("resume")}
+      >
         {pendingAction === "resume"
           ? gt`Saving...`
           : scheduled
@@ -212,9 +231,10 @@ function RecoveryActions({ runId, resetAt, recovery, snoozedUntil, onChange }: R
             : resetPassed
               ? gt`Resume now`
               : gt`Resume at reset`}
-      </InlineButton>
-      <InlineButton
-        touchTarget="padded"
+      </button>
+      <button
+        type="button"
+        data-activity="decline"
         disabled={pending || (!snoozed && resetPassed)}
         onClick={() => void toggle("snooze")}
       >
@@ -223,7 +243,7 @@ function RecoveryActions({ runId, resetAt, recovery, snoozedUntil, onChange }: R
           : snoozed
             ? gt`Wake now`
             : gt`Snooze until reset`}
-      </InlineButton>
-    </span>
+      </button>
+    </>
   );
 }

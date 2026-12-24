@@ -4,6 +4,7 @@ import { Spinner } from "~/components/ui/spinner";
 import {
   AlertTriangleIcon,
   CheckIcon,
+  ChevronRightIcon,
   ArrowUpCircleIcon,
   CopyIcon,
   DownloadIcon,
@@ -383,7 +384,7 @@ function ProviderEnvironmentFieldRow(props: {
       description={props.field.description}
       managed={props.managedReason}
       control={
-        <div className="flex w-full min-w-0 items-center gap-2 @min-[32rem]/settings-row:w-56">
+        <div className="flex w-full min-w-0 items-center gap-2 @min-[32rem]/settings-row:w-45">
           {props.field.sensitive === false ? (
             <DraftInput
               id={inputId}
@@ -770,6 +771,8 @@ interface ProviderInstanceCardProps {
   readonly liveProvider: ServerProvider | undefined;
   readonly mode: "list" | "editor";
   readonly selected?: boolean | undefined;
+  /** In list mode, the row opens the provider as its own step instead of selecting it. */
+  readonly opensStep?: boolean | undefined;
   readonly onSelect?: (() => void) | undefined;
   readonly readOnly?: boolean | undefined;
   readonly canWriteSettings?: boolean;
@@ -844,6 +847,7 @@ export function ProviderInstanceCard({
   liveProvider,
   mode,
   selected = false,
+  opensStep = false,
   onSelect,
   readOnly = false,
   canWriteSettings = true,
@@ -1165,7 +1169,7 @@ export function ProviderInstanceCard({
       <PopoverPopup side="bottom" align="end" width="md" aria-label={versionAdvisory.title}>
         <div className="grid min-w-0 gap-3">
           <div className="grid gap-0.5">
-            <p className="text-sm font-semibold leading-tight text-foreground">
+            <p className="text-sm font-medium leading-tight text-foreground">
               {versionAdvisory.title}
             </p>
             <p
@@ -1196,7 +1200,7 @@ export function ProviderInstanceCard({
             </div>
           ) : null}
           {updateCommand ? (
-            <div className="flex min-w-0 items-center gap-1 rounded-md border border-border/70 bg-muted/40 py-0.5 pr-0.5 pl-2">
+            <div className="flex min-w-0 items-center gap-1 rounded-md border border-(--calm-page-line) bg-muted/40 py-0.5 pr-0.5 pl-2">
               <code className="min-w-0 flex-1 truncate font-mono text-2xs text-foreground">
                 {updateCommand}
               </code>
@@ -1247,8 +1251,12 @@ export function ProviderInstanceCard({
             type="button"
             className="pointer-events-auto absolute inset-0 cursor-pointer rounded-md outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
             onClick={onSelect}
-            aria-label={gt`Select ${{ provider: displayName }}`}
-            aria-pressed={selected}
+            aria-label={
+              opensStep
+                ? gt`Open ${{ provider: displayName }}`
+                : gt`Select ${{ provider: displayName }}`
+            }
+            aria-pressed={opensStep ? undefined : selected}
           />
           {titleIconNode}
           <span className="min-w-0 flex-1">
@@ -1314,6 +1322,12 @@ export function ProviderInstanceCard({
               aria-label={gt`Enable ${{ provider: displayName }}`}
             />
           </ManagedControl>
+          {opensStep ? (
+            <ChevronRightIcon
+              aria-hidden
+              className="pointer-events-none! size-3.5 shrink-0 text-muted-foreground"
+            />
+          ) : null}
         </span>
       </div>
     );
@@ -1437,7 +1451,12 @@ export function ProviderInstanceCard({
 
   return (
     <>
-      <SettingsSection title={displayName} icon={titleIconNode} headerAction={editorHeaderAction}>
+      <SettingsSection
+        pageTitle
+        title={displayName}
+        icon={titleIconNode}
+        headerAction={editorHeaderAction}
+      >
         <SettingsRow title={gt`Status`} status={statusContent} />
         <SettingsRow
           title={gt`Display name`}
@@ -1461,7 +1480,7 @@ export function ProviderInstanceCard({
                 aria-label={gt`Display name`}
                 dir="auto"
                 size="sm"
-                className="min-w-0 flex-1 @min-[32rem]/settings-row:w-56"
+                className="min-w-0 flex-1 @min-[32rem]/settings-row:w-45"
                 value={instance.displayName ?? ""}
                 onCommit={updateDisplayName}
                 placeholder={driverOption?.label ?? gt`Instance label`}

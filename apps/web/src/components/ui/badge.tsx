@@ -32,7 +32,7 @@ const badgeVariants = cva(
         success: "bg-success/8 text-success-foreground dark:bg-success/16",
         warning: "bg-warning/8 text-warning-foreground dark:bg-warning/16",
         label:
-          "bg-[color-mix(in_srgb,var(--label)_8%,transparent)] text-[color-mix(in_srgb,var(--label)_30%,var(--color-foreground))] dark:bg-[color-mix(in_srgb,var(--label)_12%,transparent)] dark:text-[color-mix(in_srgb,var(--label)_45%,var(--color-foreground))]",
+          "gap-1.5 border-0 px-0 pr-2 font-normal text-muted-foreground before:size-1.5 before:shrink-0 before:rounded-full before:bg-[var(--label,var(--color-muted-foreground))]",
       },
     },
   },

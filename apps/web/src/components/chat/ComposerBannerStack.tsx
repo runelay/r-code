@@ -24,6 +24,21 @@ export interface ComposerBannerStackItem {
   readonly actions?: ReactNode;
   readonly dismissLabel?: string;
   readonly onDismiss?: () => void;
+  /** Something happening right now, such as a held send. */
+  readonly live?: boolean;
+  /** A control in place of the icon on the activity pill. */
+  readonly leading?: ReactNode;
+  /** Names the notice as a group of controls, such as a server update. */
+  readonly toolbarLabel?: string;
+  /** Spoken politely when the notice appears, for a notice that was a toast. */
+  readonly announcement?: string;
+  /**
+   * A fact that needs nothing from you, such as a large paste. On the activity pill it rides
+   * along as a quiet suffix instead of taking the pill from what it shows.
+   */
+  readonly passive?: boolean;
+  /** Where the activity pill ranks this notice; see `composerPillFace`. Unset is "other". */
+  readonly pillSlot?: "update" | "held-send";
 }
 
 const GROUPS = ["environment", "attention"] as const;

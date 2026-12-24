@@ -61,7 +61,7 @@ export function ProviderSetupSection(props: ProviderSetupSectionProps) {
   return (
     <section
       aria-label={gt`${{ name }} setup`}
-      className="@container/setup divide-y divide-border/50 text-xs [&_[data-slot=settings-row]]:rounded-none"
+      className="@container/setup divide-y divide-(--calm-page-line) text-xs [&_[data-slot=settings-row]]:rounded-none"
     >
       <SettingsRow
         className="@max-lg/setup:[&>div:first-child]:flex @max-lg/setup:[&>div:first-child]:items-stretch @max-lg/setup:[&>div:first-child]:gap-3"
@@ -222,7 +222,7 @@ function ProviderSetupActions({
   }
 
   return (
-    <div className="divide-y divide-border/50">
+    <div className="divide-y divide-(--calm-page-line)">
       {/* Keep the live region first so sibling divider rules do not add a divider after the last visible
        * row. */}
       <p className="sr-only" role="status">
@@ -249,7 +249,7 @@ function ProviderSetupActions({
           </div>
         }
         control={
-          <div className="flex w-full min-w-0 flex-col gap-2 @min-[32rem]/settings-row:w-56 @min-[32rem]/settings-row:text-right">
+          <div className="flex w-full min-w-0 flex-col gap-2 @min-[32rem]/settings-row:w-45 @min-[32rem]/settings-row:text-right">
             <p role="status" className="min-h-4 text-muted-foreground tabular-nums">
               {installationStatusMessage}
             </p>

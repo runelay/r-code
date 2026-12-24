@@ -46,7 +46,11 @@ function withViewerRequested<T extends { readonly reviewRequestLogins: ReadonlyA
   const viewer = input.viewer.toLowerCase();
   return input.involvement === "reviewing" &&
     !item.reviewRequestLogins.some((login) => login.toLowerCase() === viewer)
-    ? { ...item, reviewRequestLogins: [...item.reviewRequestLogins, input.viewer] }
+    ? {
+        ...item,
+        reviewRequestLogins: [...item.reviewRequestLogins, input.viewer],
+        viewerTeamReviewRequested: true,
+      }
     : item;
 }
 
@@ -443,6 +447,7 @@ export const make = Effect.gen(function* () {
     unavailableRequirement: UNAVAILABLE_REQUIREMENT,
     readsPublicHostWithoutCheckout: true,
     batchesReads: true,
+    filtersReviewed: true,
     mergeMessageRewrite: removeAgentCredits,
     // Repositories read with one credential share a viewer and batched reads.
     credentialScope: ({ host, repository }) => policy.credentialScope(host, repository),

@@ -32,8 +32,6 @@ export * from "./settings.ts";
 export * from "./managedPolicy.ts";
 export * from "./agentTools.ts";
 export * from "./runelay.ts";
-export * from "./sandboxLending.ts";
-export * from "./sandboxProject.ts";
 export * from "./git.ts";
 export * from "./vcs.ts";
 export * from "./sourceControl.ts";

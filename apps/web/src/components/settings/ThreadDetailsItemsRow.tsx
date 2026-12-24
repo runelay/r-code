@@ -42,7 +42,7 @@ export function ThreadDetailsItemsRow() {
               <Button
                 variant="outline"
                 size="sm"
-                className="w-full justify-between sm:w-40"
+                className="w-full justify-between sm:w-45"
                 aria-label={gt`Thread details: ${{ enabled }} of ${{ total: THREAD_DETAILS_ITEMS.length }} on`}
               />
             }

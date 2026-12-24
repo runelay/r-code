@@ -25,6 +25,7 @@ import {
   RotateCcwIcon,
   ScrollTextIcon,
   Trash2Icon,
+  TerminalIcon,
 } from "lucide-react";
 import { Select, msg, T, useGT, useMessages, select } from "gt-react";
 import { useId, useState } from "react";
@@ -108,6 +109,7 @@ export function PullRequestActionsMenu({
   perform,
   openOnHostText,
   copyReference,
+  checkoutCommand,
 }: {
   environmentId: EnvironmentId;
   reference: PullRequestRef;
@@ -163,6 +165,7 @@ export function PullRequestActionsMenu({
   perform: PerformPullRequestAction;
   openOnHostText: string;
   copyReference: (value: string, failureTitle: string) => void;
+  checkoutCommand: string | null;
 }) {
   const gt = useGT();
   const openLink = useOpenLink(threadRef);
@@ -491,6 +494,16 @@ export function PullRequestActionsMenu({
             {shortcutLabelForCommand(keybindings, "thread.copyReference")}
           </MenuShortcut>
         </MenuItem>
+        {checkoutCommand ? (
+          <MenuItem
+            onClick={() =>
+              copyReference(checkoutCommand, resolve(msg("Could not copy checkout command")))
+            }
+          >
+            <TerminalIcon className="size-3.5" />
+            <T>Copy checkout command</T>
+          </MenuItem>
+        ) : null}
         <MenuItem
           onClick={() =>
             copyReference(

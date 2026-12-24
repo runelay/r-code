@@ -168,7 +168,7 @@ export function FleetDetails(props: FleetDetailsProps) {
       tabIndex={-1}
       role="group"
       aria-label={gt`Details`}
-      className="min-h-20 border-t border-border/60 text-xs outline-none"
+      className="min-h-20 border-t border-(--calm-page-line) text-xs outline-none"
       onKeyDown={(event) => {
         if (event.key !== "Escape" || selection === null || event.target !== panel.current) return;
         // Base UI's dialog closes on a document Esc listener.
@@ -178,7 +178,7 @@ export function FleetDetails(props: FleetDetailsProps) {
       }}
     >
       {connectProblem ? (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border/60 px-3 py-2 sm:px-4">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-(--calm-page-line) px-3 py-2 sm:px-4">
           <p className="min-w-0 flex-1 text-muted-foreground">
             <span className="font-medium text-destructive">
               <T>Could not load r/code Connect environments</T>
@@ -244,7 +244,7 @@ export function FleetDetails(props: FleetDetailsProps) {
 function Heading({ children, detail }: { children: ReactNode; detail?: ReactNode }) {
   return (
     <div className="mb-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-      <h3 className="text-sm font-medium text-foreground">{children}</h3>
+      <h3 className="text-inbox-title font-medium text-foreground">{children}</h3>
       {detail ? <span className="text-muted-foreground">{detail}</span> : null}
     </div>
   );
@@ -737,7 +737,7 @@ function NodeDetails({
     return (
       <>
         {renderConnectMachine(node.environmentId)}
-        <div className={cn(SECTION, "space-y-3 border-t border-border/60")}>
+        <div className={cn(SECTION, "space-y-3 border-t border-(--calm-page-line)")}>
           <p className="max-w-2xl text-muted-foreground">
             {gt`Add ${{ label: node.label }} to this app to connect to it.`}
           </p>
@@ -809,7 +809,7 @@ function NodeDetails({
             }
           />
         ) : null)}
-      <div className={cn(SECTION, "space-y-3 border-t border-border/60")}>
+      <div className={cn(SECTION, "space-y-3 border-t border-(--calm-page-line)")}>
         {environment && saved !== null ? <Reconnect environment={environment} /> : null}
         {note ? <p className="max-w-2xl text-muted-foreground">{note}</p> : null}
         <LinkList

@@ -9,7 +9,7 @@ export const THREAD_DETAILS_ITEMS = [
   { id: "openIn", label: msg("Open in editor"), defaultVisible: true },
   { id: "scripts", label: msg("Project scripts"), defaultVisible: true },
   { id: "branch", label: msg("Branch and pull request"), defaultVisible: true },
-  { id: "gitActions", label: msg("Git actions"), defaultVisible: false },
+  { id: "gitActions", label: msg("Git actions"), defaultVisible: true },
   { id: "repositories", label: msg("Repositories"), defaultVisible: true },
   {
     id: "changes",
@@ -28,8 +28,8 @@ export const THREAD_DETAILS_ITEMS = [
   },
   { id: "sideChats", label: msg("Side chats"), defaultVisible: true },
   { id: "tasks", label: msg("Agent tasks"), defaultVisible: false },
-  { id: "usage", label: msg("Usage limits"), defaultVisible: false },
-  { id: "context", label: msg("Context window"), defaultVisible: false },
+  { id: "usage", label: msg("Usage limits"), defaultVisible: true },
+  { id: "context", label: msg("Context window"), defaultVisible: true },
   {
     id: "machineLoad",
     label: msg({ context: "thread details item: CPU, memory and disk use" })`Machine load`,
@@ -41,17 +41,12 @@ export type ThreadDetailsItemId = (typeof THREAD_DETAILS_ITEMS)[number]["id"];
 export type ThreadDetailsVisibility = Readonly<Record<ThreadDetailsItemId, boolean>>;
 
 type ThreadDetailsItem = (typeof THREAD_DETAILS_ITEMS)[number];
-type ThreadDetailsItemSettings = Pick<
-  ClientSettings,
-  "threadDetailsItems" | "threadDetailsUsageEnabled"
->;
+type ThreadDetailsItemSettings = Pick<ClientSettings, "threadDetailsItems">;
 
 // Items split out of an older one start as that one was set, until changed here.
 const SPLIT_FROM = { repositories: "gitActions", workspace: "environment" } as const;
 
-// People who turned on the retired Labs toggle keep Usage and Context until they change them here.
 function defaultVisible(item: ThreadDetailsItem, settings: ThreadDetailsItemSettings) {
-  if (item.id === "usage" || item.id === "context") return settings.threadDetailsUsageEnabled;
   if (item.id === "repositories" || item.id === "workspace")
     return settings.threadDetailsItems[SPLIT_FROM[item.id]] ?? true;
   return item.defaultVisible;
@@ -87,30 +82,30 @@ export function isDefaultThreadDetailsVisibility(visibility: ThreadDetailsVisibi
   return THREAD_DETAILS_ITEMS.every((item) => visibility[item.id] === item.defaultVisible);
 }
 
-// The card's movable blocks. A block in a group shares one section with group neighbors next to it.
+// The card's movable blocks. Neighbors with the same surface share one part of the card.
 // Ids are stored in client settings, so never rename one.
 export const THREAD_DETAILS_BLOCKS = [
-  { id: "environment", group: "workspace", label: msg("Environment") },
-  { id: "workspace", group: "workspace", label: msg("Local checkout or worktree") },
-  { id: "openIn", group: "workspace", label: msg("Open in editor") },
-  { id: "scripts", group: "workspace", label: msg("Project scripts") },
-  { id: "branch", group: "versionControl", label: msg("Branch and pull request") },
-  { id: "git", group: "versionControl", label: msg("Git actions") },
-  { id: "repositories", group: "versionControl", label: msg("Repositories") },
-  {
-    id: "servers",
-    group: null,
-    label: msg({ context: "thread details item: running dev servers" })`Servers`,
-  },
-  { id: "relationships", group: null, label: msg("Lineage and side chats") },
-  { id: "tasks", group: null, label: msg("Agent tasks") },
-  { id: "usage", group: null, label: msg("Usage limits") },
-  { id: "context", group: null, label: msg("Context window") },
+  { id: "environment", surface: "environment", label: msg("Environment") },
+  { id: "openIn", surface: "row", label: msg("Open in editor") },
+  { id: "workspace", surface: "row", label: msg("Local checkout or worktree") },
+  { id: "branch", surface: "row", label: msg("Branch and pull request") },
+  { id: "git", surface: "row", label: msg("Git actions") },
+  { id: "repositories", surface: "row", label: msg("Repositories") },
+  { id: "scripts", surface: "row", label: msg("Project scripts") },
+  { id: "usage", surface: "meter", label: msg("Usage limits") },
+  { id: "context", surface: "meter", label: msg("Context window") },
   {
     id: "machineLoad",
-    group: null,
+    surface: "load",
     label: msg({ context: "thread details item: CPU, memory and disk use" })`Machine load`,
   },
+  {
+    id: "servers",
+    surface: "card",
+    label: msg({ context: "thread details item: running dev servers" })`Servers`,
+  },
+  { id: "relationships", surface: "card", label: msg("Lineage and side chats") },
+  { id: "tasks", surface: "card", label: msg("Agent tasks") },
 ] as const;
 
 export type ThreadDetailsBlockId = (typeof THREAD_DETAILS_BLOCKS)[number]["id"];
@@ -141,8 +136,14 @@ export function moveThreadDetailsBlock(
   order: ReadonlyArray<ThreadDetailsBlockId>,
   id: ThreadDetailsBlockId,
   target: ThreadDetailsBlockId,
+  inlineActions: Partial<Record<ThreadDetailsBlockId, ThreadDetailsBlockId>> = {},
 ): ClientSettings["threadDetailsOrder"] {
-  const next = arrayMove([...order], order.indexOf(id), order.indexOf(target));
+  const actions = Object.values(inlineActions);
+  const rows = order.filter((row) => !actions.includes(row));
+  const next = arrayMove(rows, rows.indexOf(id), rows.indexOf(target)).flatMap((row) => {
+    const action = inlineActions[row];
+    return action ? [row, action] : [row];
+  });
   return isDefaultThreadDetailsOrder(next) ? [] : next;
 }
 
@@ -150,9 +151,7 @@ export function isDefaultThreadDetailsOrder(order: ReadonlyArray<ThreadDetailsBl
   return order.join() === DEFAULT_BLOCK_ORDER.join();
 }
 
-/** Also clears the retired Labs flag, so Usage and Context return to off. */
 export const RESET_THREAD_DETAILS_ITEMS = {
   threadDetailsItems: {},
   threadDetailsOrder: [],
-  threadDetailsUsageEnabled: false,
 } satisfies Partial<ClientSettings>;

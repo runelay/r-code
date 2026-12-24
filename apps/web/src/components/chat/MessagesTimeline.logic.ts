@@ -1956,6 +1956,8 @@ export function deriveMessagesTimelineRows(
     expandedAttemptIds?: ReadonlySet<RunAttemptId>;
     expandedWorkGroupIds?: ReadonlySet<string>;
     isWorking: boolean;
+    /** The composer's activity pill already shows the live status. */
+    composerStatus?: boolean;
     /** Native subagent work has no app run; runless entries form the live response. */
     runlessWorkActive?: boolean;
     activeTurnStartedAt?: string | null;
@@ -2247,7 +2249,7 @@ export function deriveMessagesTimelineRows(
   );
   const activeWorkPlacementEntryId = latestVisibleToolEntry?.id;
   const activeWorkRow =
-    activeWorkAnchor && latestVisibleToolEntry && !latestToolFailed
+    activeWorkAnchor && latestVisibleToolEntry && (!latestToolFailed || input.composerStatus)
       ? (() => {
           const groupId = workGroupId(activeWorkAnchor.id);
           return {
@@ -2351,7 +2353,7 @@ export function deriveMessagesTimelineRows(
     zenAnswerLanded ||
     (runningCompactionRunId !== null && activeCompactionRunId === null);
   const appendWorkingRow = () => {
-    if (workingRowSuppressed) return;
+    if (workingRowSuppressed || (input.composerStatus && !workingAgents)) return;
     nextRows.push({
       kind: "working",
       id: "working-indicator-row",
@@ -2915,6 +2917,7 @@ export function deriveMessagesTimelineRows(
   }
   if (
     input.isWorking &&
+    !input.composerStatus &&
     input.latestRun?.turnEnded !== true &&
     workingAgents?.expanded !== false &&
     !replyIsStreaming &&

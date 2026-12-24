@@ -112,7 +112,14 @@ export function useComposerAttachmentIntake(input: {
     readonly committedIds: ReadonlyArray<string>;
   };
   readonly removeComposerImageFromDraft: (imageId: string) => void;
-  readonly insertAttachmentReferences: (
+  /** Shows the notice for a long paste folded into a file; without it the notice is a toast. */
+  readonly onLargePasteAttached?: (notice: {
+    readonly fileId: string;
+    readonly title: string;
+    readonly description: string;
+  }) => void;
+  /** Omit when attachments live in their own tray, independent of editor selection. */
+  readonly insertAttachmentReferences?: (
     references: ReadonlyArray<ComposerContextReference>,
     selection?: { start: number; end: number },
     pendingInsertion?: ComposerAttachmentInsertion,
@@ -161,6 +168,7 @@ export function useComposerAttachmentIntake(input: {
     addComposerImagesToDraft,
     addComposerFilesToDraft,
     removeComposerImageFromDraft,
+    onLargePasteAttached,
     insertAttachmentReferences,
     createLocalFileFallbackPathResolver,
     insertLocalFileFallbackPaths,
@@ -196,6 +204,7 @@ export function useComposerAttachmentIntake(input: {
     // to the thread the paste happened in.
     const threadId = activeThreadId;
     const imageAttachmentsGetChips =
+      insertAttachmentReferences !== undefined &&
       !options?.skipImageInlineChip &&
       (options?.selection !== undefined ||
         pendingUserInputs.length > 0 ||
@@ -341,7 +350,7 @@ export function useComposerAttachmentIntake(input: {
       const storedIds = new Set(addedIds);
       const storedFiles = files.filter((file) => storedIds.has(file.id));
       stagedCount += committedIds.length;
-      if (storedFiles.length > 0) {
+      if (insertAttachmentReferences && storedFiles.length > 0) {
         insertedAny =
           insertAttachmentReferences(
             storedFiles.map(fileContextReference),
@@ -356,14 +365,20 @@ export function useComposerAttachmentIntake(input: {
       const storedFiles = addFilesToDraft(acceptedFiles, options?.selection);
       if (options?.source?._tag === "pasted-text" && storedFiles.length > 0) {
         const attached = storedFiles[0]!;
-        toastManager.add({
-          type: "info",
-          title: m(msg`Large paste attached as ${{ name: attached.name }}`),
-          description: m(
-            msg`${{ size: formatAttachmentSize(attached.sizeBytes, m, getFormattingLocale()) }} · Use ${{ shortcut: isMacPlatform(navigator.platform) ? "⌘⇧V" : "Ctrl+Shift+V" }} to keep a large paste inline.`,
-          ),
-          data: { hideCopyButton: true },
-        });
+        const title = m(msg`Large paste attached as ${{ name: attached.name }}`);
+        const description = m(
+          msg`${{ size: formatAttachmentSize(attached.sizeBytes, m, getFormattingLocale()) }} · Use ${{ shortcut: isMacPlatform(navigator.platform) ? "⌘⇧V" : "Ctrl+Shift+V" }} to keep a large paste inline.`,
+        );
+        if (onLargePasteAttached) {
+          onLargePasteAttached({ fileId: attached.id, title, description });
+        } else {
+          toastManager.add({
+            type: "info",
+            title,
+            description,
+            data: { hideCopyButton: true },
+          });
+        }
       }
     }
     // The draft drops a file whose name, type and size match one it holds. Only those files are

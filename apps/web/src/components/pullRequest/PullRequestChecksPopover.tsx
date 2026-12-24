@@ -151,6 +151,7 @@ export function PullRequestChecksPopover({
   variant = "icon",
   align = "start",
   label,
+  fill = false,
   className,
   render,
 }: {
@@ -164,6 +165,8 @@ export function PullRequestChecksPopover({
   variant?: "icon" | "count" | "summary";
   /** Words beside the icon, for a list row that states its status instead of only showing it. */
   label?: React.ReactNode;
+  /** A labelled trigger that takes the whole line. */
+  fill?: boolean;
   className?: string;
   render?: React.ReactElement;
 }) {
@@ -210,7 +213,8 @@ export function PullRequestChecksPopover({
               className={cn(
                 "inline-flex shrink-0 cursor-pointer items-center",
                 // A labelled trigger truncates before the row time beside it is cut off.
-                label !== undefined && "min-w-0 shrink gap-1",
+                label !== undefined &&
+                  (fill ? "flex min-h-7 w-full min-w-0 gap-2.25 ps-px" : "min-w-0 shrink gap-1"),
                 className,
               )}
             />
@@ -228,7 +232,8 @@ export function PullRequestChecksPopover({
           <presentation.Icon
             aria-hidden
             className={cn(
-              label === undefined || variant !== "icon" ? "size-3.5" : "size-3 shrink-0",
+              label === undefined || variant !== "icon" || fill ? "size-3.5" : "size-3",
+              "shrink-0",
               presentation.toneClassName,
             )}
           />

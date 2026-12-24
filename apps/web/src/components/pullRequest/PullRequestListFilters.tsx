@@ -124,7 +124,7 @@ export function PullRequestSearchInput({
     if (onSubmit(next) === true) setDraft("");
   };
   return (
-    <InputGroup className="min-w-0 flex-1 **:[input]:h-9 sm:**:[input]:h-8">
+    <InputGroup variant="quiet" className="min-w-0 flex-1 **:[input]:h-9 sm:**:[input]:h-7">
       <InputGroupAddon>
         {busy ? <Spinner aria-hidden /> : <SearchIcon aria-hidden />}
       </InputGroupAddon>
@@ -132,6 +132,7 @@ export function PullRequestSearchInput({
       <InputGroupInput
         type="text"
         role="searchbox"
+        data-workspace-focus-default
         value={draft ?? value}
         onFocus={() => setDraft(value)}
         onBlur={() => setDraft(null)}
@@ -158,6 +159,26 @@ export function PullRequestSearchInput({
         aria-label={label}
       />
     </InputGroup>
+  );
+}
+
+/** The funnel that opens a list's filter menu, with how many filters are on. */
+export function PullRequestFiltersTrigger({ count }: { count: number }) {
+  return (
+    <SharedTooltipTrigger
+      render={
+        <MenuTrigger
+          render={<Button variant="ghost-muted" size={count > 0 ? "sm" : "icon-sm"} />}
+        />
+      }
+      label={<T>Filters</T>}
+    >
+      <ListFilterIcon aria-hidden className="size-4" />
+      <span className="sr-only">
+        <T>Filters</T>
+      </span>
+      {count > 0 ? <span className="text-xs tabular-nums">{count}</span> : null}
+    </SharedTooltipTrigger>
   );
 }
 
@@ -611,7 +632,6 @@ export function PullRequestFiltersMenu({
   const showsServerFilter = serverOptions.length > 2;
   const filterCount = [
     state !== "open",
-    involvement !== "all",
     host,
     showsServerFilter && server,
     projectId,
@@ -655,17 +675,7 @@ export function PullRequestFiltersMenu({
   ];
   return (
     <Menu onOpenChange={onOpenChange}>
-      <MenuTrigger render={<Button variant="outline" />}>
-        <ListFilterIcon className="size-4" />
-        <span>
-          <T>Filters</T>
-        </span>
-        {filterCount > 0 ? (
-          <span className="rounded-full bg-muted px-1.5 text-xs text-muted-foreground tabular-nums">
-            {filterCount}
-          </span>
-        ) : null}
-      </MenuTrigger>
+      <PullRequestFiltersTrigger count={filterCount} />
       <MenuPopup align="end" side="bottom">
         <PullRequestFilterRadioSubmenu
           label={gt({ context: "pull request filter" })`State`}

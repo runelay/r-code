@@ -55,6 +55,7 @@ import {
   pullRequestStatsRequestBatches,
   retainVisiblePullRequestStatsBatches,
   type PullRequestDiffStats,
+  type PullRequestGroupKey,
   type PullRequestStatsBatch,
   type PullRequestStatsPolicy,
   type PullRequestStatsScope,
@@ -65,6 +66,7 @@ import {
   settlePullRequestOverrides,
   largestPullRequestReadCount,
   samePullRequestListCursors,
+  withTeamReviewRequests,
 } from "./pullRequestList.logic";
 import {
   pullRequestListPreferences,
@@ -242,6 +244,7 @@ export function PullRequestsPage() {
     linkedSelection,
     expectedHosts,
     projectsKnown,
+    reviewedFilterEnvironmentIds,
   } = usePullRequestScope(search, hostReads);
   const rightPanelRef = capableEnvironments.length === 0 ? null : PULL_REQUESTS_PANEL_REF;
   const readActiveCopyTarget = useActiveCopyReferenceReader({
@@ -506,6 +509,76 @@ export function PullRequestsPage() {
   })();
   const authoredQuery = usePullRequestHostList(partitionTargets.authored);
   const reviewingQuery = usePullRequestHostList(partitionTargets.reviewing);
+  // The Reviewing and Authored sections also list finished rows, and open ones already reviewed.
+  // They wait for the main list, so the rows that need someone load first.
+  const moreTargets = (() => {
+    if (
+      search.involvement === "all" ||
+      search.state !== "open" ||
+      baselineQuery.data === null ||
+      !querySettled
+    ) {
+      return { first: NO_LIST_TARGETS, second: NO_LIST_TARGETS };
+    }
+    const reviewing = search.involvement === "reviewing";
+    const targetsFor = (state: PullRequestListState) =>
+      environmentQueries.flatMap(({ environmentId, projectIds }) =>
+        reviewing && !reviewedFilterEnvironmentIds.has(environmentId)
+          ? []
+          : [
+              {
+                environmentId,
+                input: {
+                  state,
+                  involvement: reviewing ? "all" : "authored",
+                  limit: PAGE_SIZE,
+                  ...(scopedProjectId ? { projectId: scopedProjectId } : {}),
+                  ...(projectIds ? { projectIds } : {}),
+                  ...(search.host ? { host: search.host } : {}),
+                  ...(reviewing
+                    ? { filters: { ...filters, reviewed: true as const } }
+                    : hasFilters
+                      ? { filters }
+                      : {}),
+                  ...(sentParsed.text ? { query: sentParsed.text } : {}),
+                } satisfies PullRequestListInput,
+              },
+            ],
+      );
+    return reviewing
+      ? { first: targetsFor("open"), second: targetsFor("all") }
+      : { first: targetsFor("merged"), second: targetsFor("closed") };
+  })();
+  const firstMoreQuery = usePullRequestHostList(moreTargets.first);
+  const secondMoreQuery = usePullRequestHostList(moreTargets.second);
+  const requestedByNameTargets = (() => {
+    if (search.state !== "open" || search.involvement === "authored") return NO_LIST_TARGETS;
+    const requested =
+      (search.involvement === "reviewing" ? baselineQuery : reviewingQuery).data?.entries ?? [];
+    return environmentQueries.flatMap(({ environmentId }) => {
+      if (reviewedFilterEnvironmentIds.has(environmentId)) return [];
+      const projectIds = [
+        ...new Set(
+          requested
+            .filter((entry) => entry.environmentId === environmentId)
+            .map((entry) => entry.projectId),
+        ),
+      ].sort();
+      if (projectIds.length === 0) return [];
+      return [
+        {
+          environmentId,
+          input: {
+            state: "open",
+            involvement: "all",
+            limit: MAX_PAGE_SIZE,
+            projectIds,
+          } satisfies PullRequestListInput,
+        },
+      ];
+    });
+  })();
+  const requestedByNameQuery = usePullRequestHostList(requestedByNameTargets);
   const invalidate = useAtomCommand(pullRequestEnvironment.invalidate, { reportFailure: false });
   const [detailRefreshToken, setDetailRefreshToken] = useState(0);
   const [invalidating, setInvalidating] = useState(false);
@@ -758,6 +831,9 @@ export function PullRequestsPage() {
             ...facetTargets,
             ...partitionTargets.authored,
             ...partitionTargets.reviewing,
+            ...moreTargets.first,
+            ...moreTargets.second,
+            ...requestedByNameTargets,
           ]
         : []
     ).filter(
@@ -812,6 +888,18 @@ export function PullRequestsPage() {
   );
   const shownHeldAuthored = usePendingListEntries(overlayInput, heldPartitions?.authored);
   const shownHeldReviewing = usePendingListEntries(overlayInput, heldPartitions?.reviewing);
+  const moreOverlayInput = { state: "all" as const, filters };
+  const shownFirstMore = usePendingListEntries(moreOverlayInput, firstMoreQuery.data?.entries);
+  const shownSecondMore = usePendingListEntries(moreOverlayInput, secondMoreQuery.data?.entries);
+  const truncatedSections = new Set<PullRequestGroupKey>([
+    ...(firstMoreQuery.data?.truncated && search.involvement === "authored"
+      ? (["merged"] as const)
+      : []),
+    ...(secondMoreQuery.data?.truncated
+      ? ([search.involvement === "authored" ? "closed" : "done"] as const)
+      : []),
+  ]);
+  const openEntries = requestedByNameQuery.data?.entries ?? [];
   const scrollRef = useRef<HTMLDivElement>(null);
   const {
     entries,
@@ -820,11 +908,11 @@ export function PullRequestsPage() {
     entriesByStatsKey,
     heldPullRequestsBySurface,
   } = pullRequestGroups({
-    known: shownEntries,
+    known: withTeamReviewRequests(shownEntries, openEntries),
     // The baseline was read without typed qualifiers, and rows cannot be checked for `checks:`.
     baseline:
       typedParsed.filters.checks === undefined && baselineQuery.data !== null
-        ? shownBaseline
+        ? withTeamReviewRequests(shownBaseline, openEntries)
         : undefined,
     providers: baselineQuery.data?.providers ?? listData?.providers ?? [],
     viewers,
@@ -842,8 +930,12 @@ export function PullRequestsPage() {
             reviewing: shownHeldReviewing,
           },
     authored: partitionsWanted && authoredQuery.data !== null ? shownAuthored : undefined,
-    reviewing: partitionsWanted && reviewingQuery.data !== null ? shownReviewing : undefined,
+    reviewing:
+      partitionsWanted && reviewingQuery.data !== null
+        ? withTeamReviewRequests(shownReviewing, openEntries)
+        : undefined,
     partitionsWanted,
+    more: { entries: [...shownFirstMore, ...shownSecondMore], truncated: truncatedSections },
   });
 
   const visibleStatsKeys = useRef({ key: filterKey, values: new Set<string>() });
@@ -1366,7 +1458,10 @@ export function PullRequestsPage() {
   const carriedToNothing =
     shownCount === 0 &&
     typedQuery.length === 0 &&
-    (!querySettled || (showingCarried && listQuery.isPending));
+    (!querySettled ||
+      (showingCarried && listQuery.isPending) ||
+      (firstMoreQuery.isPending && firstMoreQuery.data === null) ||
+      (secondMoreQuery.isPending && secondMoreQuery.data === null));
   const listBody = (
     <>
       {!capabilityKnown ? (
@@ -1413,6 +1508,7 @@ export function PullRequestsPage() {
           query={typedParsed.text}
           selected={selected}
           showProvider={showProvider}
+          authored={search.involvement === "authored"}
           statsRef={registerStatsRow}
           onSelect={selectEntry}
           onIntent={prefetchEntry}
@@ -1421,6 +1517,7 @@ export function PullRequestsPage() {
           closingKeys={closingKeys}
           sweepingKeys={closeSweepKeys}
           onCloseSweepStart={startCloseSweep}
+          onShowState={(state) => updateListScope({ state })}
         />
       )}
 
@@ -1496,8 +1593,7 @@ export function PullRequestsPage() {
     <PullRequestCompactFilterMenu
       label={gt`Sort pull requests`}
       triggerIcon={<ArrowDownUpIcon aria-hidden className="size-4" />}
-      triggerLabel={gt({ context: "verb, sort a list" })`Sort`}
-      outlined
+      iconOnly
       value={sort}
       options={resolveFilterOptions(SORT_OPTIONS, resolve)}
       onChange={(next) => updateListScope({ sort: next })}

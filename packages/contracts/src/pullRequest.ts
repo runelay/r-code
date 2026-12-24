@@ -46,6 +46,8 @@ export const PullRequestListFilters = Schema.Struct({
   labels: Schema.optional(Schema.Array(PullRequestQualifierValues).check(Schema.isMaxLength(10))),
   excludedLabels: Schema.optional(PullRequestQualifierValues),
   author: Schema.optional(PullRequestQualifierValue),
+  /** Only ones the viewer has reviewed and did not open. Needs `pullRequestReviewedFilter`. */
+  reviewed: Schema.optional(Schema.Literal(true)),
 });
 export type PullRequestListFilters = typeof PullRequestListFilters.Type;
 
@@ -397,6 +399,8 @@ export const PullRequestListEntry = Schema.Struct({
   updatedAt: IsoDateTime,
   observedAt: Schema.optional(Schema.Finite),
   viewerReviewRequested: Schema.Boolean,
+  /** The request names only a team the viewer is in. Absent where the host or server cannot tell. */
+  viewerTeamReviewRequested: Schema.optional(Schema.Boolean),
   labels: Schema.Array(PullRequestLabel),
   reviewDecision: Schema.optional(PullRequestReviewDecision),
   checksState: Schema.optional(PullRequestChecksState),

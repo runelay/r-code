@@ -7406,25 +7406,20 @@
   "269e47d8a7ec6d2c": "Cet appareil ne parvient pas à joindre r/code Connect",
   "8f820ec6dbabefd2": ["Cet appareil ne parvient pas à joindre le tunnel de ", ["host"]],
   "4f294820113ae5a2": ["r/code Connect n’a pas pu joindre le tunnel de ", ["host"]],
-  "bb54c41bcdcd711b": [
-    "Sur ",
-    ["host"],
-    ", vérifiez Paramètres > Partage et accès ou exécutez `t3 connect status`."
-  ],
   "f00d3e95b8f188d1": "Connectez cet appareil à Internet. r/code se reconnecte tout seul.",
   "604bcc3e9f6282a9": "Patientez un instant. r/code réessaie tout seul.",
   "df79f106b2d6845b": "Si l’attente se prolonge, rechargez ou redémarrez r/code sur cet appareil.",
-  "d8acbd125d2486c5": [
+  "6be1c3dcc26df5d5": [
     "Sur un appareil déjà connecté à ",
     ["host"],
-    ", ouvrez Paramètres > Partage et accès et approuvez l’appareil qui affiche ",
+    ", ouvrez Paramètres > Accès et approuvez l’appareil qui affiche ",
     ["code"],
     "."
   ],
-  "da67210520c11ad7": [
+  "d7572efd29352b95": [
     "Sur un appareil déjà connecté à ",
     ["host"],
-    ", ouvrez Paramètres > Partage et accès et approuvez cet appareil."
+    ", ouvrez Paramètres > Accès et approuvez cet appareil."
   ],
   "f3e316ff9ac84c8f": [
     "Ou exécutez `t3 auth connect-device approve ",
@@ -7650,7 +7645,7 @@
   ],
   "726471d25d3652ef": "Le relais n’a aucune association active pour cet environnement. S’il a été désinscrit de r/code Connect, associez-le à nouveau sur cette machine.",
   "3efa311379fe05a5": "Le tunnel r/code Connect de l’environnement est encore en cours de configuration.",
-  "15ab7e257672cb79": "Cet environnement est associé uniquement pour publier l’activité des agents ; il ne peut donc pas accepter de connexions. Sur cet ordinateur, ouvrez Paramètres > Partage et accès et activez r/code Connect.",
+  "2e2d24dc7bd3cc5b": "Cet environnement est associé uniquement pour publier l’activité des agents ; il ne peut donc pas accepter de connexions. Sur cet ordinateur, ouvrez Paramètres > Accès et activez r/code Connect.",
   "0185144978496216": [
     "Le relais a rejeté la demande de connexion à l’environnement (",
     ["reason"],
@@ -13970,6 +13965,11 @@
   "99764ff16fb386f2": ["Cet appareil n’a pas la permission d’accéder à ", ["host"]],
   "f84bceb7276af5cd": ["r/code sur ", ["host"], " n’a pas accepté cet appareil"],
   "16a1847326b41f4a": ["r/code sur ", ["host"], " n’a pas répondu"],
+  "437fd88f7459f061": [
+    "Sur ",
+    ["host"],
+    ", vérifiez Paramètres > Accès ou exécutez `t3 connect status`."
+  ],
   "296de0abdaad2844": [
     "La session de cet appareil sur ",
     ["host"],
@@ -14005,11 +14005,7 @@
     ", ou appairez cet appareil à nouveau."
   ],
   "07501a7c0bc63ea2": "Vérifiez que cet appareil est connecté au même compte r/code Connect que l’hôte.",
-  "2288a363af441717": [
-    "Sur ",
-    ["host"],
-    ", ouvrez Paramètres > Partage et accès et activez r/code Connect."
-  ],
+  "537d5744d8860b2c": ["Sur ", ["host"], ", ouvrez Paramètres > Accès et activez r/code Connect."],
   "0b44c8586428bcaa": "Patientez une minute. r/code réessaie tout seul.",
   "40a4c42a7de0a4c7": "Patientez quelques minutes. r/code réessaie tout seul.",
   "be9c037310085460": [

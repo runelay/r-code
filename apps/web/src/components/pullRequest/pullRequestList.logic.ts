@@ -3,7 +3,7 @@ import {
   pullRequestMergeReadinessTier,
 } from "@t3tools/client-runtime/thread-pull-requests";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
-import { msg } from "gt-react";
+import { msg, type Msg } from "gt-react";
 
 import { resolvePullRequestAuthorFilter } from "@t3tools/contracts";
 import type {
@@ -41,12 +41,31 @@ export interface EnvironmentPullRequestStat extends PullRequestDiffStat {
   readonly environmentId: EnvironmentId;
 }
 
-export type PullRequestGroupKey = "reviewRequested" | "authored" | "others";
+export type PullRequestGroupKey =
+  | "reviewRequested"
+  | "teamReviewRequested"
+  | "reviewed"
+  | "done"
+  | "authored"
+  | "ready"
+  | "open"
+  | "merged"
+  | "closed"
+  | "others";
+
+/** Groups of finished pull requests: they start closed and always list the newest first. */
+export const FINISHED_PULL_REQUEST_GROUPS: ReadonlySet<PullRequestGroupKey> = new Set([
+  "done",
+  "merged",
+  "closed",
+]);
 
 export interface PullRequestGroup<Entry extends PullRequestListEntry = PullRequestListEntry> {
   readonly key: PullRequestGroupKey;
-  readonly label: string;
+  readonly label: string | Msg;
   readonly entries: ReadonlyArray<Entry>;
+  /** The host holds more than the entries here. */
+  readonly truncated?: boolean;
 }
 
 export interface PullRequestAuthorFacet {
@@ -66,9 +85,16 @@ type ScopedEntry = PullRequestListEntry & { readonly environmentId?: string };
 const pullRequestViewerKey = (entry: ScopedEntry): string =>
   `${entry.environmentId ?? ""} ${entry.host}`;
 
-const GROUP_LABELS: Record<PullRequestGroupKey, string> = {
-  reviewRequested: msg("Review requested"),
+const GROUP_LABELS: Record<PullRequestGroupKey, PullRequestGroup["label"]> = {
+  reviewRequested: msg("Needs your review"),
+  teamReviewRequested: msg("Needs review from your team"),
+  reviewed: msg("You’re reviewing"),
+  done: msg({ context: "pull request group" })`Done`,
   authored: msg("Authored"),
+  ready: msg("Ready to merge"),
+  open: msg({ context: "pull request group" })`Open`,
+  merged: msg({ context: "pull request group" })`Merged`,
+  closed: msg({ context: "pull request group" })`Closed`,
   others: msg("Others"),
 };
 
@@ -361,7 +387,7 @@ export function groupPullRequestsByInvolvement<Entry extends ScopedEntry>(
   entries: ReadonlyArray<Entry>,
   viewers: PullRequestViewers,
 ): ReadonlyArray<PullRequestGroup<Entry>> {
-  const buckets: Record<PullRequestGroupKey, Entry[]> = {
+  const buckets: Record<"reviewRequested" | "authored" | "others", Entry[]> = {
     reviewRequested: [],
     authored: [],
     others: [],
@@ -380,9 +406,120 @@ export function groupPullRequestsByInvolvement<Entry extends ScopedEntry>(
     .map((key) => ({ key, label: GROUP_LABELS[key], entries: buckets[key] }));
 }
 
+/**
+ * Nothing is left but the merge. A repository that asks for no review reports no decision, and one
+ * without checks reports no state, but one of the two has to say yes.
+ */
+export function isReadyToMerge(
+  entry: Pick<PullRequestListEntry, "isDraft" | "mergeability" | "reviewDecision" | "checksState">,
+): boolean {
+  if (entry.isDraft || entry.mergeability === "conflicting") return false;
+  const approved = entry.reviewDecision === "approved";
+  if (entry.checksState === undefined) return approved;
+  return entry.checksState === "passing" && (approved || entry.reviewDecision === undefined);
+}
+
+/**
+ * Older servers do not say when a review was asked only of a team, but their unfiltered listing
+ * counts requests by name alone. A row that listing lacks keeps the benefit of the doubt.
+ */
+export function withTeamReviewRequests<Entry extends ScopedEntry>(
+  requested: ReadonlyArray<Entry>,
+  open: ReadonlyArray<Entry>,
+): ReadonlyArray<Entry> {
+  if (open.length === 0) return requested;
+  const notByName = new Set(
+    open.filter((entry) => !entry.viewerReviewRequested).map(pullRequestEntryKey),
+  );
+  return requested.map((entry) =>
+    entry.viewerReviewRequested &&
+    entry.viewerTeamReviewRequested === undefined &&
+    notByName.has(pullRequestEntryKey(entry))
+      ? { ...entry, viewerTeamReviewRequested: true }
+      : entry,
+  );
+}
+
+/**
+ * The sections of the Reviewing and Authored lists, empty ones left out. `more` holds rows the
+ * list itself did not ask for: finished ones, and open ones the viewer has already reviewed.
+ */
+export function pullRequestSections<Entry extends ScopedEntry>(
+  involvement: "reviewing" | "authored",
+  entries: ReadonlyArray<Entry>,
+  more: {
+    readonly entries: ReadonlyArray<Entry>;
+    readonly truncated: ReadonlySet<PullRequestGroupKey>;
+  },
+): ReadonlyArray<PullRequestGroup<Entry>> {
+  const keys: ReadonlyArray<PullRequestGroupKey> =
+    involvement === "authored"
+      ? ["ready", "open", "merged", "closed"]
+      : ["reviewRequested", "teamReviewRequested", "reviewed", "done"];
+  const sectionOf = (entry: Entry): PullRequestGroupKey => {
+    if (involvement === "authored") {
+      if (entry.state !== "open") return entry.state;
+      return isReadyToMerge(entry) ? "ready" : "open";
+    }
+    if (entry.state !== "open") return "done";
+    if (!entry.viewerReviewRequested) return "reviewed";
+    return entry.viewerTeamReviewRequested ? "teamReviewRequested" : "reviewRequested";
+  };
+  // The first copy wins: a review asked for again stays where it needs the reader.
+  const listed = new Set<string>();
+  const sections = new Map<PullRequestGroupKey, Entry[]>();
+  for (const entry of [...entries, ...more.entries]) {
+    const entryKey = pullRequestEntryKey(entry);
+    if (listed.has(entryKey)) continue;
+    listed.add(entryKey);
+    const key = sectionOf(entry);
+    const rows = sections.get(key);
+    if (rows === undefined) sections.set(key, [entry]);
+    else rows.push(entry);
+  }
+  return keys.flatMap((key) => {
+    const rows = sections.get(key);
+    return rows === undefined
+      ? []
+      : [
+          {
+            key,
+            label: GROUP_LABELS[key],
+            entries: rows,
+            ...(more.truncated.has(key) ? { truncated: true } : {}),
+          },
+        ];
+  });
+}
+
 export function pullRequestEntryKey(entry: ScopedEntry): string {
   const scope = entry.environmentId === undefined ? "" : `${entry.environmentId}:`;
   return `${scope}${entry.host}:${entry.repository}#${entry.number}`;
+}
+
+export const pullRequestRepositoryKey = (entry: Pick<ScopedEntry, "host" | "repository">) =>
+  `${entry.host}/${entry.repository}`.toLowerCase();
+
+/** Short names for a list's repositories, with owners only where two share one. None for a lone one. */
+export function pullRequestRepositoryLabels(
+  entries: ReadonlyArray<Pick<ScopedEntry, "host" | "repository">>,
+): ReadonlyMap<string, string> {
+  const repositories = new Map(
+    entries.map((entry) => [pullRequestRepositoryKey(entry), entry.repository]),
+  );
+  if (repositories.size < 2) return new Map();
+  const shortName = (repository: string) => repository.slice(repository.lastIndexOf("/") + 1);
+  const uses = new Map<string, number>();
+  for (const repository of repositories.values()) {
+    const name = shortName(repository).toLowerCase();
+    uses.set(name, (uses.get(name) ?? 0) + 1);
+  }
+  return new Map(
+    [...repositories].map(([key, repository]) => {
+      const name = shortName(repository);
+      return [key, uses.get(name.toLowerCase()) === 1 ? name : repository];
+    }),
+  );
 }
 
 export interface PullRequestStatsTarget {
@@ -545,6 +682,10 @@ export function partitionPullRequestsWithPriority<Entry extends PullRequestListE
       authoredByKey.has(entry.url) ? [] : [[entry.url, entry] as const],
     ),
   );
+  // The unfiltered list counts only requests by name, so it settles who was asked.
+  const askedByTeam = new Set(
+    reviewRequested.filter((entry) => entry.viewerTeamReviewRequested).map((entry) => entry.url),
+  );
   const others: Entry[] = [];
   for (const entry of entries) {
     const key = entry.url;
@@ -552,10 +693,12 @@ export function partitionPullRequestsWithPriority<Entry extends PullRequestListE
       authoredByKey.set(key, entry);
     } else if (reviewByKey.has(key)) {
       reviewByKey.set(key, entry);
+      if (!entry.viewerReviewRequested) askedByTeam.add(key);
     } else {
       others.push(entry);
     }
   }
+  const requested = sortPullRequestsByRecency([...reviewByKey.values()]);
   return (
     [
       {
@@ -564,7 +707,11 @@ export function partitionPullRequestsWithPriority<Entry extends PullRequestListE
       },
       {
         key: "reviewRequested",
-        entries: sortPullRequestsByRecency([...reviewByKey.values()]),
+        entries: requested.filter((entry) => !askedByTeam.has(entry.url)),
+      },
+      {
+        key: "teamReviewRequested",
+        entries: requested.filter((entry) => askedByTeam.has(entry.url)),
       },
       { key: "others", entries: others },
     ] as const
@@ -800,6 +947,20 @@ export function sortPullRequestGroups<Entry extends PullRequestListEntry>(
   const sortWithinGroups = (rank: (entries: ReadonlyArray<Entry>) => ReadonlyArray<Entry>) =>
     groups.map((group) => ({ ...group, entries: rank(group.entries) }));
 
+  if ((sort === "ready" || sort === "blocked") && searchText.trim().length === 0) {
+    const finished = (group: PullRequestGroup<Entry>) =>
+      FINISHED_PULL_REQUEST_GROUPS.has(group.key);
+    if (groups.some(finished)) {
+      const active = sortPullRequestGroups(
+        groups.filter((group) => !finished(group)),
+        sort,
+        searchText,
+        hasMeasuredSize,
+        involvement,
+      );
+      return [...active, ...groups.filter(finished)];
+    }
+  }
   if (sort === "ready") {
     return searchText.trim().length === 0
       ? sortWithinGroups((entries) => rankPullRequestsByMergeReadiness(entries, hasMeasuredSize))
@@ -808,7 +969,11 @@ export function sortPullRequestGroups<Entry extends PullRequestListEntry>(
   if (sort === "blocked") {
     if (searchText.trim().length > 0) return groups;
     const role = (key: PullRequestGroupKey) =>
-      key === "others" ? involvement : key === "authored" ? "authored" : "reviewing";
+      key === "authored" || key === "ready" || key === "open"
+        ? "authored"
+        : key === "others"
+          ? involvement
+          : "reviewing";
     return groups.map((group) => {
       const groupRole = role(group.key);
       if (groupRole === "all") return group;
@@ -1096,4 +1261,13 @@ export function isPullRequestSearchShortcut(event: ShortcutEventLike): boolean {
     !event.shiftKey &&
     resolveEventKeys(event).has("f")
   );
+}
+
+const TITLE_PREFIX =
+  /^(?:(?:feat|fix|chore|docs|refactor|test|ci|perf|build|style|revert)(?:\([^()]+\))?!?:|\[[^[\]]{1,24}\]:?)\s+(?=\S)/i;
+
+/** Splits off a conventional-commit or bracketed prefix, trailing space included. */
+export function splitConventionalTitle(title: string): { prefix: string | null; rest: string } {
+  const prefix = TITLE_PREFIX.exec(title)?.[0] ?? null;
+  return { prefix, rest: prefix === null ? title : title.slice(prefix.length) };
 }

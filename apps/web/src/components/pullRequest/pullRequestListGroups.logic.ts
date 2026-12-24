@@ -13,17 +13,21 @@ import { pullRequestSurfaceId } from "~/rightPanelStore";
 import {
   filterPullRequestsByInvolvement,
   groupPullRequestsByInvolvement,
+  FINISHED_PULL_REQUEST_GROUPS,
   matchesPullRequestFilters,
   matchesPullRequestQuery,
   partitionPullRequestsWithPriority,
   pullRequestEntryKey,
   pullRequestEntryViewer,
+  pullRequestSections,
   rankPullRequestMatches,
   type PullRequestPartitionsSnapshot,
 } from "./pullRequestList.logic";
 
 export const pullRequestListEntryId = (target: Parameters<typeof pullRequestSurfaceId>[0]) =>
   pullRequestSurfaceId({ ...target, repository: target.repository.toLowerCase() });
+
+const NO_MORE_ROWS = { entries: [], truncated: new Set<never>() };
 
 /** The held rows narrowed to what the reader asked for, in the groups the list shows. */
 export function pullRequestGroups({
@@ -41,6 +45,7 @@ export function pullRequestGroups({
   authored,
   reviewing,
   partitionsWanted,
+  more = NO_MORE_ROWS,
 }: {
   known: ReadonlyArray<EnvironmentPullRequestEntry>;
   /** The text-free rows already loaded, or undefined when the typed filters cannot vet them. */
@@ -57,6 +62,8 @@ export function pullRequestGroups({
   authored: ReadonlyArray<EnvironmentPullRequestEntry> | undefined;
   reviewing: ReadonlyArray<EnvironmentPullRequestEntry> | undefined;
   partitionsWanted: boolean;
+  /** Rows for the Reviewing and Authored sections that the list itself did not ask for. */
+  more?: Parameters<typeof pullRequestSections<EnvironmentPullRequestEntry>>[2];
 }) {
   const searchingHosts = new Set(
     providers.flatMap((provider) => (provider.searchesOnHost ? [provider.host] : [])),
@@ -92,7 +99,16 @@ export function pullRequestGroups({
   })();
 
   const groups = (() => {
-    if (involvement !== "all") return [{ key: "others" as const, label: "", entries }];
+    if (involvement !== "all") {
+      return pullRequestSections(involvement, entries, {
+        ...more,
+        entries: more.entries.filter(
+          (entry) =>
+            !hasLocalFilters ||
+            matchesPullRequestFilters(entry, localFilters, pullRequestEntryViewer(entry, viewers)),
+        ),
+      });
+    }
     if (baselineEmpty) {
       return groupPullRequestsByInvolvement(entries, viewers);
     }
@@ -118,9 +134,12 @@ export function pullRequestGroups({
       ]),
     ),
   );
+  // Finished rows show no line counts, so none are read for them.
   const entriesByStatsKey: ReadonlyMap<string, EnvironmentPullRequestEntry> = new Map(
     groups.flatMap((group) =>
-      group.entries.map((entry) => [pullRequestEntryKey(entry), entry] as const),
+      FINISHED_PULL_REQUEST_GROUPS.has(group.key)
+        ? []
+        : group.entries.map((entry) => [pullRequestEntryKey(entry), entry] as const),
     ),
   );
   const heldPullRequestsBySurface = new Map(

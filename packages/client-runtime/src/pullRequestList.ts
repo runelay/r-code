@@ -393,6 +393,7 @@ export function pullRequestViewMatches(
         ?.map((group) => [...group].sort())
         .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
       controls.filters.excludedLabels ? [...controls.filters.excludedLabels].sort() : undefined,
+      controls.filters.reviewed,
     ]);
   return key(view) === key(scope);
 }
@@ -422,6 +423,7 @@ export function pullRequestListRowsAreEqual(
       previous.checksState === next.checksState &&
       previous.reviewDecision === next.reviewDecision &&
       previous.viewerReviewRequested === next.viewerReviewRequested &&
+      previous.viewerTeamReviewRequested === next.viewerTeamReviewRequested &&
       previous.author?.login === next.author?.login &&
       previous.author?.avatarUrl === next.author?.avatarUrl &&
       previous.stack?.position === next.stack?.position &&

@@ -36,6 +36,8 @@ export function heldComposerSendBannerItem(
   return {
     id: HELD_COMPOSER_SEND_BANNER_ID,
     variant: "info",
+    live: true,
+    pillSlot: "held-send",
     icon: <Spinner size="xs" aria-hidden="true" />,
     title: <HeldComposerSendStatus draftTarget={input.draftTarget} />,
     description: resolve(msg("Edit or press Esc to cancel")),

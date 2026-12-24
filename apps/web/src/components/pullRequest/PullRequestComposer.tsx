@@ -2,7 +2,9 @@ import { sourceControlClients } from "@t3tools/client-runtime/source-control-cli
 import type { EnvironmentId, PullRequestDetailView, PullRequestRef } from "@t3tools/contracts";
 import { MessageSquareIcon, Trash2Icon, XIcon } from "lucide-react";
 import { T, useGT, plural, part, select } from "gt-react";
-import { useRef, useState } from "react";
+import { useRef, useState, type RefObject } from "react";
+
+import { cn } from "~/lib/utils";
 
 import { Button } from "../ui/button";
 import { OpenPopupRegistration } from "../ui/open-popups";
@@ -29,6 +31,7 @@ export function PullRequestComposer({
   onCommented,
   onReviewSubmitted,
   openReviewRequest,
+  reviewAnchor,
 }: {
   environmentId: EnvironmentId;
   reference: PullRequestRef;
@@ -43,6 +46,8 @@ export function PullRequestComposer({
   onCommented: () => void;
   onReviewSubmitted: () => void;
   openReviewRequest?: number | undefined;
+  /** Set where the tab shows its own comment box: this then only holds the review it opens. */
+  reviewAnchor?: RefObject<HTMLElement | null> | undefined;
 }) {
   const gt = useGT();
   const term = changeRequestTermKind(sourceControlClients.get(detail.provider).changeRequest);
@@ -72,7 +77,8 @@ export function PullRequestComposer({
   );
   if (!canComment && verdicts.length === 0) return null;
 
-  const mode = canComment ? (verdicts.length === 0 ? "comment" : requestedMode) : "review";
+  const offersComment = canComment && reviewAnchor === undefined;
+  const mode = offersComment ? (verdicts.length === 0 ? "comment" : requestedMode) : "review";
 
   return (
     <Popover
@@ -84,7 +90,13 @@ export function PullRequestComposer({
     >
       {open ? <OpenPopupRegistration /> : null}
       <PopoverTrigger
-        render={<Button size="icon" variant="glass" />}
+        render={
+          <Button
+            size="icon"
+            variant="glass"
+            className={cn(reviewAnchor !== undefined && "invisible")}
+          />
+        }
         aria-label={
           pendingComments.length > 0
             ? gt`${plural(
@@ -143,6 +155,7 @@ export function PullRequestComposer({
         align="end"
         sideOffset={8}
         width="lg"
+        {...(reviewAnchor === undefined ? {} : { anchor: reviewAnchor, finalFocus: reviewAnchor })}
         initialFocus={mode === "review" ? reviewRef : commentRef}
         aria-label={gt`${select(
           { term },
@@ -154,7 +167,7 @@ export function PullRequestComposer({
         )} composer`}
       >
         <div className="mb-3 flex items-center justify-between gap-2">
-          {canComment && verdicts.length > 0 ? (
+          {offersComment && verdicts.length > 0 ? (
             <ToggleGroup
               aria-label={gt`Composer mode`}
               variant="segmented"

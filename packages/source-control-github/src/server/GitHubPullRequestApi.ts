@@ -1104,6 +1104,7 @@ function filterQualifiers(
     ...(filters.checks === undefined
       ? []
       : [`status:${filters.checks === "passing" ? "success" : "failure"}`]),
+    ...(filters.reviewed === undefined ? [] : [`reviewed-by:${viewer}`, `-author:${viewer}`]),
   ];
 }
 
@@ -1113,6 +1114,8 @@ function matchesFilters(
   viewer: string,
 ): boolean {
   if (filters === undefined) return true;
+  // The plain listing names no reviewers, so only search can answer this.
+  if (filters.reviewed) return false;
   const labels = new Set(item.labels.map((label) => label.name.trim().toLowerCase()));
   const holds = (label: string) => labels.has(label.trim().toLowerCase());
   return (
