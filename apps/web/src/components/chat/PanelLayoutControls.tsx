@@ -1,10 +1,11 @@
 import {
-  PanelBottomIcon,
-  PanelRightIcon,
-  SquareMenuIcon,
-  Maximize2Icon,
-  Minimize2Icon,
-} from "lucide-react";
+  ArrowExpand01Icon,
+  ArrowShrink02Icon,
+  LayoutBottomIcon,
+  LayoutRightIcon,
+  Note01Icon,
+} from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { useGT } from "gt-react";
 import { memo, type ReactNode, useLayoutEffect, useRef } from "react";
 
@@ -73,7 +74,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
       variant="ghost"
       size="sm"
     >
-      <SquareMenuIcon className="size-4" />
+      <HugeiconsIcon icon={Note01Icon} strokeWidth={1.5} className="size-4" />
     </Toggle>
   );
   const threadPanelControl = (
@@ -123,7 +124,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
             size="sm"
             disabled={!terminalAvailable}
           >
-            <PanelBottomIcon className="size-4" />
+            <HugeiconsIcon icon={LayoutBottomIcon} strokeWidth={1.5} className="size-4" />
           </Toggle>
         </SharedTooltipTrigger>
       ) : null}
@@ -163,7 +164,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
             size="sm"
             disabled={!rightPanelAvailable}
           >
-            <PanelRightIcon className="size-4" />
+            <HugeiconsIcon icon={LayoutRightIcon} strokeWidth={1.5} className="size-4" />
           </Toggle>
         </SharedTooltipTrigger>
       ) : null}
@@ -198,7 +199,11 @@ export const RightPanelMaximizeControl = memo(function RightPanelMaximizeControl
           variant="ghost"
           size="sm"
         >
-          {maximized ? <Minimize2Icon className="size-4" /> : <Maximize2Icon className="size-4" />}
+          <HugeiconsIcon
+            icon={maximized ? ArrowShrink02Icon : ArrowExpand01Icon}
+            strokeWidth={1.5}
+            className="size-4"
+          />
         </Toggle>
       }
       label={tooltipLabel}

@@ -1,5 +1,5 @@
 import { SYSTEM_LANGUAGE } from "@t3tools/client-runtime/locales";
-import { GlobeIcon } from "lucide-react";
+import { GlobeIcon } from "~/components/appIcons";
 
 const REGIONAL_INDICATOR_OFFSET = 0x1f1e6 - 65;
 

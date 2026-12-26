@@ -1,5 +1,5 @@
 import { T, useGT, useMessages, select } from "gt-react";
-import { BookmarkIcon, CheckIcon, PlusIcon } from "lucide-react";
+import { BookmarkIcon, CheckIcon, PlusIcon } from "~/components/appIcons";
 import { useId, useState } from "react";
 import type * as Schema from "effect/Schema";
 import {
@@ -274,7 +274,6 @@ export function SavedViewsMenu<Preferences extends Stored, Stored, Encoded>({
                 </Label>
                 <Input
                   id={inputId}
-                  dir="auto"
                   autoFocus
                   value={editor?.name ?? ""}
                   maxLength={SAVED_VIEW_NAME_MAX_LENGTH}

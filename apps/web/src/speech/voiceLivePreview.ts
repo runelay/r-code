@@ -1,5 +1,5 @@
 import { resolveTranscriptCommit } from "@t3tools/client-runtime/voice-input";
-import type { SpeechStreamText } from "@t3tools/contracts";
+import type { SpeechStreamText } from "@t3tools/contracts/speech";
 
 type WordToken = {
   readonly word: string;

@@ -1,9 +1,9 @@
 import {
   DESKTOP_APP_ACTIVATION_PROTOCOL_VERSION,
   DesktopAppActivationPlatform,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/desktopAppActivation";
 import * as Schema from "effect/Schema";
-import { FolderPlusIcon } from "lucide-react";
+import { FolderPlusIcon } from "~/components/appIcons";
 import { useGT } from "gt-react";
 import { useState, type DragEvent, type ReactNode } from "react";
 

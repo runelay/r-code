@@ -1,7 +1,7 @@
 import { useGT } from "gt-react";
 import { memo } from "react";
 
-import { BookmarkIcon, ChevronDownIcon } from "lucide-react";
+import { BookmarkIcon, ChevronDownIcon } from "~/components/appIcons";
 
 import { cn } from "~/lib/utils";
 

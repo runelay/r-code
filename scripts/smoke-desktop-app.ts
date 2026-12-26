@@ -1,4 +1,4 @@
-// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console, effecttsgo/global-timers -- standalone script with no Effect runtime: spawns the packaged app, prints progress, uses plain deadlines
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console, effecttsgo/global-timers, t3code/no-global-process-runtime -- standalone script with no Effect runtime: spawns the packaged app, prints progress, uses plain deadlines
 // Launches a packaged desktop app against a seeded T3 home, opens a thread, and checks its
 // messages render. Release jobs run it so a build whose backend or bundle cannot start fails
 // before it is published.
@@ -141,15 +141,16 @@ try {
   }
   process.exitCode = 1;
 } finally {
-  await browser?.close().catch(() => {});
   if (child?.pid !== undefined && child.exitCode === null && child.signalCode === null) {
     // Let the app quit cleanly, but a hung app never does; kill it so the job does not wait.
     const exited = new Promise((resolve) => child?.once("exit", resolve));
-    if (process.platform === "win32")
+    if (NodeOS.platform() === "win32")
       NodeChildProcess.spawnSync("taskkill", ["/pid", String(child.pid), "/t", "/f"]);
     else child.kill("SIGTERM");
     await Promise.race([exited, NodeTimersPromises.setTimeout(10_000, undefined, { ref: false })]);
     child.kill("SIGKILL");
   }
+  // Closing while the app still runs can wait 30s for a reply that never comes.
+  await browser?.close().catch(() => {});
   NodeFS.rmSync(home, { recursive: true, force: true, maxRetries: 5 });
 }

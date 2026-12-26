@@ -1,6 +1,6 @@
 import { secretRequestPrivacyNote } from "@t3tools/client-runtime/secret-request";
 import { useMessages } from "gt-react";
-import { LockIcon } from "lucide-react";
+import { LockIcon } from "~/components/appIcons";
 import { ContextChip, ContextChipLabel } from "../ContextChip";
 
 export function SavedSecretChip({ name, copyMarkdown }: { name: string; copyMarkdown?: string }) {

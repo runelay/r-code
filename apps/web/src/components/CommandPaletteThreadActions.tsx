@@ -1,4 +1,5 @@
-import type { ContextMenuItem, ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ContextMenuItem } from "@t3tools/contracts/ipc";
 import {
   ArchiveIcon,
   CheckIcon,
@@ -9,7 +10,7 @@ import {
   FolderPlusIcon,
   GitBranchIcon,
   HashIcon,
-  type LucideIcon,
+  type AppIcon,
   ListTreeIcon,
   UngroupIcon,
   MailOpenIcon,
@@ -23,7 +24,7 @@ import {
   SquareArrowOutUpRightIcon,
   TimerIcon,
   Trash2Icon,
-} from "lucide-react";
+} from "~/components/appIcons";
 
 import { useThreadActionMenu } from "../hooks/useThreadActionMenu";
 import {
@@ -34,7 +35,7 @@ import {
 } from "./CommandPalette.logic";
 import { THREAD_ACTION_SHORTCUTS, type ThreadActionMenuId } from "./threadActionMenu.logic";
 
-const ICONS: Record<string, LucideIcon> = {
+const ICONS: Record<string, AppIcon> = {
   "list-tree": ListTreeIcon,
   ungroup: UngroupIcon,
   archive: ArchiveIcon,

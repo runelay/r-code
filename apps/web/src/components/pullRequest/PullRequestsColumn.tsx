@@ -1,6 +1,6 @@
-import type { PullRequestInvolvement, PullRequestListState } from "@t3tools/contracts";
+import type { PullRequestInvolvement, PullRequestListState } from "@t3tools/contracts/pullRequest";
 import { T, useGT, useMessages } from "gt-react";
-import { SearchIcon } from "lucide-react";
+import { SearchIcon } from "~/components/appIcons";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 import { isElectron } from "~/env";

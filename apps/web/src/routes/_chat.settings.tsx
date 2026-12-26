@@ -19,7 +19,7 @@ import {
 } from "react";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { resolveEventKeys } from "@t3tools/shared/keybindings";
-import { ChevronLeftIcon, RotateCcwIcon, XIcon } from "lucide-react";
+import { ChevronLeftIcon, RotateCcwIcon, XIcon } from "~/components/appIcons";
 import { Button } from "../components/ui/button";
 import { closeOpenPopups } from "../components/ui/open-popups";
 import { SharedTooltipTrigger } from "../components/ui/shared-tooltip";

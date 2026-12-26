@@ -2,7 +2,8 @@ import type { PreviewCard as PreviewCardPrimitive } from "@base-ui/react/preview
 import { isAtomCommandInterrupted } from "@t3tools/client-runtime/state/runtime";
 import { T, useMessages, Var } from "gt-react";
 import { parsePullRequestAnchor, pullRequestLinkCommit } from "@t3tools/shared/pullRequestAnchor";
-import type { EnvironmentId, PullRequestRef } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { PullRequestRef } from "@t3tools/contracts/pullRequest";
 import {
   cloneElement,
   useRef,
@@ -10,6 +11,7 @@ import {
   type ComponentPropsWithoutRef,
   type MouseEvent,
   type ReactElement,
+  type ReactNode,
 } from "react";
 
 import { RelativeTime } from "~/components/RelativeTime";
@@ -44,6 +46,7 @@ export function PullRequestLinkPreview({
   startOpen,
   onOpenPullRequest,
   onOpenFallback,
+  fallback,
 }: {
   link: PullRequestLinkElement;
   originalUrl: string;
@@ -53,6 +56,7 @@ export function PullRequestLinkPreview({
   startOpen?: () => () => boolean;
   onOpenPullRequest?: (url: string) => boolean;
   onOpenFallback?: (url: string) => Promise<void>;
+  fallback?: ReactNode;
 }) {
   const messages = useMessages();
   const [open, setOpen] = useState(false);
@@ -114,7 +118,8 @@ export function PullRequestLinkPreview({
       : link;
   const preview = previewQuery.data;
   const card = preview ?? summary;
-  const showUrlTooltip = open && previewQuery.error !== null && card === null;
+  const showCard = card !== null || (previewQuery.error !== null && fallback !== undefined);
+  const showUrlTooltip = open && previewQuery.error !== null && !showCard;
   const state =
     card === null
       ? null
@@ -132,7 +137,7 @@ export function PullRequestLinkPreview({
       <Tooltip
         open={showUrlTooltip}
         onOpenChange={(nextOpen) => {
-          if (!nextOpen && card === null) previewActionsRef.current?.close();
+          if (!nextOpen && !showCard) previewActionsRef.current?.close();
         }}
       >
         <PreviewCardTrigger
@@ -142,50 +147,54 @@ export function PullRequestLinkPreview({
         />
         <TooltipPopup side="top">{originalUrl}</TooltipPopup>
       </Tooltip>
-      {card !== null ? (
+      {showCard ? (
         <PreviewCardPopup align="center" className="w-80 max-w-[calc(100vw-2rem)]">
           <div className="p-3">
-            <div className="min-w-0">
-              <div className="flex min-w-0 items-center gap-1.5 text-2xs text-muted-foreground">
-                <span className="min-w-0 truncate">{card.repository}</span>
-                <span className="shrink-0">#{card.number}</span>
-                <span aria-hidden>·</span>
-                {state === null ? null : (
-                  <span className="inline-flex shrink-0 items-center gap-1">
-                    <state.Icon aria-hidden className={`size-3 ${state.toneClassName}`} />
-                    {state.label}
-                  </span>
-                )}
-              </div>
-              {subject?.kind === "comment" ? (
-                <LinkedComment subject={subject} />
-              ) : subject?.kind === "commit" ? (
-                <LinkedCommit commit={subject.commit} />
-              ) : (
-                <p
-                  dir={textDirection(card.title)}
-                  className="mt-1 text-sm font-medium leading-snug text-foreground text-pretty"
-                >
-                  {card.title}
-                </p>
-              )}
-              {card.author === undefined || subject !== null ? null : (
-                <div className="mt-2 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-                  <PullRequestActorAvatar actor={card.author} className="size-4" />
-                  <span className="min-w-0 truncate">{authorLabel}</span>
-                  {createdAt === null ? null : (
-                    <>
-                      <span aria-hidden>·</span>
-                      <span className="shrink-0">
-                        <T>
-                          opened <Var>{createdAt}</Var>
-                        </T>
-                      </span>
-                    </>
+            {card === null ? (
+              fallback
+            ) : (
+              <div className="min-w-0">
+                <div className="flex min-w-0 items-center gap-1.5 text-2xs text-muted-foreground">
+                  <span className="min-w-0 truncate">{card.repository}</span>
+                  <span className="shrink-0">#{card.number}</span>
+                  <span aria-hidden>·</span>
+                  {state === null ? null : (
+                    <span className="inline-flex shrink-0 items-center gap-1">
+                      <state.Icon aria-hidden className={`size-3 ${state.toneClassName}`} />
+                      {state.label}
+                    </span>
                   )}
                 </div>
-              )}
-            </div>
+                {subject?.kind === "comment" ? (
+                  <LinkedComment subject={subject} />
+                ) : subject?.kind === "commit" ? (
+                  <LinkedCommit commit={subject.commit} />
+                ) : (
+                  <p
+                    dir={textDirection(card.title)}
+                    className="mt-1 text-sm font-medium leading-snug text-foreground text-pretty"
+                  >
+                    {card.title}
+                  </p>
+                )}
+                {card.author === undefined || subject !== null ? null : (
+                  <div className="mt-2 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+                    <PullRequestActorAvatar actor={card.author} className="size-4" />
+                    <span className="min-w-0 truncate">{authorLabel}</span>
+                    {createdAt === null ? null : (
+                      <>
+                        <span aria-hidden>·</span>
+                        <span className="shrink-0">
+                          <T>
+                            opened <Var>{createdAt}</Var>
+                          </T>
+                        </span>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </PreviewCardPopup>
       ) : null}
@@ -219,7 +228,11 @@ function LinkedComment({
         ) : (
           <>
             {author}
-            <PullRequestReviewOutcomeBadge outcome={outcome} className="shrink-0" />
+            <PullRequestReviewOutcomeBadge
+              outcome={outcome}
+              historical={subject.approvalConfirmed === false}
+              className="shrink-0"
+            />
           </>
         )}
         <span aria-hidden>·</span>

@@ -12,7 +12,7 @@ import {
 import { restrictToFirstScrollableAncestor, restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import { SortableContext, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { useGT, useMessages } from "gt-react";
-import { GripVerticalIcon } from "lucide-react";
+import { GripVerticalIcon } from "~/components/appIcons";
 import { memo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { usePortalContainer } from "../ui/portal-container";
@@ -184,7 +184,7 @@ export function ThreadDetailsBlocks(props: {
                 key={`tray-${trays.length}`}
                 aria-label={gt`Workspace`}
                 data-workspace-tray
-                className="flex flex-col not-has-[[data-thread-details-block]:not(:empty)]:hidden"
+                className="flex flex-col not-has-[[data-thread-details-block]>*]:hidden"
               >
                 {parts.map((part, partIndex) => {
                   const surface = part[0]!.surface;
@@ -198,7 +198,7 @@ export function ThreadDetailsBlocks(props: {
                       data-workspace-rows={!meters || undefined}
                       data-workspace-meters={meters || undefined}
                       className={cn(
-                        "not-has-[[data-thread-details-block]:not(:empty)]:hidden",
+                        "not-has-[[data-thread-details-block]>*]:hidden",
                         meters && "flex flex-col gap-0.5",
                       )}
                     >

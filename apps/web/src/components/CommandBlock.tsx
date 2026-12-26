@@ -1,5 +1,5 @@
 import { msg, useGT } from "gt-react";
-import { CheckIcon, CopyIcon } from "lucide-react";
+import { CheckIcon, CopyIcon } from "~/components/appIcons";
 
 import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
 import { cn } from "~/lib/utils";
@@ -32,7 +32,7 @@ export function CommandBlock({
         className,
       )}
     >
-      <span className="min-w-0 truncate">
+      <span className="min-w-0 truncate" dir="ltr">
         <span className="mr-2 text-muted-foreground">$</span>
         {command}
       </span>

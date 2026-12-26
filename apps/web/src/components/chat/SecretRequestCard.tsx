@@ -1,4 +1,4 @@
-import { pipe } from "effect/Function";
+import * as Function from "effect/Function";
 import {
   secretRequestAnswerInput,
   secretRequestDisplay,
@@ -19,13 +19,11 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import {
-  AuthProvidersManageScope,
-  type EnvironmentId,
-  type OrchestrationV2ProjectedTurnItem,
-  type SecretProviderId,
-  type ServerSettings,
-} from "@t3tools/contracts";
+import { AuthProvidersManageScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts/orchestrationV2";
+import type { SecretProviderId } from "@t3tools/contracts/secretReference";
+import type { ServerSettings } from "@t3tools/contracts/settings";
 import { useAtomValue } from "@effect/atom-react";
 import { hasFeatureFlag } from "@t3tools/client-runtime/state/server";
 import { T, useGT, useMessages } from "gt-react";
@@ -38,10 +36,11 @@ import {
   LockIcon,
   MinusIcon,
   ShieldCheckIcon,
-} from "lucide-react";
+} from "~/components/appIcons";
 import { useEffect, useEffectEvent, useId, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { cn } from "~/lib/utils";
+import { textDirection } from "~/textDirection";
 
 import { serverEnvironment } from "../../state/server";
 import { useEnvironmentScope } from "../../state/session";
@@ -75,7 +74,7 @@ export function SecretRequestCard(props: {
         wrapLabel
         label={
           <>
-            {item.label} · {display.label}
+            <bdi dir={textDirection(item.label)}>{item.label}</bdi> · {display.label}
           </>
         }
       />
@@ -229,7 +228,7 @@ export function PendingSecretRequestForm(props: {
     }
     setValues(typed);
     if (!isAtomCommandInterrupted(result)) {
-      pipe(
+      Function.pipe(
         squashAtomCommandFailure(result),
         (failure) => secretRequestFailureMessage(failure, messages),
         setError,
@@ -253,6 +252,7 @@ export function PendingSecretRequestForm(props: {
   const labelClass = inPill
     ? "min-w-0 flex-1 ps-2 text-sm/5 font-medium wrap-anywhere text-foreground/95"
     : "flex-1 truncate text-sm font-medium text-foreground";
+  const labelDirection = textDirection(item.label);
   const privacyNote = secretRequestPrivacyNote(item, messages);
   const prefix = !multiple && VARIABLE_NAME.test(item.label) ? item.label : null;
   // The pill styles its actions like a question's, the main one last.
@@ -317,11 +317,11 @@ export function PendingSecretRequestForm(props: {
         {/* The pill's summary carries the key icon. */}
         {inPill ? null : <KeyRoundIcon aria-hidden className="size-4 shrink-0 text-warning" />}
         {multiple ? (
-          <p dir="auto" className={labelClass}>
+          <p dir={labelDirection} className={labelClass}>
             {item.label}
           </p>
         ) : (
-          <label dir="auto" htmlFor={inputId(0)} className={labelClass}>
+          <label dir={labelDirection} htmlFor={inputId(0)} className={labelClass}>
             {item.label}
           </label>
         )}
@@ -348,7 +348,9 @@ export function PendingSecretRequestForm(props: {
             padding="compact"
             touchBackdrop
           >
-            <p className="text-sm font-medium wrap-anywhere">{item.label}</p>
+            <p dir={labelDirection} className="text-sm font-medium wrap-anywhere">
+              {item.label}
+            </p>
             <p className="text-xs text-muted-foreground">{privacyNote}</p>
           </PopoverPopup>
         </Popover>
@@ -362,6 +364,7 @@ export function PendingSecretRequestForm(props: {
       >
         {reason.before !== "" || reason.link !== null ? (
           <p
+            dir={textDirection(item.reason)}
             className={cn(
               "min-w-0 px-1 wrap-anywhere whitespace-pre-line text-muted-foreground",
               inPill ? "text-xs" : "text-sm",
@@ -522,6 +525,7 @@ function SecretRequestField(props: {
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <label
+        dir={input.labelDirection}
         htmlFor={props.id}
         className="px-1 text-xs font-medium wrap-anywhere text-muted-foreground"
       >

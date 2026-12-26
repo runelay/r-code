@@ -8,7 +8,7 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
   ChevronUpIcon,
-} from "lucide-react";
+} from "~/components/appIcons";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import {
   applyThemeColorPreview,
@@ -974,7 +974,6 @@ export function ThemeEditorPanel({
       <Input
         autoFocus
         size="sm"
-        dir="auto"
         onChange={(event) => {
           setName(event.currentTarget.value);
           setError(null);

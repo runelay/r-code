@@ -1,8 +1,9 @@
-import type { AgentMcpServer, EnvironmentId } from "@t3tools/contracts";
-import { isRunelayPortable, runelayConnectorName } from "@t3tools/contracts";
+import type { AgentMcpServer } from "@t3tools/contracts/agentTools";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { isRunelayPortable, runelayConnectorName } from "@t3tools/contracts/runelay";
 import { useNavigate } from "@tanstack/react-router";
 import { T, useGT, useMessages } from "gt-react";
-import { ArrowUpRightIcon, CheckIcon } from "lucide-react";
+import { ArrowUpRightIcon, CheckIcon } from "~/components/appIcons";
 import { useState } from "react";
 
 import { formatEnvironmentQueryError, useEnvironmentQuery } from "../../state/query";

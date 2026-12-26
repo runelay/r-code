@@ -6,7 +6,7 @@ import {
   MinusIcon,
   PlusIcon,
   RotateCcwIcon,
-} from "lucide-react";
+} from "~/components/appIcons";
 import { T, useGT, useMessages } from "gt-react";
 import { useEffect, useRef, useState } from "react";
 import {

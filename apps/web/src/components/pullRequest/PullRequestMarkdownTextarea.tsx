@@ -1,10 +1,9 @@
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
-  ProjectId,
   PullRequestDetailView,
   PullRequestRef,
   PullRequestReferenceCandidate,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
 import {
   debouncedPullRequestCompletionSearch,
   detectPullRequestComposerTrigger,
@@ -16,7 +15,7 @@ import {
   type PullRequestComposerTrigger,
 } from "@t3tools/shared/pullRequestComposerTrigger";
 import { msg, useMessages } from "gt-react";
-import { CircleCheckIcon, CircleDotIcon } from "lucide-react";
+import { CircleCheckIcon, CircleDotIcon } from "~/components/appIcons";
 import { useId, useState, type Ref } from "react";
 import { flushSync } from "react-dom";
 
@@ -129,7 +128,9 @@ function CompletionRow({ completion }: { completion: PullRequestCompletion }) {
         <PullRequestActorAvatar actor={actor} className="size-5" />
         <span className="truncate font-medium">{actor.login}</span>
         {actor.name && actor.name !== actor.login ? (
-          <span className="min-w-0 truncate text-muted-foreground">{actor.name}</span>
+          <span dir="auto" className="min-w-0 truncate text-muted-foreground">
+            {actor.name}
+          </span>
         ) : null}
       </>
     );

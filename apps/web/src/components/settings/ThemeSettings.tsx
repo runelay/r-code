@@ -8,7 +8,7 @@ import {
   SunIcon,
   Trash2Icon,
   UploadIcon,
-} from "lucide-react";
+} from "~/components/appIcons";
 import { useState, type ReactElement } from "react";
 import { useEnvironmentThemeDefinitions } from "../../hooks/useEnvironmentTheme";
 import { readThemeHalvesRaw } from "../../hooks/useTheme";
@@ -249,7 +249,9 @@ function ThemeLibraryCard({
                         className="pointer-events-none absolute bottom-0 left-1/2 inline-flex max-w-24 -translate-x-1/2 items-center gap-1 text-2xs font-medium text-foreground"
                         style={{ marginLeft: rootOffsetX }}
                       >
-                        <span className="truncate">{selected.option.label}</span>
+                        <span dir="auto" className="truncate">
+                          {selected.option.label}
+                        </span>
                         {options.length > 1 ? (
                           <span className="shrink-0 rounded-full bg-muted px-1 text-3xs text-muted-foreground">
                             +{options.length - 1}
@@ -1026,7 +1028,10 @@ export function ThemeLibrary({
                         </span>
                       ))}
                     </span>
-                    <p className="max-w-full truncate text-center text-base font-medium text-foreground sm:text-sm">
+                    <p
+                      dir="auto"
+                      className="max-w-full truncate text-center text-base font-medium text-foreground sm:text-sm"
+                    >
                       {customTheme.label}
                     </p>
                   </label>

@@ -1,4 +1,4 @@
-import { ArrowUpIcon } from "lucide-react";
+import { ArrowUpIcon } from "~/components/appIcons";
 import type { ComponentProps } from "react";
 
 import { cn } from "~/lib/utils";

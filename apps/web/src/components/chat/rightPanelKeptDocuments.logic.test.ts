@@ -21,23 +21,19 @@ const attachment = (id: string, name: string, mimeType: string): RightPanelSurfa
 const diff: RightPanelSurface = { id: "diff", kind: "diff" };
 
 describe("keptDocumentSurfaceIds", () => {
-  const report = workspaceFile("docs/report.docx");
-  const sheet = workspaceFile("docs/budget.xlsx");
-  const deck = workspaceFile("docs/deck.pptx");
+  const report = workspaceFile("docs/report.odt");
+  const sheet = workspaceFile("docs/budget.ods");
+  const deck = workspaceFile("docs/deck.odp");
   const source = workspaceFile("src/index.ts");
-  // An upload can lose its extension; the MIME type still names it a Word document.
-  const upload = attachment(
-    "a1",
-    "upload",
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  );
+  const word = workspaceFile("docs/report.docx");
+  const upload = attachment("a1", "upload", "application/vnd.oasis.opendocument.text");
   const video = attachment("a2", "clip.mp4", "video/mp4");
-  const surfaces = [report, sheet, deck, source, upload, video, diff];
+  const surfaces = [report, sheet, deck, source, upload, word, video, diff];
 
   it("keeps workspace and attachment documents while another tab is selected", () => {
     let kept = keptDocumentSurfaceIds([], surfaces, report.id);
     kept = keptDocumentSurfaceIds(kept, surfaces, upload.id);
-    for (const other of [diff, source, video]) {
+    for (const other of [diff, source, word, video]) {
       kept = keptDocumentSurfaceIds(kept, surfaces, other.id);
       expect(kept).toEqual([upload.id, report.id]);
     }

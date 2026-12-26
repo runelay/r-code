@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { EnvironmentId, ProviderInstanceId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { useGT } from "gt-react";
@@ -16,7 +17,6 @@ const decodeProviderInstanceId = Schema.decodeUnknownOption(ProviderInstanceId);
 
 function SettingsProvidersRoute() {
   const target = Route.useSearch();
-  const navigate = Route.useNavigate();
   const { environment, scope, configPending } = useSettingsScope();
   const gt = useGT();
   if (!environment && configPending) {
@@ -38,14 +38,7 @@ function SettingsProvidersRoute() {
   return (
     <ProviderSettingsPanel
       environmentId={environment.environmentId}
-      {...(target.instanceId ? { instanceId: target.instanceId } : {})}
-      onOpenInstance={(instanceId) =>
-        void navigate({
-          search: (previous) => ({ ...previous, instanceId }),
-          hash: "",
-          state: { settingsFromList: true },
-        })
-      }
+      instanceId={target.instanceId}
       projectIds={
         scope.kind === "project" || scope.kind === "checkout"
           ? scope.members
@@ -53,7 +46,6 @@ function SettingsProvidersRoute() {
               .map((member) => member.id)
           : []
       }
-      scoped
     />
   );
 }

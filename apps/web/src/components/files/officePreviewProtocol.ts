@@ -1,6 +1,13 @@
 import type { PreviewPassword, PreviewUnlock } from "./previewUnlock";
-import type { OfficePreviewKind } from "@t3tools/shared/filePreview";
+import { officePreviewKind } from "@t3tools/shared/filePreview";
 import type { PreviewFailure } from "./previewFailure";
+
+export function inlineOfficePreviewKind(file: Parameters<typeof officePreviewKind>[0]) {
+  const kind = officePreviewKind(file);
+  return kind === "docx" || kind === "xlsx" || kind === "pptx" ? null : kind;
+}
+
+export type OfficePreviewKind = NonNullable<ReturnType<typeof inlineOfficePreviewKind>>;
 
 export const OFFICE_PREVIEW_MAX_BYTES = 50 * 1024 * 1024;
 
@@ -14,17 +21,8 @@ export interface OfficeFileSource {
   readonly sizeBytes?: number;
   readonly allowLargeFile: boolean;
   readonly onLoadAnyway: () => void;
+  readonly onLoad?: () => void;
 }
-export const OFFICE_PREVIEW_MAX_ROWS = 250_000;
-export const OFFICE_PREVIEW_MAX_COLUMNS = 1024;
-
-/** Workbook settings used by the preview worker. */
-export type WorkbookView = {
-  /** The default cell style's widest digit, in CSS pixels. */
-  readonly digitWidth: number;
-  /** The theme's heading and body fonts, which chart text names as `+mj-lt` and `+mn-lt`. */
-  readonly themeFonts: { readonly major: string; readonly minor: string };
-};
 
 export type OfficeWorkerRequest =
   | PreviewUnlock
@@ -36,7 +34,12 @@ export type OfficeWorkerRequest =
 export type NotebookCell = {
   readonly kind: "markdown" | "code" | "raw";
   readonly source: string;
-  readonly outputs: { readonly kind: "text" | "image" | "html"; readonly text: string }[];
+  readonly outputs: {
+    readonly kind: "text" | "image" | "html";
+    readonly text: string;
+    /** The output's text, shown when its image cannot be drawn. */
+    readonly fallback?: string;
+  }[];
 };
 
 export type EpubLocation = { readonly index: number; readonly anchor?: string };
@@ -78,13 +81,6 @@ export type OfficeWorkerResult =
     }
   | { readonly type: "notebook"; readonly language: string; readonly cells: NotebookCell[] }
   | ({ readonly type: "error" } & PreviewFailure)
-  | {
-      readonly type: "docx" | "xlsx" | "pptx";
-      readonly bytes: ArrayBuffer;
-      readonly truncated: boolean;
-      /** For a workbook; undefined for other files. */
-      readonly view: WorkbookView | undefined;
-    }
   | {
       readonly type: "ods";
       readonly sheets: {

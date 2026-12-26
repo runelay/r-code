@@ -1,4 +1,3 @@
-import { createCanvasFrameSink } from "@t3tools/client-runtime/device/frame";
 import type { DuoControlState } from "@t3tools/client-runtime/device/duo-control";
 import {
   createDeviceStreamClient,
@@ -7,9 +6,10 @@ import {
   type DeviceStreamStatus,
 } from "@t3tools/client-runtime/device/stream";
 import type { DeviceHubAccess } from "@t3tools/client-runtime/state/deviceHubAccess";
-import type { DevicePlatform, EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { DevicePlatform } from "@t3tools/contracts/device";
 import type { M } from "gt-react";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 
 import { refreshDeviceHubAccess } from "~/state/device";
 import { deviceStreamScreenAtom } from "./deviceStreamScreen";
@@ -24,17 +24,11 @@ export interface DeviceStreamState {
   readonly mjpegGeneration: number;
   readonly input: { readonly connected: boolean; readonly detail?: string };
   readonly duoControl: DuoControlState;
-  readonly phoneUnavailable: boolean;
 }
 
 export interface DeviceStreamSession {
   readonly stream: DeviceStreamClient;
-  /** The stream draws here; the view mounts it and the 3D viewers sample it. */
   readonly canvas: HTMLCanvasElement;
-  readonly setFrameListener: (listener: (() => void) | null) => void;
-  /** Called when the hub rejects a Duo control, so the 3D viewer drops its optimistic pose. */
-  readonly setControlRejectedListener: (listener: (() => void) | null) => void;
-  readonly markPhoneUnavailable: () => void;
   readonly reconnect: () => void;
   readonly state: DeviceStreamState;
 }
@@ -61,7 +55,6 @@ export const IDLE_DEVICE_STREAM_STATE: DeviceStreamState = {
   mjpegGeneration: 0,
   input: { connected: false },
   duoControl: { pending: false, requested: null, error: null },
-  phoneUnavailable: false,
 };
 
 /** A device's video and input connection, live while a view reads it. */
@@ -72,8 +65,6 @@ export const deviceStreamSessionAtom = Atom.family((key: DeviceStreamKey) =>
     canvas.style.display = "block";
     canvas.style.width = "100%";
     canvas.style.height = "100%";
-    let frameListener: (() => void) | null = null;
-    let controlRejectedListener: (() => void) | null = null;
     let state = IDLE_DEVICE_STREAM_STATE;
     let session: DeviceStreamSession;
     const update = (patch: Partial<DeviceStreamState>) => {
@@ -88,14 +79,9 @@ export const deviceStreamSessionAtom = Atom.family((key: DeviceStreamKey) =>
         access: key.access,
         serveSimOnly: key.serveSimOnly,
       },
-      createCanvasFrameSink(canvas, () => frameListener?.()),
+      canvas,
       {
-        onDuoControl: (duoControl) => {
-          if (duoControl.error && duoControl.error !== state.duoControl.error)
-            controlRejectedListener?.();
-          update({ duoControl });
-        },
-        onDuoUnavailable: () => update({ phoneUnavailable: true }),
+        onDuoControl: (duoControl) => update({ duoControl }),
         onStatus: (status, detail) =>
           update({ status, detail, ...(status === "streaming" ? { hasFrame: true } : {}) }),
         onScreen: (screen) => {
@@ -114,16 +100,8 @@ export const deviceStreamSessionAtom = Atom.family((key: DeviceStreamKey) =>
     session = {
       stream: client,
       canvas,
-      setFrameListener: (listener) => {
-        frameListener = listener;
-      },
-      setControlRejectedListener: (listener) => {
-        controlRejectedListener = listener;
-      },
-      markPhoneUnavailable: () => update({ phoneUnavailable: true }),
       reconnect: () => {
         client.stop();
-        update({ phoneUnavailable: false });
         client.start();
       },
       state,

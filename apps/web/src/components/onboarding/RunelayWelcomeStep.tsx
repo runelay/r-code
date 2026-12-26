@@ -1,6 +1,7 @@
-import { type EnvironmentId, RUNELAY_MCP_SERVER_NAME } from "@t3tools/contracts";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { RUNELAY_MCP_SERVER_NAME } from "@t3tools/contracts/runelay";
 import { T, useGT } from "gt-react";
-import { BrainIcon, GraduationCapIcon, PlugIcon } from "lucide-react";
+import { BrainIcon, GraduationCapIcon, PlugIcon } from "~/components/appIcons";
 import * as Schema from "effect/Schema";
 import { type ReactNode, useState } from "react";
 

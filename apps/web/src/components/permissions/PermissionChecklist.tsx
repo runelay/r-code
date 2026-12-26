@@ -1,5 +1,5 @@
 import { T, useGT } from "gt-react";
-import { CircleCheckIcon } from "lucide-react";
+import { CircleCheckIcon } from "~/components/appIcons";
 import type { ComponentProps, ReactNode } from "react";
 import { Button } from "../ui/button";
 

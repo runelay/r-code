@@ -1,9 +1,9 @@
-import type { PullRequestAction } from "@t3tools/contracts";
+import type { PullRequestAction } from "@t3tools/contracts/pullRequest";
 import { type EnvironmentPullRequestEntry } from "@t3tools/client-runtime/pull-request-list-merge";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { msg, T, useMessages } from "gt-react";
-import { EyeIcon, SearchIcon, type LucideIcon } from "lucide-react";
+import { EyeIcon, SearchIcon, type AppIcon } from "~/components/appIcons";
 import { PullRequestChangeBreakdownStat } from "./PullRequestChangeBreakdownStat";
 import { PullRequestStackPopover } from "./PullRequestStackPopover";
 import {
@@ -41,7 +41,7 @@ function PullRequestRowStatusIcon({
   toneClassName,
   label,
 }: {
-  Icon: LucideIcon | PullRequestGlyphIcon;
+  Icon: AppIcon | PullRequestGlyphIcon;
   toneClassName?: string;
   label: string;
 }) {

@@ -1,5 +1,5 @@
 import { T3CHAT_PLAN_TUNNEL_LIMITS } from "@t3tools/contracts/relay";
-import { TriangleAlertIcon } from "lucide-react";
+import { TriangleAlertIcon } from "~/components/appIcons";
 import { mSource, msg, T, useGT } from "gt-react";
 import type { ReactNode } from "react";
 

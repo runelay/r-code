@@ -1,6 +1,7 @@
-import type { EnvironmentId, RunelaySignInProvider, RunelayStatus } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { RunelaySignInProvider, RunelayStatus } from "@t3tools/contracts/runelay";
 import { T, useGT, useMessages } from "gt-react";
-import { MailIcon } from "lucide-react";
+import { MailIcon } from "~/components/appIcons";
 import { type ReactNode, useRef, useState } from "react";
 
 import { readLocalApi } from "~/localApi";

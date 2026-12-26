@@ -9,18 +9,18 @@ import {
   linkRequestTargetName,
 } from "@t3tools/client-runtime/link-request";
 import type { ThreadStructureTurnItem } from "@t3tools/client-runtime/state/shell";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   OrchestrationV2ProjectedTurnItem,
   OrchestrationV2TurnItem,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import { mSource, msg, type M } from "gt-react";
 import {
   secretRequestDisplay,
   type SecretRequestItem,
 } from "@t3tools/client-runtime/secret-request";
 import { PendingSecretRequestForm } from "./SecretRequestCard";
-import { KeyRoundIcon, LinkIcon, MonitorUpIcon } from "lucide-react";
+import { KeyRoundIcon, LinkIcon, MonitorUpIcon } from "~/components/appIcons";
 
 import { peerLinkEnvironment } from "~/state/peerLinks";
 import { serverEnvironment } from "~/state/server";

@@ -1,4 +1,4 @@
-import { officePreviewKind } from "@t3tools/shared/filePreview";
+import { inlineOfficePreviewKind } from "../files/officePreviewProtocol";
 
 import type { RightPanelSurface } from "../../rightPanelStore";
 
@@ -11,7 +11,7 @@ const KEPT_DOCUMENT_LIMIT = 3;
 export function isOfficeDocumentSurface(surface: RightPanelSurface): surface is FileSurface {
   if (surface.kind !== "file") return false;
   return (
-    officePreviewKind(
+    inlineOfficePreviewKind(
       surface.attachment
         ? { name: surface.attachment.name, mimeType: surface.attachment.mimeType }
         : { name: surface.relativePath },

@@ -1,15 +1,15 @@
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   PullRequestCheck,
   PullRequestChecksState,
   PullRequestDetailView,
   PullRequestRef,
   PullRequestUpdateMethod,
-  ScopedThreadRef,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequest";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { formatDiffCount } from "@t3tools/client-runtime/diff-count";
 import { T, useGT, useMessages } from "gt-react";
-import { CircleCheckIcon, CircleDotIcon, HammerIcon } from "lucide-react";
+import { CircleCheckIcon, CircleDotIcon, HammerIcon } from "~/components/appIcons";
 import type { ReactNode } from "react";
 
 import { useFormattingLocale } from "~/i18n/I18nProvider";

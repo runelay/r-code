@@ -1,9 +1,6 @@
-import type {
-  EnvironmentId,
-  PullRequestArtifactsInput,
-  PullRequestRef,
-  ScopedThreadRef,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { PullRequestArtifactsInput, PullRequestRef } from "@t3tools/contracts/pullRequest";
 import { pullRequestArtifactDocument } from "@t3tools/shared/pullRequestArtifact";
 import { T, useGT } from "gt-react";
 import {
@@ -13,7 +10,7 @@ import {
   EyeIcon,
   FileTextIcon,
   PackageOpenIcon,
-} from "lucide-react";
+} from "~/components/appIcons";
 import { useImperativeHandle, useState, type Ref } from "react";
 
 import { useOpenLink } from "~/browser/useOpenLink";
