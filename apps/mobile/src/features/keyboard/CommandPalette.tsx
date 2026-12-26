@@ -402,13 +402,6 @@ export function CommandPalette(props: {
         run: () => openSettings(navigation, "SettingsTools"),
       },
       {
-        key: "wrapped",
-        kind: "action",
-        title: gt`Open Wrapped 2026`,
-        searchTerms: ["wrapped", "year", "recap", "review", "stats", "share"],
-        run: () => navigation.navigate("Wrapped"),
-      },
-      {
         key: "usage",
         kind: "action",
         title: gt({ context: "command, opens usage settings" })`Usage`,

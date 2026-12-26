@@ -475,13 +475,6 @@ function OpenCommandPaletteContent() {
         run: () => openAppLink({ kind: "settings", screen: { name: "HomeWidgets" } }),
       },
       {
-        key: "wrapped",
-        kind: "action",
-        title: m(msg("Open Wrapped 2026")),
-        searchTerms: ["wrapped", "year", "recap", "review", "stats", "share"],
-        run: () => openTabDetail("UsageTab", "Wrapped"),
-      },
-      {
         key: "usage",
         kind: "action",
         title: m(msg({ context: "command, opens usage settings" })`Usage`),

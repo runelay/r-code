@@ -792,7 +792,7 @@ function SidebarInset({ className, children, ...props }: React.ComponentProps<"m
     <main
       className={cn(
         "relative flex min-w-0 w-full flex-1 flex-col bg-(--app-shell)",
-        "md:p-(--workspace-panel-gap) md:pt-(--workspace-panel-gap-top) md:peer-data-[slot=sidebar]:ps-0",
+        "md:p-(--workspace-panel-gap) md:pt-[calc(var(--workspace-panel-gap-top)+var(--workspace-window-strip,0px))] md:peer-data-[slot=sidebar]:ps-0",
         className,
       )}
       data-slot="sidebar-inset"

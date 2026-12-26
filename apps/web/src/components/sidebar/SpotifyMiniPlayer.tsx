@@ -9,6 +9,8 @@ import {
 } from "~/components/appIcons";
 import { type ComponentProps, type ReactNode, useState } from "react";
 
+import { observeResize } from "~/lib/observeResize";
+
 import { Button } from "../ui/button";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import {
@@ -156,7 +158,30 @@ function SpotifyNowPlaying({ track }: { track: DesktopSpotifyTrack | null }) {
   );
 }
 
+// The rail centers its Settings button on this row, whatever the player's height.
+function observePlayerHeight(node: HTMLDivElement) {
+  const columns = node.closest<HTMLElement>("[data-sidebar-columns]");
+  if (!columns) return;
+  const stop = observeResize(node, ([entry]) => {
+    const height = entry?.borderBoxSize[0]?.blockSize ?? node.offsetHeight;
+    if (height > 0) columns.style.setProperty("--sidebar-player-height", `${height}px`);
+    else columns.style.removeProperty("--sidebar-player-height");
+  });
+  return () => {
+    stop();
+    columns.style.removeProperty("--sidebar-player-height");
+  };
+}
+
 export function SpotifyMiniPlayer() {
+  return (
+    <div ref={observePlayerHeight}>
+      <SpotifyPlayerBody />
+    </div>
+  );
+}
+
+function SpotifyPlayerBody() {
   const gt = useGT();
   const { state } = useSpotifySnapshot();
   switch (state.phase) {

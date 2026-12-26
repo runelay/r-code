@@ -1,8 +1,9 @@
 import {
   BubbleChatIcon,
   ChartColumnIcon,
-  GiftIcon,
   Settings01Icon,
+  SidebarLeft01Icon,
+  SidebarLeftIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
@@ -16,7 +17,6 @@ import { useAtomValue } from "@effect/atom-react";
 import { useHiddenNavigationEntries } from "../../hooks/useHiddenNavigationEntries";
 import { RunelayGlyph } from "../RunelayMark";
 import { hasMcpFailuresAtom } from "../../state/presentation";
-import { useWrappedUnopened } from "../../state/wrappedNotice";
 import { cn } from "../../lib/utils";
 import { usePullRequestsSupported } from "../../state/environments";
 import {
@@ -25,6 +25,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarTrigger,
+  useSidebar,
   useSidebarMobile,
   useSidebarVisibility,
 } from "../ui/sidebar";
@@ -37,8 +38,6 @@ import {
   SidebarUpdatePill,
   SidebarUpdateReadyButton,
 } from "./SidebarUpdatePill";
-import { SidebarEnvironmentPill } from "./SidebarEnvironmentPill";
-import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
@@ -51,7 +50,7 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   return (
     <div
       className={cn(
-        "relative flex h-[var(--workspace-topbar-height)] shrink-0 flex-row items-center gap-2 pr-2",
+        "relative mt-[var(--workspace-window-strip,0px)] flex h-(--workspace-topbar-height) shrink-0 flex-row items-center gap-2 pr-2 md:h-(--workspace-sidebar-header-height)",
         isElectron && "drag-region",
       )}
     >
@@ -62,38 +61,9 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
           aria-label={gt`Toggle main sidebar`}
         />
       </div>
-      <div className="relative z-10 flex h-8 min-w-0 flex-1 items-center justify-between gap-1">
-        <div className="ml-[var(--workspace-titlebar-content-left)] hidden min-w-0 items-center md:flex">
-          <SidebarEnvironmentPill />
-        </div>
-      </div>
     </div>
   );
 });
-
-export function SidebarBrandWidthProbe({
-  onWidthChange,
-}: {
-  onWidthChange: (width: number) => void;
-}) {
-  const observeWidth = (probe: HTMLDivElement) => {
-    return observeResize(probe, ([entry]) => {
-      if (entry) onWidthChange(entry.borderBoxSize[0]?.inlineSize ?? probe.offsetWidth);
-    });
-  };
-
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none invisible fixed top-0 left-0 flex w-max border-r border-transparent pr-3"
-      ref={observeWidth}
-    >
-      <div className="ml-[var(--workspace-titlebar-content-left)] flex gap-1">
-        <div className="w-40" />
-      </div>
-    </div>
-  );
-}
 
 function SidebarUtilityItem({
   icon,
@@ -127,11 +97,12 @@ export const SidebarRailNav = memo(function SidebarRailNav() {
   const navigateToMainApp = useNavigateToMainApp();
   const gt = useGT();
   const { isMobile, setOpenMobile } = useSidebarMobile();
+  const { toggleSidebar } = useSidebar();
+  const sidebarVisible = useSidebarVisibility();
   const isOnUtilityPage = useLocation({
     select: (location) => isSidebarUtilityPage(location.pathname),
   });
   const hasMcpFailures = useAtomValue(hasMcpFailuresAtom);
-  const isWrappedUnopened = useWrappedUnopened();
   const pullRequestsSupported = usePullRequestsSupported();
   const [hiddenEntries] = useHiddenNavigationEntries();
   const closeMobileSidebar = () => {
@@ -166,18 +137,19 @@ export const SidebarRailNav = memo(function SidebarRailNav() {
     void navigate({ to: "/usage" });
   };
 
-  const handleWrappedClick = () => {
-    closeMobileSidebar();
-    void navigate({ to: "/wrapped" });
-  };
-
   const handleBackClick = () => {
     closeMobileSidebar();
     void navigateToMainApp();
   };
 
   return (
-    <nav className="hidden w-12 shrink-0 flex-col items-center pb-2 md:flex">
+    <nav
+      className="hidden w-12 shrink-0 flex-col items-center md:flex"
+      style={{
+        paddingBottom:
+          "calc(var(--workspace-panel-gap) + (var(--sidebar-player-height, 2rem) - 2rem) / 2)",
+      }}
+    >
       <SidebarMenu className="w-auto items-center">
         <SidebarUtilityItem
           icon={<HugeiconsIcon icon={BubbleChatIcon} strokeWidth={1.5} className="size-[18px]" />}
@@ -207,25 +179,21 @@ export const SidebarRailNav = memo(function SidebarRailNav() {
             onClick={handleUsageClick}
           />
         ) : null}
-        <SidebarUtilityItem
-          icon={
-            <>
-              <HugeiconsIcon icon={GiftIcon} strokeWidth={1.5} className="size-[18px]" />
-              {isWrappedUnopened ? (
-                <span
-                  aria-hidden
-                  className="absolute right-1 top-1 size-2 rounded-full bg-primary ring-2 ring-sidebar"
-                />
-              ) : null}
-            </>
-          }
-          label={gt`Wrapped 2026`}
-          onClick={handleWrappedClick}
-        />
       </SidebarMenu>
       <SidebarMenu className="mt-auto w-auto items-center">
         <SidebarHostPressureWarning />
         <SidebarUpdatePill />
+        <SidebarUtilityItem
+          icon={
+            <HugeiconsIcon
+              icon={sidebarVisible ? SidebarLeft01Icon : SidebarLeftIcon}
+              strokeWidth={1.5}
+              className="size-[18px]"
+            />
+          }
+          label={gt`Toggle main sidebar`}
+          onClick={toggleSidebar}
+        />
         <SidebarUtilityItem
           icon={
             <>
@@ -251,7 +219,7 @@ export function SidebarCollapsedRail() {
   return (
     <div
       inert={visible}
-      className="fixed inset-y-0 start-0 z-0 hidden w-(--sidebar-width-icon) justify-center bg-(--app-shell) pt-(--workspace-topbar-height) text-sidebar-foreground md:flex"
+      className="fixed inset-y-0 start-0 z-0 hidden w-(--sidebar-width-icon) justify-center bg-(--app-shell) pt-(--workspace-rail-top) text-sidebar-foreground md:flex"
     >
       <SidebarRailNav />
     </div>

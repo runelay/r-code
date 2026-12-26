@@ -92,8 +92,7 @@
     "./workflow": "./src/workflow.ts",
     "./workspaceFolders": "./src/workspaceFolders.ts",
     "./worktreeMcp": "./src/worktreeMcp.ts",
-    "./worktreeSetup": "./src/worktreeSetup.ts",
-    "./wrapped": "./src/wrapped.ts"
+    "./worktreeSetup": "./src/worktreeSetup.ts"
   },
   "dependencies": {
     "effect": "catalog:"
