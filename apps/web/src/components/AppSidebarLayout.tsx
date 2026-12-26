@@ -44,7 +44,7 @@ import { BackgroundThreadAnnouncer } from "./BackgroundThreadAnnouncer";
 import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
 import { RecentThreadSwitcher } from "./recentThreads/RecentThreadSwitcher";
 import ThreadSidebar from "./Sidebar";
-import { SidebarBrandWidthProbe, SidebarCollapsedRail } from "./sidebar/SidebarChrome";
+import { SidebarCollapsedRail } from "./sidebar/SidebarChrome";
 import { isAppModalPage } from "./sidebar/mainAppLocation";
 import type { SidebarRouteReveal } from "./sidebar/routeReveal";
 import { useSidebarStageBackdropVariant } from "./SidebarStageBackdrop";
@@ -71,8 +71,6 @@ import { resolveThreadRouteRef } from "../threadRoutes";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 
 const MACOS_TRAFFIC_LIGHTS_LEFT_INSET = "var(--desktop-window-controls-inset, 90px)";
-// Wide enough that the panel starts after the window buttons instead of under them.
-const MACOS_RAIL_WIDTH = `calc(${MACOS_TRAFFIC_LIGHTS_LEFT_INSET} - 6px)`;
 
 function subscribeToViewportWidth(onChange: () => void): () => void {
   window.addEventListener("resize", onChange);
@@ -328,8 +326,6 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
   const gt = useGT();
   const router = useRouter();
   const usagePageOpen = useLocation({ select: (location) => location.pathname === "/usage" });
-  // Wrapped fills the window under the dialogs, where this control would sit on top of it.
-  const wrappedOpen = useLocation({ select: (location) => location.pathname === "/wrapped" });
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const { toggleSidebar } = useSidebar();
   const mobileSidebarSheetMounted = useMobileSidebarSheetMounted();
@@ -399,8 +395,8 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
     <div
       ref={appShellCommandsRef}
       className={cn(
-        "pointer-events-none fixed left-[var(--workspace-controls-left)] top-[var(--workspace-controls-top)] z-50 flex h-[var(--workspace-topbar-height)] items-center",
-        (mobileSidebarSheetMounted || wrappedOpen) && "hidden",
+        "pointer-events-none fixed left-[var(--workspace-controls-left)] top-[var(--workspace-controls-top)] z-50 flex h-[var(--workspace-topbar-height)] items-center md:hidden",
+        mobileSidebarSheetMounted && "hidden",
       )}
       data-sidebar-control=""
     >
@@ -455,9 +451,8 @@ export function AppSidebarLayout({
   const [sidebarWidth, setSidebarWidth] = useState(readInitialThreadSidebarWidth);
   // A clamped drag may not change width, so viewport changes need a separate subscription.
   const viewportWidth = useSyncExternalStore(subscribeToViewportWidth, readViewportWidth);
-  const [brandWidth, setBrandWidth] = useState(0);
   const interfaceFontSize = useClientSettings((settings) => settings.fontSizeInterface);
-  const sidebarMinimumWidth = resolveThreadSidebarMinimumWidth(brandWidth, interfaceFontSize);
+  const sidebarMinimumWidth = resolveThreadSidebarMinimumWidth(interfaceFontSize);
   const sidebarMaximumWidth = resolveThreadSidebarMaximumWidth(viewportWidth, sidebarMinimumWidth);
   const resetSidebarWidth = () => {
     try {
@@ -475,7 +470,12 @@ export function AppSidebarLayout({
     isMacosDesktop && !isWindowFullscreen
       ? {
           "--workspace-controls-left": MACOS_TRAFFIC_LIGHTS_LEFT_INSET,
-          "--sidebar-width-icon": MACOS_RAIL_WIDTH,
+          // The window buttons get their own strip; the rail and panels start below it.
+          "--workspace-window-strip": "32px",
+          "--workspace-rail-top":
+            "calc(var(--workspace-window-strip) + var(--workspace-panel-gap-top))",
+          "--workspace-titlebar-content-left": "var(--sidebar-width-icon)",
+          "--workspace-sidebar-header-height": "var(--workspace-panel-gap-top)",
         }
       : {}
   ) as CSSProperties;
@@ -496,7 +496,6 @@ export function AppSidebarLayout({
       >
         {showSidebar ? (
           <>
-            <SidebarBrandWidthProbe onWidthChange={setBrandWidth} />
             <SidebarCollapsedRail />
             <Sidebar
               side="left"
@@ -525,6 +524,9 @@ export function AppSidebarLayout({
         {children}
         <BackgroundThreadAnnouncer />
         <RecentThreadSwitcher />
+        {isMacosDesktop && !isWindowFullscreen ? (
+          <div aria-hidden className="drag-region fixed inset-x-0 top-0 z-40 h-8" />
+        ) : null}
         <SidebarControl showSidebar={showSidebar} />
         {isElectron ? <HistorySwipeNavigation /> : null}
       </SidebarProvider>
