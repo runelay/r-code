@@ -1,7 +1,7 @@
 import { RegistryContext } from "@effect/atom-react";
-import { AtomRegistry } from "effect/reactivity";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import "~/index.css";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
@@ -10,9 +10,6 @@ import { act, render, stubGlobal } from "../../../test/render";
 vi.mock(import("~/state/device"), async (original) => ({
   ...(await original()),
   useDeviceHubAccess: () => access,
-}));
-vi.mock(import("./DevicePhoneViewport"), () => ({
-  DevicePhoneViewport: () => <></>,
 }));
 import { DeviceStreamView } from "./DeviceStreamView";
 
@@ -86,7 +83,6 @@ function view() {
       deviceId="test"
       platform="ios"
       visible
-      allowPhoneView={false}
       renderControls={(controls) => (
         <output>
           {controls.handle?.inputConnected ? "Input connected" : "Input disconnected"}

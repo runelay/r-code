@@ -4,7 +4,7 @@ import { useAuth, useClerk } from "@clerk/react";
 import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
 import * as Schema from "effect/Schema";
 import { T, useGT } from "gt-react";
-import { FingerprintPatternIcon, MailIcon } from "lucide-react";
+import { FingerprintPatternIcon, MailIcon } from "~/components/appIcons";
 import { useRef, useState, type ReactNode } from "react";
 
 import { hasCloudPublicConfig } from "../../cloud/publicConfig";

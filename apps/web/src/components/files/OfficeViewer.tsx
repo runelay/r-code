@@ -2,8 +2,7 @@ import { FilePasswordPrompt } from "./FilePasswordPrompt";
 /* oxlint-disable react/no-array-index-key -- Spreadsheet rows and columns retain their source positions. */
 import { formatAttachmentSize } from "@t3tools/client-runtime/state/attachments";
 import { useFormattingLocale } from "~/i18n/I18nProvider";
-import type { OfficePreviewKind } from "@t3tools/shared/filePreview";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon } from "~/components/appIcons";
 import { msg, T, useGT, useMessages, plural, part } from "gt-react";
 import { useEffectEvent, lazy, Suspense, useContext, useEffect, useRef, useState } from "react";
 
@@ -29,6 +28,7 @@ import {
 import {
   officePreviewDownloadLimit,
   type OfficeFileSource,
+  type OfficePreviewKind,
   type OfficeWorkerResult,
 } from "./officePreviewProtocol";
 import { readBoundedDocument } from "./readBoundedDocument";
@@ -41,26 +41,13 @@ const NotebookPreview = lazy(() => import("./NotebookPreview"));
 
 type Workbook = Extract<OfficeWorkerResult, { type: "ods" }>;
 
-const OpenXmlOfficeViewer = lazy(() => import("./OpenXmlOfficeViewer"));
-
 export default function OfficeViewer(
-  props: OfficeFileSource & {
-    readonly kind: OfficePreviewKind;
-  },
+  props: OfficeFileSource & { readonly kind: OfficePreviewKind },
 ) {
-  if (props.kind === "docx" || props.kind === "xlsx" || props.kind === "pptx")
-    return (
-      <Suspense fallback={<FileSurfaceLoading />}>
-        <OpenXmlOfficeViewer {...props} kind={props.kind} />
-      </Suspense>
-    );
-  return <ExtendedOfficeViewer {...props} />;
-}
-
-function ExtendedOfficeViewer(props: OfficeFileSource & { readonly kind: OfficePreviewKind }) {
   const gt = useGT();
   const messages = useMessages();
   const readMessages = useEffectEvent(() => messages);
+  const handleLoad = useEffectEvent(() => props.onLoad?.());
   const locale = useFormattingLocale();
   const [epub, setEpub] = useState<Extract<OfficeWorkerResult, { type: "epub" }> | null>(null);
   const [epubPage, setEpubPage] = useState<Extract<
@@ -125,6 +112,7 @@ function ExtendedOfficeViewer(props: OfficeFileSource & { readonly kind: OfficeP
     worker.addEventListener("message", (event: MessageEvent<OfficeWorkerResult>) => {
       if (controller.signal.aborted) return;
       const result = event.data;
+      if (result.type !== "error") handleLoad();
       if (result.type === "password") {
         if (timerRef.current) clearTimeout(timerRef.current);
         setIncorrectPassword(result.incorrect);

@@ -1,4 +1,4 @@
-import type { EnvironmentId, ThreadId, TurnItemId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId, TurnItemId } from "@t3tools/contracts/baseSchemas";
 import {
   makeMcpAppHost,
   McpAppHostRefusal,
@@ -23,7 +23,7 @@ import {
 import { parseThreadLinkHref, threadLinkCandidates } from "@t3tools/shared/threadLinks";
 import { useNavigate } from "@tanstack/react-router";
 import { useMessages, msg, T, useGT, Var } from "gt-react";
-import { Minimize2Icon } from "lucide-react";
+import { Minimize2Icon } from "~/components/appIcons";
 import { useEffect, useRef, useState, type FocusEvent, type ToggleEvent } from "react";
 import { flushSync } from "react-dom";
 

@@ -1,9 +1,9 @@
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   readHostCredentialSettings,
   sourceControlClients,
 } from "@t3tools/client-runtime/source-control-clients";
-import { ExternalLinkIcon } from "lucide-react";
+import { ExternalLinkIcon } from "~/components/appIcons";
 import { T, Var } from "gt-react";
 
 import { useEnvironmentSettings } from "../hooks/useSettings";

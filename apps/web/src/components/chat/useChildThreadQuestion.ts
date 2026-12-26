@@ -1,16 +1,17 @@
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import type {
-  EnvironmentId,
-  RuntimeRequestId,
-  ScopedThreadRef,
-  ThreadId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, RuntimeRequestId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useRef, useState, type RefObject } from "react";
 import type { DraftId } from "../../composerDraftStore";
 import type { PendingUserInput } from "../../session-logic";
-import { useChildThreadInputs, useQuietThreadProjection } from "../../state/entities";
+import {
+  useChildThreadInputs,
+  useThreadOutline,
+  useThreadStructureValue,
+} from "../../state/entities";
 import type { ChatComposerHandle } from "./ChatComposer";
+import { selectPendingRequests } from "./threadSelections";
 import { usePendingThreadRequests } from "./usePendingThreadRequests";
 
 /** A delegated child's question, answered from its parent's composer pill. */
@@ -57,13 +58,15 @@ export function useChildThreadQuestion(input: {
   const index = Math.max(0, pickedIndex);
   const child = waiting[index] ?? null;
   const childRef = child ? scopeThreadRef(child.environmentId, child.id) : null;
-  const projection = useQuietThreadProjection(childRef)?.projection ?? null;
+  const projection = useThreadOutline(childRef)?.projection ?? null;
+  const pendingRequests = useThreadStructureValue(childRef, selectPendingRequests);
   const promptRef = useRef("");
   const parentThreadId = parentRef?.threadId ?? null;
   const requests = usePendingThreadRequests({
     environmentId: child?.environmentId ?? input.environmentId,
     activeThreadId: child?.id ?? null,
     serverProjection: projection,
+    pendingRequests,
     // Its answer field takes text here; files are attached in the child.
     supportsQuestionAttachments: false,
     composerDraftTarget: childRef ?? input.fallbackDraftTarget,

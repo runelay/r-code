@@ -1,4 +1,4 @@
-import type { DesktopSpotifyCommand, DesktopSpotifyState } from "@t3tools/contracts";
+import type { DesktopSpotifyCommand, DesktopSpotifyState } from "@t3tools/contracts/ipc";
 import { useSyncExternalStore } from "react";
 
 const POLL_INTERVAL_MS = 1500;

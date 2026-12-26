@@ -1,4 +1,12 @@
-import { ChartNoAxesColumnIcon, MessagesSquareIcon, SettingsIcon } from "lucide-react";
+import {
+  BubbleChatIcon,
+  ChartColumnIcon,
+  GiftIcon,
+  Settings01Icon,
+} from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+
+import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import type { ReactNode } from "react";
 import { useGT } from "gt-react";
 import { memo } from "react";
@@ -8,6 +16,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { useHiddenNavigationEntries } from "../../hooks/useHiddenNavigationEntries";
 import { RunelayGlyph } from "../RunelayMark";
 import { hasMcpFailuresAtom } from "../../state/presentation";
+import { useWrappedUnopened } from "../../state/wrappedNotice";
 import { cn } from "../../lib/utils";
 import { usePullRequestsSupported } from "../../state/environments";
 import {
@@ -28,7 +37,6 @@ import {
   SidebarUpdatePill,
   SidebarUpdateReadyButton,
 } from "./SidebarUpdatePill";
-import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { SidebarEnvironmentPill } from "./SidebarEnvironmentPill";
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -99,7 +107,8 @@ function SidebarUtilityItem({
   onClick: () => void;
 }) {
   return (
-    <SidebarMenuItem className="shrink-0">
+    // Shrinks only when the footer row runs out of room.
+    <SidebarMenuItem className="min-w-0 *:max-w-full">
       <SharedTooltipTrigger
         render={
           <SidebarMenuButton aria-label={label} isActive={isActive} onClick={onClick} size="icon">
@@ -122,6 +131,7 @@ export const SidebarRailNav = memo(function SidebarRailNav() {
     select: (location) => isSidebarUtilityPage(location.pathname),
   });
   const hasMcpFailures = useAtomValue(hasMcpFailuresAtom);
+  const isWrappedUnopened = useWrappedUnopened();
   const pullRequestsSupported = usePullRequestsSupported();
   const [hiddenEntries] = useHiddenNavigationEntries();
   const closeMobileSidebar = () => {
@@ -156,6 +166,11 @@ export const SidebarRailNav = memo(function SidebarRailNav() {
     void navigate({ to: "/usage" });
   };
 
+  const handleWrappedClick = () => {
+    closeMobileSidebar();
+    void navigate({ to: "/wrapped" });
+  };
+
   const handleBackClick = () => {
     closeMobileSidebar();
     void navigateToMainApp();
@@ -165,14 +180,14 @@ export const SidebarRailNav = memo(function SidebarRailNav() {
     <nav className="hidden w-12 shrink-0 flex-col items-center pb-2 md:flex">
       <SidebarMenu className="w-auto items-center">
         <SidebarUtilityItem
-          icon={<MessagesSquareIcon />}
+          icon={<HugeiconsIcon icon={BubbleChatIcon} strokeWidth={1.5} className="size-[18px]" />}
           label={gt({ context: "sidebar section" })`Threads`}
           isActive={!isOnUtilityPage}
           onClick={handleBackClick}
         />
         {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
           <SidebarUtilityItem
-            icon={<PullRequestGlyph.pullRequest />}
+            icon={<PullRequestGlyph.pullRequest className="size-[18px]" />}
             label={gt`Pull requests`}
             onClick={handlePullRequestsClick}
           />
@@ -185,11 +200,28 @@ export const SidebarRailNav = memo(function SidebarRailNav() {
         />
         {!hiddenEntries.includes("usage") ? (
           <SidebarUtilityItem
-            icon={<ChartNoAxesColumnIcon />}
+            icon={
+              <HugeiconsIcon icon={ChartColumnIcon} strokeWidth={1.5} className="size-[18px]" />
+            }
             label={gt`Usage`}
             onClick={handleUsageClick}
           />
         ) : null}
+        <SidebarUtilityItem
+          icon={
+            <>
+              <HugeiconsIcon icon={GiftIcon} strokeWidth={1.5} className="size-[18px]" />
+              {isWrappedUnopened ? (
+                <span
+                  aria-hidden
+                  className="absolute right-1 top-1 size-2 rounded-full bg-primary ring-2 ring-sidebar"
+                />
+              ) : null}
+            </>
+          }
+          label={gt`Wrapped 2026`}
+          onClick={handleWrappedClick}
+        />
       </SidebarMenu>
       <SidebarMenu className="mt-auto w-auto items-center">
         <SidebarHostPressureWarning />
@@ -197,7 +229,7 @@ export const SidebarRailNav = memo(function SidebarRailNav() {
         <SidebarUtilityItem
           icon={
             <>
-              <SettingsIcon />
+              <HugeiconsIcon icon={Settings01Icon} strokeWidth={1.5} className="size-[18px]" />
               {hasMcpFailures ? (
                 <span
                   aria-hidden

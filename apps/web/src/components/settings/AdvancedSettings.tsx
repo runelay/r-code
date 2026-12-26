@@ -1,5 +1,5 @@
 import { T } from "gt-react";
-import { ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon } from "~/components/appIcons";
 import { createContext, type ReactNode, use, useState } from "react";
 
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";

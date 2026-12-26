@@ -1,6 +1,7 @@
-import type { ProviderDriverKind, ServerProvider } from "@t3tools/contracts";
+import type { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import { mSource, msg } from "gt-react";
-import { BotIcon, type LucideIcon } from "lucide-react";
+import { BotIcon, type AppIcon } from "~/components/appIcons";
 import type { MessageResolver } from "../../i18n/messages";
 import { cn } from "../../lib/utils";
 import {
@@ -66,7 +67,7 @@ export function ThreadRelationshipIcon({
   /** For rows that can't take `providerEntries` but sit in the same list as rows that do. */
   anyInstanceBadge?: boolean;
   status: string | null;
-  fallbackIcon?: LucideIcon;
+  fallbackIcon?: AppIcon;
 }) {
   const iconClassName = "size-4 shrink-0 text-muted-foreground";
   const entry = driver

@@ -1,7 +1,7 @@
 import type { VoiceInputState } from "@t3tools/client-runtime/voice-input";
 import { useGT, useMessages } from "gt-react";
 import type { PointerEvent, ReactNode } from "react";
-import { CircleAlertIcon, XIcon } from "lucide-react";
+import { CircleAlertIcon, XIcon } from "~/components/appIcons";
 import { textDirection } from "~/textDirection";
 
 import { useVoiceTranscriptionDestination } from "../../speech/useEnvironmentSpeechInput";

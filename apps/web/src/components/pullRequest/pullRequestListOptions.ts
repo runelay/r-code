@@ -1,4 +1,4 @@
-import type { PullRequestInvolvement, PullRequestListState } from "@t3tools/contracts";
+import type { PullRequestInvolvement, PullRequestListState } from "@t3tools/contracts/pullRequest";
 import {
   CalendarArrowDownIcon,
   CalendarArrowUpIcon,
@@ -10,7 +10,7 @@ import {
   Minimize2Icon,
   PenLineIcon,
   UserLockIcon,
-} from "lucide-react";
+} from "~/components/appIcons";
 import { msg, type Msg } from "gt-react";
 
 import type { MessageResolver, Unresolved } from "~/i18n/messages";

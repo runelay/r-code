@@ -163,16 +163,22 @@ Uma tag como `v0.1.0` dispara o [`rcode-release.yml`](./.github/workflows/rcode-
 
 ## 🔄 Atualizar com o T3 Code
 
-O histórico do projeto original foi mantido, então dá para trazer as novidades dele:
+A sincronização usa a [última versão estável publicada](https://github.com/pingdotgg/t3code/releases/latest). Cada atualização entra por um PR para `main`. Preserve o histórico com **Create a merge commit** para que o Git reconheça as mudanças já incorporadas na próxima versão.
+
+Para preparar a atualização manualmente, defina `version` com a tag da release e confira se já existe um PR para ela. Com `origin` apontando para o r/code, execute no checkout principal
 
 ```bash
-git remote add upstream https://github.com/pingdotgg/t3code.git
-git config remote.origin.gh-resolved base
-git fetch upstream
-git merge upstream/main
+version=v0.1.18
+git fetch --no-tags origin main
+git fetch --no-tags https://github.com/pingdotgg/t3code.git "refs/tags/$version:refs/remotes/upstream/releases/$version"
+git worktree add -b "chore/sync-t3-$version" "../r-code-$version" origin/main
+cd "../r-code-$version"
+git merge --no-ff --no-commit "refs/remotes/upstream/releases/$version"
 ```
 
-A segunda linha faz a tela de pull requests continuar mostrando este repositório, e não o original.
+Resolva os conflitos preservando a integração da runelay, a marca, o atualizador e a telemetria desligada por padrão. Confira se o merge trouxe de volta referências vendorizadas, o site de marketing, os visualizadores BetterOffice ou modelos 3D. Mantenha o código de iOS. Revise os workflows separadamente antes de enviar a branch, rode `vp run check:changed origin/main` e teste o app com dados isolados.
+
+A publicação continua manual. O T3 e o r/code usam números de versão independentes e suas tags podem ter o mesmo nome. Crie a tag do r/code no `origin` a partir do commit aprovado.
 
 ## ☕ Apoie
 

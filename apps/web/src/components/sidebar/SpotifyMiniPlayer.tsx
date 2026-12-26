@@ -1,6 +1,12 @@
-import type { DesktopSpotifyTrack } from "@t3tools/contracts";
+import type { DesktopSpotifyTrack } from "@t3tools/contracts/ipc";
 import { useGT } from "gt-react";
-import { LockIcon, PauseIcon, PlayIcon, SkipBackIcon, SkipForwardIcon } from "lucide-react";
+import {
+  LockIcon,
+  PauseIcon,
+  PlayIcon,
+  SkipBackIcon,
+  SkipForwardIcon,
+} from "~/components/appIcons";
 import { type ComponentProps, type ReactNode, useState } from "react";
 
 import { Button } from "../ui/button";

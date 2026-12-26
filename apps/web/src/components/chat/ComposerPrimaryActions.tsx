@@ -16,7 +16,7 @@ import {
   PlayIcon,
   CornerUpRightIcon,
   ListPlusIcon,
-} from "lucide-react";
+} from "~/components/appIcons";
 import { useEnvironmentIdentificationMode } from "~/hooks/useSettings";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { useFormattingLocale } from "~/i18n/I18nProvider";

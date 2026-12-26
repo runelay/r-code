@@ -12,7 +12,8 @@ import { isCompleteTurnItemRow } from "@t3tools/client-runtime/state/threads";
 import { turnItemIsWorkspacePreparation } from "@t3tools/client-runtime/state/turn-item-presentation";
 import { commandDisplayText } from "@t3tools/client-runtime/work-log/command-label";
 import { formatDuration } from "@t3tools/shared/orchestrationTimingCopy";
-import type { EnvironmentId, RunId, ScopedThreadRef } from "@t3tools/contracts";
+import type { EnvironmentId, RunId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { part as gtPart, plural, useGT, useMessages } from "gt-react";
 import {
   ArrowDownIcon,
@@ -29,7 +30,7 @@ import {
   ShieldIcon,
   ActivityIcon,
   XIcon,
-} from "lucide-react";
+} from "~/components/appIcons";
 import {
   type ComponentProps,
   memo,
@@ -51,6 +52,8 @@ import { approvalTitle, PendingApprovalCard } from "./TimelinePendingApprovalRow
 import { ThreadNow, ThreadNowDisclosure, type ThreadNowItem } from "./ThreadNow";
 import { AgentElapsed } from "./AgentElapsed";
 import type { ComposerBannerStackItem } from "./ComposerBannerStack";
+import { FileLinkOpenerContext } from "../files/fileLinkOpener";
+import { openFileLinkFromChat } from "../files/FilePreviewDialog";
 import { ComposerPendingUserInputPanel } from "./ComposerPendingUserInputPanel";
 import { type ComposerVoiceStep, ComposerVoiceStepFace } from "./ComposerSpeechButton";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
@@ -893,10 +896,12 @@ export function ComposerActivityPill({
           {questionRequest ? (
             <div hidden={!open || !!cardShown} data-activity="question">
               {asker && <ChildAsker asker={asker} />}
-              <ComposerPendingUserInputPanel
-                {...questionRequest}
-                pillCollapsed={!open || !!cardShown}
-              />
+              <FileLinkOpenerContext value={openFileLinkFromChat}>
+                <ComposerPendingUserInputPanel
+                  {...questionRequest}
+                  pillCollapsed={!open || !!cardShown}
+                />
+              </FileLinkOpenerContext>
             </div>
           ) : approval && open ? (
             <div data-activity="question">

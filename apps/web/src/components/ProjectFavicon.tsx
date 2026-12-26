@@ -3,8 +3,9 @@ import {
   getProjectFaviconResourceKey,
   isProjectFaviconFallbackUrl,
 } from "@t3tools/shared/projectFavicon";
-import type { ProjectIconOverride, ThreadGroup } from "@t3tools/contracts";
-import { FolderCodeIcon, ListTreeIcon } from "lucide-react";
+import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
+import type { ProjectIconOverride } from "@t3tools/contracts/project";
+import { FolderCodeIcon, ListTreeIcon } from "~/components/appIcons";
 import type { ComponentType, ReactNode } from "react";
 import { createElement, lazy, Suspense, useState } from "react";
 import { useAtomValue } from "@effect/atom-react";

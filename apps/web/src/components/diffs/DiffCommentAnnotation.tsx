@@ -1,7 +1,7 @@
 import { T, useGT, useMessages } from "gt-react";
 import { reviewCommentRangeText } from "~/lib/composerContextRecords";
 import { isMacPlatform } from "~/lib/utils";
-import { MessageCircle, Trash2 } from "lucide-react";
+import { MessageCircle, Trash2 } from "~/components/appIcons";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { Button } from "~/components/ui/button";

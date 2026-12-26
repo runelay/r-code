@@ -7,7 +7,7 @@ import { useMessages, T, useGT } from "gt-react";
 import { useRef, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { AndroidFoldError, setAndroidFold, type AndroidFoldPosture } from "./deviceFold";
-import { androidFoldReadAtom, androidFoldViewAtom, foldAngle, NOOP_ATOM } from "./deviceHubAtoms";
+import { androidFoldReadAtom, androidFoldViewAtom, NOOP_ATOM } from "./deviceHubAtoms";
 import { DeviceDuoGlyph } from "./DeviceDuoGlyph";
 import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
 
@@ -25,12 +25,12 @@ export function DeviceAndroidFoldControls(props: {
 }) {
   const m = useMessages();
   const gt = useGT();
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useState<AndroidFoldPosture | null>(null);
   const [error, setError] = useState<string | null>(null);
   const busy = useRef(false);
   const { access, deviceKey, deviceId, visible, enabled, screenWidth, screenHeight } = props;
   const viewAtom = androidFoldViewAtom(deviceKey);
-  const { fold } = useAtomValue(viewAtom);
+  const fold = useAtomValue(viewAtom);
   const setView = useAtomSet(viewAtom);
   // A change in flight owns the posture; reading meanwhile could show the old one.
   useAtomMount(
@@ -41,13 +41,12 @@ export function DeviceAndroidFoldControls(props: {
 
   if (!fold?.supported || !props.visible) return null;
 
-  const setAngle = (angle: number) => setView((current) => ({ ...current, angle }));
+  const selectedPosture = pending ?? fold.posture;
   const change = (posture: AndroidFoldPosture) => {
     if (busy.current || !props.enabled) return;
     busy.current = true;
-    setPending(true);
+    setPending(posture);
     setError(null);
-    setAngle(posture === "closed" ? 0 : 180);
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 12_000);
     const send = (access: DeviceHubAccess) =>
@@ -60,9 +59,8 @@ export function DeviceAndroidFoldControls(props: {
         if (!renewed || controller.signal.aborted) throw cause;
         return send(renewed);
       })
-      .then((next) => setView({ fold: next, angle: foldAngle(next) }))
+      .then((next) => setView(next))
       .catch((cause: unknown) => {
-        setAngle(foldAngle(fold));
         setError(
           controller.signal.aborted
             ? gt`Fold command timed out.`
@@ -72,7 +70,7 @@ export function DeviceAndroidFoldControls(props: {
       .finally(() => {
         window.clearTimeout(timeout);
         busy.current = false;
-        setPending(false);
+        setPending(null);
       });
   };
 
@@ -83,10 +81,10 @@ export function DeviceAndroidFoldControls(props: {
           render={
             <Button
               size="icon"
-              variant={fold.posture === "closed" ? "secondary" : "ghost"}
+              variant={selectedPosture === "closed" ? "secondary" : "ghost"}
               aria-label={gt`Fold device`}
-              aria-pressed={fold.posture === "closed"}
-              disabled={pending || !props.enabled}
+              aria-pressed={selectedPosture === "closed"}
+              disabled={pending !== null || !props.enabled}
               onClick={() => change("closed")}
             />
           }
@@ -103,10 +101,10 @@ export function DeviceAndroidFoldControls(props: {
           render={
             <Button
               size="icon"
-              variant={fold.posture === "opened" ? "secondary" : "ghost"}
+              variant={selectedPosture === "opened" ? "secondary" : "ghost"}
               aria-label={gt`Unfold device`}
-              aria-pressed={fold.posture === "opened"}
-              disabled={pending || !props.enabled}
+              aria-pressed={selectedPosture === "opened"}
+              disabled={pending !== null || !props.enabled}
               onClick={() => change("opened")}
             />
           }

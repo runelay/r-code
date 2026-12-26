@@ -37,7 +37,7 @@ import {
   SmartphoneIcon,
   WrenchIcon,
   XIcon,
-} from "lucide-react";
+} from "~/components/appIcons";
 
 import { cn } from "../../lib/utils";
 import { mcpFailuresByEnvironmentAtom } from "../../state/presentation";
@@ -57,7 +57,6 @@ import {
 import { SETTINGS_PAGE_SUMMARIES } from "./settingsPageSummaries";
 import {
   useAvailableSettingsSearchItems,
-  useHasMcpGatewayEnvironment,
   useHasSecretProvidersEnvironment,
 } from "./useAvailableSettingsSearchItems";
 import { useSettingsSectionPrefetch } from "./useSettingsSectionPrefetch";
@@ -283,10 +282,7 @@ function SettingsHome({ currentPage }: { currentPage: string | undefined }) {
   const openPage = useOpenSettingsPage();
   const navigate = useNavigate();
   const mcpIssues = useAtomValue(mcpFailuresByEnvironmentAtom);
-  const groups = settingsNavGroups(
-    useHasSecretProvidersEnvironment(),
-    useHasMcpGatewayEnvironment(),
-  );
+  const groups = settingsNavGroups(useHasSecretProvidersEnvironment());
 
   return (
     <div data-settings-list="home" className="flex flex-col">

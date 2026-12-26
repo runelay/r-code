@@ -21,10 +21,10 @@ import {
   waitsOnlyOnUserAction,
   type ThreadListStatusInput,
 } from "@t3tools/client-runtime/state/thread-status";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useRouter } from "@tanstack/react-router";
 import { useGT, useMessages } from "gt-react";
-import { ArrowUpRightIcon, CheckIcon } from "lucide-react";
+import { ArrowUpRightIcon, CheckIcon } from "~/components/appIcons";
 import { useState, type ReactNode } from "react";
 
 import { useComposerDraftStore } from "../composerDraftStore";

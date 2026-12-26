@@ -1,17 +1,17 @@
 import { useAtomValue } from "@effect/atom-react";
+import { AuthProvidersManageScope } from "@t3tools/contracts/auth";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  AuthProvidersManageScope,
-  type EnvironmentId,
   type OrchestrationV2Run,
   type OrchestrationV2Subagent,
-  type ProviderInstanceId,
-  type ServerProvider,
-  type UsageLimitSourceSnapshots,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { type ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type ServerProvider } from "@t3tools/contracts/server";
+import { type UsageLimitSourceSnapshots } from "@t3tools/contracts/providerUsageLimits";
 import { type LimitPace, type LimitPoolMember } from "@t3tools/shared/usageLimits";
 import { formatDuration, limitsNotice } from "@t3tools/shared/usageLimitsCopy";
 import { Link } from "@tanstack/react-router";
-import { groupBy } from "effect/Array";
+import * as Arr from "effect/Array";
 import * as Schema from "effect/Schema";
 import { msg, useGT, useMessages } from "gt-react";
 import {
@@ -20,8 +20,8 @@ import {
   Minimize2Icon,
   RotateCcwIcon,
   TrendingUpIcon,
-  type LucideIcon,
-} from "lucide-react";
+  type AppIcon,
+} from "~/components/appIcons";
 import { useRef, useState, type ReactNode, type RefObject } from "react";
 
 import { useLocalStorage } from "../../hooks/useLocalStorage";
@@ -126,7 +126,7 @@ export function ThreadDetailsUsage({
   const current = resolveThreadDetailsLimits(providerInstanceId, model, providers, sources, now);
   const limits = current?.kind === "instance" ? current.limits : undefined;
   const notice = limits && limitsNotice(limits, m);
-  const groups = Object.entries(groupBy(rows, (row) => row.instanceId)).map(([key, group]) => {
+  const groups = Object.entries(Arr.groupBy(rows, (row) => row.instanceId)).map(([key, group]) => {
     const provider = providers.find((entry) => entry.instanceId === group[0].instanceId);
     const label =
       provider?.displayName?.trim() ||
@@ -353,6 +353,25 @@ export function ThreadDetailsContext({
         ? gt`Context: ${{ used: usedTokens }} / ${{ max: maxTokensFormatted }} tokens, ${{ percent: Math.round(used) }}% used`
         : gt`Context: ${{ used: usedTokens }} / ${{ max: maxTokensFormatted }} tokens used`
       : gt`Context: ${{ usedTokens }} tokens used`;
+  // NVDA splits browse mode lines at 100 characters, so the spoken details stay shorter than the tooltip.
+  const description = [
+    inputTokens !== null
+      ? gt`Input: ${{ tokens: formatContextWindowTokens(inputTokens, locale) }}`
+      : null,
+    inputTokens !== null && cachedInputTokens !== null && cachedInputTokens > 0
+      ? gt({
+          context: "input tokens read from the cache",
+        })`Cached: ${{ tokens: formatContextWindowTokens(cachedInputTokens, locale) }}`
+      : null,
+    outputTokens !== null
+      ? gt`Output: ${{ tokens: formatContextWindowTokens(outputTokens, locale) }}`
+      : null,
+    threshold !== null && threshold > 0
+      ? gt({
+          context: "token count at which the context is compacted automatically",
+        })`Compacts at ${{ tokens: formatContextWindowTokens(threshold, locale) }}`
+      : null,
+  ].filter((detail) => detail !== null);
   return (
     <ThreadDetailsSection
       headingId="thread-details-context-heading"
@@ -368,7 +387,7 @@ export function ThreadDetailsContext({
         <div className="flex min-w-0 items-center gap-1">
           <Tooltip>
             <CollapsibleTrigger
-              aria-label={contextLabel}
+              aria-label={[contextLabel, ...description].join(", ")}
               render={
                 <TooltipTrigger
                   render={
@@ -411,7 +430,7 @@ export function ThreadDetailsContext({
                 </span>
               </span>
             </CollapsibleTrigger>
-            <TooltipPopup side="left" sideOffset={12}>
+            <TooltipPopup side="left" sideOffset={12} describesTrigger={false}>
               <div className="flex flex-col gap-0.5 text-muted-foreground">
                 <span className="text-foreground">{contextLabel}</span>
                 {maxTokens !== null ? (
@@ -695,7 +714,7 @@ function LimitRow({
           </span>
         </span>
       </TooltipTrigger>
-      <TooltipPopup anchor={anchor} side="left" sideOffset={16}>
+      <TooltipPopup anchor={anchor} side="left" sideOffset={16} describesTrigger={false}>
         <div className="flex flex-col gap-0.5 text-muted-foreground">
           <span className="text-foreground">{title}</span>
           {details.map((detail) => (
@@ -723,7 +742,7 @@ export function UsageRow({
   muted = false,
   opensUsage = false,
 }: {
-  readonly icon?: LucideIcon;
+  readonly icon?: AppIcon;
   readonly logo?: ReactNode;
   readonly label: string;
   /** Bar fill from 0 to 100. Null hides the bar and mutes the value. */
@@ -759,7 +778,8 @@ export function UsageRow({
           opensUsage ? (
             <Link to="/usage" onClick={openUsageLimits} {...rowProps} />
           ) : (
-            <div tabIndex={0} {...rowProps} />
+            // Without a role, NVDA browse mode ignores the label and reads the visible text.
+            <div role="img" tabIndex={0} {...rowProps} />
           )
         }
       >
@@ -816,7 +836,7 @@ export function UsageRow({
         </span>
       </TooltipTrigger>
       {/* Rows sit 8px inside the card; clear its edge instead of overlapping it. */}
-      <TooltipPopup side="left" sideOffset={16}>
+      <TooltipPopup side="left" sideOffset={16} describesTrigger={description.length === 0}>
         <div className="flex flex-col gap-0.5">
           {tooltip}
           {opensUsage ? <span className="text-muted-foreground">{gt`Open usage`}</span> : null}

@@ -1,4 +1,4 @@
-import { CircleAlertIcon } from "lucide-react";
+import { CircleAlertIcon } from "~/components/appIcons";
 
 import type { ComposerBannerStackItem } from "./ComposerBannerStack";
 

@@ -1,10 +1,10 @@
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  type EnvironmentId,
   RUNELAY_MCP_SERVER_NAME,
   type RunelayCollection,
   type RunelayGraph,
   type RunelayItem,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/runelay";
 import { T, useGT, useMessages } from "gt-react";
 import {
   BrainIcon,
@@ -20,7 +20,7 @@ import {
   GraduationCapIcon,
   UnplugIcon,
   XIcon,
-} from "lucide-react";
+} from "~/components/appIcons";
 import { useRef, useState } from "react";
 
 import { cn } from "~/lib/utils";

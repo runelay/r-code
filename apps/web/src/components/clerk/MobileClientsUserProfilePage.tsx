@@ -1,6 +1,6 @@
 import type { RelayClientDeviceRecord } from "@t3tools/contracts/relay";
 import { T, useGT, useMessages } from "gt-react";
-import { SmartphoneIcon } from "lucide-react";
+import { SmartphoneIcon } from "~/components/appIcons";
 
 import { useManagedRelayDevices } from "../../cloud/managedRelayState";
 import { useClientSettings } from "../../hooks/useSettings";
@@ -48,7 +48,7 @@ function MobileClientRow({ device }: { readonly device: RelayClientDeviceRecord 
     <ClerkUserProfileRow icon={<SmartphoneIcon className="size-4" />}>
       <div className="flex flex-col gap-0.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
         <div className="min-w-0">
-          <h3 className="truncate text-sm leading-4.5 font-medium text-foreground">
+          <h3 dir="auto" className="truncate text-sm leading-4.5 font-medium text-foreground">
             {device.label}
           </h3>
           <p className="text-xs leading-4.5 text-muted-foreground">

@@ -1,4 +1,4 @@
-import type { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts";
+import type { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
 import { mSource, msg } from "gt-react";
 

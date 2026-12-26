@@ -1,5 +1,5 @@
-import type { EditorId } from "@t3tools/contracts";
-import { FolderClosedIcon } from "lucide-react";
+import type { EditorId } from "@t3tools/contracts/editor";
+import { FolderClosedIcon } from "~/components/appIcons";
 
 import { isMacPlatform, isWindowsPlatform } from "~/lib/utils";
 import {

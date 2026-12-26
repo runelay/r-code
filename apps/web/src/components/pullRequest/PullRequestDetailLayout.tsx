@@ -1,5 +1,5 @@
 import { useGT } from "gt-react";
-import { ArrowLeftIcon, LockIcon } from "lucide-react";
+import { ArrowLeftIcon, LockIcon } from "~/components/appIcons";
 import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 
 import { cn } from "~/lib/utils";

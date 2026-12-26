@@ -1,7 +1,7 @@
 import type { VoiceInputState } from "@t3tools/client-runtime/voice-input";
 import { speechModelDownloadPercent } from "@t3tools/shared/speech";
 import { mSource, msg, useGT, useMessages } from "gt-react";
-import { CircleAlertIcon, MicIcon, XIcon } from "lucide-react";
+import { CircleAlertIcon, MicIcon, XIcon } from "~/components/appIcons";
 import { useEffect, useEffectEvent, type PointerEvent, type ReactNode } from "react";
 
 import { ActivitySpinner } from "./ComposerActivityPillParts";

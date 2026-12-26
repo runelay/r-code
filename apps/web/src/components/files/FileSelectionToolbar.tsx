@@ -1,6 +1,6 @@
 import type { EditorSelection } from "@pierre/diffs/edit";
 import { useGT } from "gt-react";
-import { MessageCircleIcon, QuoteIcon } from "lucide-react";
+import { MessageCircleIcon, QuoteIcon } from "~/components/appIcons";
 import {
   useEffect,
   useEffectEvent,
@@ -19,6 +19,7 @@ import {
   resolveSelectionToolbarPosition,
 } from "~/lib/selectionActions";
 
+import { dismissChatOverlaysIn } from "../chat/dismissChatOverlaysIn";
 import { Button } from "../ui/button";
 import { usePortalContainer } from "../ui/portal-container";
 
@@ -234,7 +235,9 @@ export function FileSelectionToolbar({
     // A keystroke can change the selection before the pending refresh replaces this snapshot.
     const range = resolveSelection()?.range;
     dismiss();
-    if (range) onQuote(range);
+    if (!range) return;
+    onQuote(range);
+    dismissChatOverlaysIn(view);
   };
 
   const handleComment = () => {

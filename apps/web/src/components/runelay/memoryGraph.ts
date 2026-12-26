@@ -1,5 +1,5 @@
 import { observeResize } from "~/lib/observeResize";
-import type { RunelayGraph } from "@t3tools/contracts";
+import type { RunelayGraph } from "@t3tools/contracts/runelay";
 import type ForceGraph from "force-graph";
 import type { LinkObject, NodeObject } from "force-graph";
 

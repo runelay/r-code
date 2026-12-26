@@ -1,4 +1,5 @@
-import type { PullRequestListEntry, PullRequestSummary, ScopedThreadRef } from "@t3tools/contracts";
+import type { PullRequestListEntry, PullRequestSummary } from "@t3tools/contracts/pullRequest";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import {
   ArrowLeftIcon,
   ChevronRightIcon,
@@ -7,7 +8,7 @@ import {
   PanelRightIcon,
   TagIcon,
   UserPlusIcon,
-} from "lucide-react";
+} from "~/components/appIcons";
 import { msg, T, useGT, useMessages, Var, select } from "gt-react";
 import type { ReactNode } from "react";
 import {
