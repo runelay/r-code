@@ -46,6 +46,7 @@ import {
 } from "./ConnectionDiagnosisDetails";
 import { usePreparedConnection } from "~/state/session";
 import { EnvironmentRow, environmentTransportLabel } from "./EnvironmentRow";
+import { GuaraVmMenuItems, GuaraVmStatus, guaraVmPort } from "./GuaraVm";
 import { Menu, MenuItem, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
 import { Switch } from "../ui/switch";
 import { stackedThreadToast, toastManager } from "../ui/toast";
@@ -251,6 +252,7 @@ export function SavedBackendListRow({
       (lastDescriptor === undefined ? null : { environment: lastDescriptor }),
   );
   const routeCount = connectionRoutes(environment.entry).length;
+  const guaraPort = window.desktopBridge ? guaraVmPort(environment) : null;
   const subtitleText = [
     environmentTransportLabel(environment, connectedTarget, messages),
     // The headline below names the failure in full.
@@ -282,6 +284,7 @@ export function SavedBackendListRow({
   return (
     <EnvironmentRow
       kind={machineKind}
+      environmentId={environmentId}
       label={environment.label}
       dimmed={!enabled}
       subtitle={
@@ -310,6 +313,7 @@ export function SavedBackendListRow({
               {statusTooltip}
             </TooltipPopup>
           </Tooltip>
+          {guaraPort !== null ? <GuaraVmStatus port={guaraPort} /> : null}
           <span aria-hidden className="shrink-0">
             ·
           </span>
@@ -526,6 +530,13 @@ export function SavedBackendListRow({
             <MenuItem onClick={() => copyTraceId(errorTraceId)}>
               <T>Copy trace ID</T>
             </MenuItem>
+          ) : null}
+          {guaraPort !== null ? (
+            <GuaraVmMenuItems
+              port={guaraPort}
+              environment={environment}
+              onSetEnabled={onSetEnabled}
+            />
           ) : null}
           <MenuSeparator />
           <MenuItem variant="destructive" onClick={() => onRemove(environment)}>

@@ -67,6 +67,16 @@ export const FETCH_SSH_SESSION_STATE_CHANNEL = "desktop:fetch-ssh-session-state"
 export const SSH_PASSWORD_PROMPT_CHANNEL = "desktop:ssh-password-prompt";
 export const RESOLVE_SSH_PASSWORD_PROMPT_CHANNEL = "desktop:resolve-ssh-password-prompt";
 export const SSH_PASSWORD_PROMPT_SETTLED_CHANNEL = "desktop:ssh-password-prompt-settled";
+export const HAS_GUARA_API_KEY_CHANNEL = "desktop:has-guara-api-key";
+export const SET_GUARA_API_KEY_CHANNEL = "desktop:set-guara-api-key";
+export const CREATE_GUARA_VM_CHANNEL = "desktop:create-guara-vm";
+export const GET_GUARA_VM_CHANNEL = "desktop:get-guara-vm";
+export const GET_GUARA_VM_BY_ID_CHANNEL = "desktop:get-guara-vm-by-id";
+export const PREPARE_GUARA_VM_CHANNEL = "desktop:prepare-guara-vm";
+export const RUN_GUARA_VM_ACTION_CHANNEL = "desktop:run-guara-vm-action";
+export const RENEW_GUARA_VM_AUTO_STOP_CHANNEL = "desktop:renew-guara-vm-auto-stop";
+export const COPY_PROVIDER_LOGINS_TO_SSH_ENVIRONMENT_CHANNEL =
+  "desktop:copy-provider-logins-to-ssh-environment";
 export const GET_SERVER_EXPOSURE_STATE_CHANNEL = "desktop:get-server-exposure-state";
 export const SET_SERVER_EXPOSURE_MODE_CHANNEL = "desktop:set-server-exposure-mode";
 export const SET_TAILSCALE_SERVE_ENABLED_CHANNEL = "desktop:set-tailscale-serve-enabled";

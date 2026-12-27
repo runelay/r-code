@@ -47,7 +47,7 @@ import {
 import { useOrderWhileOpen } from "../hooks/useOrderWhileOpen";
 import { shortcutLabelForCommand } from "../keybindings";
 import { primaryServerKeybindingsAtom } from "../state/server";
-import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
+import { EnvironmentMachineIcon, GuaraRunLogo } from "./EnvironmentMachineIcon";
 import { ProjectPinButton } from "./ProjectPinButton";
 import { useProject } from "../state/entities";
 import { environmentThreadShells } from "../state/threads";
@@ -238,6 +238,7 @@ interface RunContextSelectorProps {
   onUsePreviousWorktree: () => void;
   addTargets: readonly AddProjectTarget[];
   onAddToMachine: (environmentId: EnvironmentId) => void;
+  onNewGuaraVm: (() => void) | undefined;
 }
 
 const RunContextSelector = memo(function RunContextSelector({
@@ -263,6 +264,7 @@ const RunContextSelector = memo(function RunContextSelector({
   onUsePreviousWorktree,
   addTargets,
   onAddToMachine,
+  onNewGuaraVm,
 }: RunContextSelectorProps) {
   const gt = useGT();
   const m = useMessages();
@@ -346,6 +348,7 @@ const RunContextSelector = memo(function RunContextSelector({
       ) : (
         <EnvironmentMachineIcon
           kind={activeEnvironment?.machine ?? "server"}
+          environmentId={activeEnvironment?.environmentId}
           // Wide machine glyphs need a little more box to match the square row icons.
           className={
             isPanel ? cn(THREAD_DETAILS_PANEL_ICON_CLASS, "-mx-px size-4.5") : "size-3 shrink-0"
@@ -487,7 +490,11 @@ const RunContextSelector = memo(function RunContextSelector({
                         closeOnClick
                       >
                         <span className="flex w-full min-w-0 items-center gap-1.5">
-                          <EnvironmentMachineIcon kind={env.machine} className="size-3 shrink-0" />
+                          <EnvironmentMachineIcon
+                            kind={env.machine}
+                            environmentId={env.environmentId}
+                            className="size-3 shrink-0"
+                          />
                           <span className="min-w-0 flex-1 truncate" dir={textDirection(env.label)}>
                             {env.label}
                           </span>
@@ -520,7 +527,11 @@ const RunContextSelector = memo(function RunContextSelector({
                         onClick={() => onAddToMachine(target.environmentId)}
                       >
                         <span className="flex min-w-0 items-center gap-1.5">
-                          <EnvironmentMachineIcon kind={target.machine} className="size-3" />
+                          <EnvironmentMachineIcon
+                            kind={target.machine}
+                            environmentId={target.environmentId}
+                            className="size-3"
+                          />
                           <span className="min-w-0 truncate" dir={textDirection(target.label)}>
                             {target.label}
                           </span>
@@ -529,6 +540,16 @@ const RunContextSelector = memo(function RunContextSelector({
                     ))}
                   </MenuSubPopup>
                 </MenuSub>
+              ) : null}
+              {onNewGuaraVm ? (
+                <MenuItem onClick={onNewGuaraVm}>
+                  <span className={ADD_TO_MACHINE_LABEL_CLASS}>
+                    <GuaraRunLogo className="size-3" />
+                    <span className="min-w-0 truncate">
+                      <T>New VM (guara.run)</T>
+                    </span>
+                  </span>
+                </MenuItem>
               ) : null}
             </MenuGroup>
             {showWorkspaceMenu ? <MenuSeparator /> : null}
@@ -834,6 +855,17 @@ export const BranchToolbar = memo(function BranchToolbar({
   const addTargets = machineLocked ? [] : cloneTargets;
   const onAddToMachine = (targetEnvironmentId: EnvironmentId | null) =>
     openAddProjectToMachine({ projectRef: activeProjectRef, targetEnvironmentId });
+  const onNewGuaraVm =
+    machineLocked ||
+    window.desktopBridge === undefined ||
+    !activeProject?.repositoryIdentity?.locator.remoteUrl
+      ? undefined
+      : () =>
+          openAddProjectToMachine({
+            projectRef: activeProjectRef,
+            targetEnvironmentId: null,
+            newGuaraVm: true,
+          });
   // A project on one machine still gets the picker when it can be added to another.
   const hasMultipleEnvironments = (availableEnvironments?.length ?? 0) > 1 || addTargets.length > 0;
   const showEnvironmentPicker =
@@ -880,6 +912,7 @@ export const BranchToolbar = memo(function BranchToolbar({
     onUsePreviousWorktree,
     addTargets,
     onAddToMachine,
+    onNewGuaraVm,
   } satisfies RunContextSelectorProps;
 
   if (layout === "panel") {
@@ -944,7 +977,8 @@ export const BranchToolbar = memo(function BranchToolbar({
         environmentId={environmentId}
         availableEnvironments={availableEnvironments}
         {...(showEnvironmentPicker ? { onEnvironmentChange } : {})}
-        {...(addTargets.length > 0 ? { onAddToMachine: () => onAddToMachine(null) } : {})}
+        {...(addTargets.length > 0 ? { addTargets, onAddToMachine } : {})}
+        onNewGuaraVm={onNewGuaraVm}
       />
     ) : null;
   const showMachineInStrip = environmentSelector !== null && !machineInSlot;
