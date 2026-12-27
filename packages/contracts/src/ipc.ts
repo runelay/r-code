@@ -351,6 +351,49 @@ export const DesktopSshPasswordPromptResolutionInputSchema = Schema.Struct({
   password: Schema.NullOr(Schema.String),
 });
 
+export const DesktopGuaraVmSizeSchema = Schema.Literals(["small", "default", "large"]);
+export type DesktopGuaraVmSize = typeof DesktopGuaraVmSizeSchema.Type;
+
+export const DesktopGuaraVmCreateInputSchema = Schema.Struct({
+  size: DesktopGuaraVmSizeSchema,
+  name: Schema.NullOr(Schema.String),
+  autoStopMinutes: Schema.NullOr(Schema.Number),
+});
+export type DesktopGuaraVmCreateInput = typeof DesktopGuaraVmCreateInputSchema.Type;
+
+export const DesktopGuaraVmSchema = Schema.Struct({
+  id: Schema.String,
+  name: Schema.String,
+  status: Schema.String,
+  failureReason: Schema.NullOr(Schema.String),
+});
+export type DesktopGuaraVm = typeof DesktopGuaraVmSchema.Type;
+
+export const DesktopGuaraVmActionSchema = Schema.Literals(["start", "stop", "delete"]);
+export type DesktopGuaraVmAction = typeof DesktopGuaraVmActionSchema.Type;
+
+export const DesktopGuaraVmRefSchema = Schema.Union([
+  Schema.Struct({ port: Schema.Number }),
+  Schema.Struct({ id: Schema.String }),
+]);
+export type DesktopGuaraVmRef = typeof DesktopGuaraVmRefSchema.Type;
+
+export const DesktopGuaraVmActionInputSchema = Schema.Struct({
+  vm: DesktopGuaraVmRefSchema,
+  action: DesktopGuaraVmActionSchema,
+});
+
+export const DesktopProviderLoginCopyInputSchema = Schema.Struct({
+  target: DesktopSshEnvironmentTargetSchema,
+  accounts: Schema.Array(
+    Schema.Struct({
+      driver: Schema.Literals(["claudeAgent", "codex"]),
+      homePath: Schema.String,
+    }),
+  ),
+});
+export type DesktopProviderLoginCopyInput = typeof DesktopProviderLoginCopyInputSchema.Type;
+
 export const PersistedSavedEnvironmentRecordSchema = Schema.Struct({
   environmentId: EnvironmentId,
   label: Schema.String,
@@ -1092,6 +1135,17 @@ export interface DesktopBridge {
   /** Fires with a prompt's request id once it is answered, cancelled, expired or abandoned. */
   onSshPasswordPromptSettled: (listener: (requestId: string) => void) => () => void;
   resolveSshPasswordPrompt: (requestId: string, password: string | null) => Promise<void>;
+  hasGuaraApiKey: () => Promise<boolean>;
+  setGuaraApiKey: (apiKey: string | null) => Promise<void>;
+  createGuaraVm: (input: DesktopGuaraVmCreateInput) => Promise<DesktopGuaraVm>;
+  getGuaraVm: (port: number) => Promise<DesktopGuaraVm | null>;
+  getGuaraVmById: (id: string) => Promise<DesktopGuaraVm>;
+  prepareGuaraVm: (id: string) => Promise<DesktopSshEnvironmentTarget>;
+  runGuaraVmAction: (vm: DesktopGuaraVmRef, action: DesktopGuaraVmAction) => Promise<void>;
+  renewGuaraVmAutoStop: (port: number) => Promise<void>;
+  copyProviderLoginsToSshEnvironment: (
+    input: DesktopProviderLoginCopyInput,
+  ) => Promise<ReadonlyArray<string | null>>;
   getServerExposureState: () => Promise<DesktopServerExposureState>;
   setServerExposureMode: (mode: DesktopServerExposureMode) => Promise<DesktopServerExposureState>;
   setTailscaleServeEnabled: (input: {

@@ -31,6 +31,7 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as Electron from "electron";
 
+import * as GuaraClient from "../../guara/GuaraClient.ts";
 import * as IpcChannels from "../channels.ts";
 import * as DesktopIpc from "../DesktopIpc.ts";
 import * as SshOnboardingClaims from "../SshOnboardingClaims.ts";
@@ -145,6 +146,7 @@ export const ensureSshEnvironment = DesktopIpc.makeIpcMethod({
       options?.claimTunnel === true && renderer !== undefined
         ? SshOnboardingClaims.watchDocument(renderer)
         : undefined;
+    yield* GuaraClient.ensureTargetRunning(target);
     return yield* sshEnvironment.ensureEnvironment(target, options).pipe(
       Effect.tap((bootstrap) => {
         const token = bootstrap.tunnelClaim;

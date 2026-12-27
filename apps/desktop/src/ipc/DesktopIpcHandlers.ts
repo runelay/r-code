@@ -24,6 +24,17 @@ import {
   setTailscaleServeEnabled,
 } from "./methods/serverExposure.ts";
 import {
+  copyProviderLoginsToSshEnvironment,
+  createGuaraVm,
+  getGuaraVm,
+  getGuaraVmById,
+  hasGuaraApiKey,
+  prepareGuaraVm,
+  renewGuaraVmAutoStop,
+  runGuaraVmAction,
+  setGuaraApiKey,
+} from "./methods/guara.ts";
+import {
   bootstrapSshBearerSession,
   disconnectSshEnvironment,
   discoverSshHosts,
@@ -141,6 +152,15 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handle(bootstrapSshBearerSession);
   yield* ipc.handle(fetchSshSessionState);
   yield* ipc.handle(resolveSshPasswordPrompt);
+  yield* ipc.handle(hasGuaraApiKey);
+  yield* ipc.handle(setGuaraApiKey);
+  yield* ipc.handle(createGuaraVm);
+  yield* ipc.handle(getGuaraVm);
+  yield* ipc.handle(getGuaraVmById);
+  yield* ipc.handle(prepareGuaraVm);
+  yield* ipc.handle(runGuaraVmAction);
+  yield* ipc.handle(copyProviderLoginsToSshEnvironment);
+  yield* ipc.handle(renewGuaraVmAutoStop);
 
   yield* ipc.handle(getServerExposureState);
   yield* ipc.handle(setServerExposureMode);

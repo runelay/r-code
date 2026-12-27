@@ -1,3 +1,4 @@
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
 import { msg, type Msg } from "gt-react";
 import {
@@ -8,6 +9,9 @@ import {
   type AppIconProps,
 } from "~/components/appIcons";
 import type { FunctionComponent, SVGProps } from "react";
+import guaraRunLogoUrl from "../assets/guara-run.png";
+import { cn } from "../lib/utils";
+import { useIsGuaraVmEnvironment } from "../state/guaraVm";
 import { LinuxIcon } from "./Icons";
 
 function LucideLike(props: SVGProps<SVGSVGElement>) {
@@ -71,10 +75,27 @@ export function environmentMachineIcon(
   return ICON_BY_KIND[kind];
 }
 
+export function GuaraRunLogo({ className }: { readonly className?: string | undefined }) {
+  return (
+    <img
+      src={guaraRunLogoUrl}
+      alt=""
+      aria-hidden
+      className={cn("shrink-0 rounded-xs object-contain", className)}
+    />
+  );
+}
+
 export function EnvironmentMachineIcon({
   kind,
+  environmentId,
   ...props
-}: AppIconProps & { readonly kind: EnvironmentMachineKind }) {
+}: AppIconProps & {
+  readonly kind: EnvironmentMachineKind;
+  readonly environmentId?: EnvironmentId | null | undefined;
+}) {
+  const isGuaraVm = useIsGuaraVmEnvironment(environmentId);
+  if (isGuaraVm) return <GuaraRunLogo className={props.className} />;
   const Icon = ICON_BY_KIND[kind];
   return <Icon {...props} />;
 }

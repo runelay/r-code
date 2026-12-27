@@ -221,6 +221,18 @@ contextBridge.exposeInMainWorld("desktopBridge", {
   },
   resolveSshPasswordPrompt: (requestId, password) =>
     ipcRenderer.invoke(IpcChannels.RESOLVE_SSH_PASSWORD_PROMPT_CHANNEL, { requestId, password }),
+  hasGuaraApiKey: () => ipcRenderer.invoke(IpcChannels.HAS_GUARA_API_KEY_CHANNEL),
+  setGuaraApiKey: (apiKey) => ipcRenderer.invoke(IpcChannels.SET_GUARA_API_KEY_CHANNEL, apiKey),
+  createGuaraVm: (input) => ipcRenderer.invoke(IpcChannels.CREATE_GUARA_VM_CHANNEL, input),
+  getGuaraVm: (port) => ipcRenderer.invoke(IpcChannels.GET_GUARA_VM_CHANNEL, port),
+  getGuaraVmById: (id) => ipcRenderer.invoke(IpcChannels.GET_GUARA_VM_BY_ID_CHANNEL, id),
+  prepareGuaraVm: (id) => ipcRenderer.invoke(IpcChannels.PREPARE_GUARA_VM_CHANNEL, id),
+  runGuaraVmAction: (vm, action) =>
+    ipcRenderer.invoke(IpcChannels.RUN_GUARA_VM_ACTION_CHANNEL, { vm, action }),
+  renewGuaraVmAutoStop: (port) =>
+    ipcRenderer.invoke(IpcChannels.RENEW_GUARA_VM_AUTO_STOP_CHANNEL, port),
+  copyProviderLoginsToSshEnvironment: (input) =>
+    ipcRenderer.invoke(IpcChannels.COPY_PROVIDER_LOGINS_TO_SSH_ENVIRONMENT_CHANNEL, input),
   getServerExposureState: () => ipcRenderer.invoke(IpcChannels.GET_SERVER_EXPOSURE_STATE_CHANNEL),
   setServerExposureMode: (mode) =>
     ipcRenderer.invoke(IpcChannels.SET_SERVER_EXPOSURE_MODE_CHANNEL, mode),

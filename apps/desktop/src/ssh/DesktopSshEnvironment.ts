@@ -95,8 +95,11 @@ export const resolveDesktopSshCliRunner = (
     };
   }
   const releaseBaseUrl = env[CLI_RELEASE_BASE_URL_ENV]?.trim() || undefined;
+  const devArchiveVersion = environment.isDevelopment
+    ? env["T3CODE_DEV_REMOTE_T3_VERSION"]?.trim()
+    : undefined;
   return {
-    archiveVersion: environment.appVersion,
+    archiveVersion: devArchiveVersion || environment.appVersion,
     ...(releaseBaseUrl === undefined ? {} : { releaseBaseUrl }),
   };
 };

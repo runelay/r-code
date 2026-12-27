@@ -17,6 +17,8 @@ import * as Option from "effect/Option";
 
 import { cn } from "../../lib/utils";
 import { formatDesktopSshTarget } from "./EnvironmentRow";
+import { GuaraRunLogo } from "../EnvironmentMachineIcon";
+import { GuaraVmForm } from "./GuaraVm";
 import { Input } from "../ui/input";
 import { CommandShortcut } from "../ui/command";
 import {
@@ -119,7 +121,7 @@ export function AddEnvironmentDialog({
     }
     return keys;
   })();
-  const [savedBackendMode, setSavedBackendMode] = useState<"remote" | "ssh">("remote");
+  const [savedBackendMode, setSavedBackendMode] = useState<"remote" | "ssh" | "guara">("remote");
   const [savedBackendHost, setSavedBackendHost] = useState(prefill?.host ?? "");
   const [savedBackendPairingCode, setSavedBackendPairingCode] = useState("");
   const [savedBackendSshHost, setSavedBackendSshHost] = useState("");
@@ -128,6 +130,7 @@ export function AddEnvironmentDialog({
   const [sshHostSuggestionsOpen, setSshHostSuggestionsOpen] = useState(false);
   const highlightedSshHostRef = useRef<DesktopDiscoveredSshHost | undefined>(undefined);
   const [isAddingSavedBackend, setIsAddingSavedBackend] = useState(false);
+  const showGuaraMode = desktopBridge !== undefined && routeTarget === null && prefill === null;
   const savedBackendSessionRef = useRef(0);
   const isSshDiscoveryActive = desktopBridge !== undefined && open && savedBackendMode === "ssh";
   const desktopSshHosts = useEnvironmentQuery(
@@ -170,7 +173,10 @@ export function AddEnvironmentDialog({
     }
     onOpenChange(nextOpen);
   };
-  const connectSavedBackendSshTarget = async (target: DesktopSshEnvironmentTarget) => {
+  const connectSavedBackendSshTarget = async (
+    target: DesktopSshEnvironmentTarget,
+    closeOnSuccess = true,
+  ) => {
     const session = savedBackendSessionRef.current;
     setIsAddingSavedBackend(true);
     onErrorChange(null);
@@ -185,12 +191,12 @@ export function AddEnvironmentDialog({
         onErrorChange(formatDesktopSshConnectionError(squashAtomCommandFailure(result), m));
       }
       setIsAddingSavedBackend(false);
-      return;
+      return null;
     }
 
-    if (session !== savedBackendSessionRef.current) {
+    if (session !== savedBackendSessionRef.current || !closeOnSuccess) {
       setIsAddingSavedBackend(false);
-      return;
+      return result.value;
     }
     handleOpenChange(false);
     toastManager.add({
@@ -201,6 +207,7 @@ export function AddEnvironmentDialog({
         : gt`${{ host: target.alias }} is ready over an SSH-managed tunnel.`,
     });
     setIsAddingSavedBackend(false);
+    return result.value;
   };
 
   const handleAddSavedBackend = async () => {
@@ -383,7 +390,7 @@ export function AddEnvironmentDialog({
     setSavedBackendHost(value);
   };
   const renderConnectionModeCard = (input: {
-    readonly mode: "remote" | "ssh";
+    readonly mode: "remote" | "ssh" | "guara";
     readonly title: string;
     readonly description: string;
     readonly icon?: ReactNode;
@@ -703,7 +710,7 @@ export function AddEnvironmentDialog({
         </DialogHeader>
         <DialogPanel>
           <div className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className={cn("grid gap-3", showGuaraMode ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
               {renderConnectionModeCard({
                 mode: "remote",
                 title: gt`Remote link`,
@@ -718,9 +725,30 @@ export function AddEnvironmentDialog({
                     icon: <TerminalIcon aria-hidden className="size-4" />,
                   })
                 : null}
+              {showGuaraMode
+                ? renderConnectionModeCard({
+                    mode: "guara",
+                    title: gt`VM (guara.run)`,
+                    description: gt`Create a cloud VM on guara.run and connect to it over SSH.`,
+                    icon: <GuaraRunLogo className="size-4" />,
+                  })
+                : null}
             </div>
             <AnimatedHeight>
-              {savedBackendMode === "ssh" ? renderSshFields() : renderRemoteModeBody()}
+              {savedBackendMode === "guara" ? (
+                <GuaraVmForm
+                  busy={isAddingSavedBackend}
+                  error={error}
+                  onBusyChange={setIsAddingSavedBackend}
+                  onErrorChange={onErrorChange}
+                  onConnect={(target) => connectSavedBackendSshTarget(target, false)}
+                  onReady={() => handleOpenChange(false)}
+                />
+              ) : savedBackendMode === "ssh" ? (
+                renderSshFields()
+              ) : (
+                renderRemoteModeBody()
+              )}
             </AnimatedHeight>
           </div>
         </DialogPanel>

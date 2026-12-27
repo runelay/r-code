@@ -13,9 +13,10 @@ import {
   isPinnedSectionBoundary,
   useSetEnvironmentPinned,
 } from "../hooks/useEnvironmentPin";
+import type { AddProjectTarget } from "../hooks/useAddProjectTargets";
 import { useOrderWhileOpen } from "../hooks/useOrderWhileOpen";
 import { ADD_TO_MACHINE_LABEL_CLASS, type EnvironmentOption } from "./BranchToolbar.logic";
-import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
+import { EnvironmentMachineIcon, GuaraRunLogo } from "./EnvironmentMachineIcon";
 import { ProjectPinButton } from "./ProjectPinButton";
 import { useComposerMenuProps } from "./chat/composerEventScope";
 import {
@@ -37,12 +38,15 @@ interface BranchToolbarEnvironmentSelectorProps {
   environmentId: EnvironmentId;
   availableEnvironments: readonly EnvironmentOption[];
   onEnvironmentChange?: (environmentId: EnvironmentId) => void;
-  onAddToMachine?: (() => void) | undefined;
+  addTargets?: readonly AddProjectTarget[];
+  onAddToMachine?: ((environmentId: EnvironmentId) => void) | undefined;
+  onNewGuaraVm?: (() => void) | undefined;
 }
 
 // Action values cannot collide with server-minted environment IDs.
 const AUTO_VALUE = "action:auto";
-const ADD_MACHINE_VALUE = "action:add-machine";
+const ADD_MACHINE_PREFIX = "add:";
+const NEW_GUARA_VM_VALUE = "action:new-guara-vm";
 const environmentValue = (id: EnvironmentId) => `env:${id}`;
 
 export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvironmentSelector({
@@ -52,7 +56,9 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
   environmentId,
   availableEnvironments,
   onEnvironmentChange,
+  addTargets = [],
   onAddToMachine,
+  onNewGuaraVm,
 }: BranchToolbarEnvironmentSelectorProps) {
   const gt = useGT();
   const [open, setOpen] = useState(false);
@@ -77,12 +83,23 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
       value: environmentValue(env.environmentId),
       label: env.label,
     })),
-    ...(onAddToMachine ? [{ value: ADD_MACHINE_VALUE, label: gt`Add to another machine` }] : []),
+    ...(onAddToMachine
+      ? addTargets.map((target) => ({
+          value: `${ADD_MACHINE_PREFIX}${target.environmentId}`,
+          label: target.label,
+        }))
+      : []),
+    ...(onNewGuaraVm ? [{ value: NEW_GUARA_VM_VALUE, label: gt`New VM (guara.run)` }] : []),
   ];
 
   // Match the xs control's height and padding: the composer strip has no min-height,
   // and its glass seam assumes that height even when this label is the only control.
-  if (envLocked || (onEnvironmentChange === undefined && onAddToMachine === undefined)) {
+  if (
+    envLocked ||
+    (onEnvironmentChange === undefined &&
+      onAddToMachine === undefined &&
+      onNewGuaraVm === undefined)
+  ) {
     const lockedRow = (
       <span
         className="inline-flex h-7 min-w-0 max-w-full items-center gap-1.5 border border-transparent px-1.75 font-normal text-muted-foreground/70 text-sm sm:h-6 sm:text-xs"
@@ -90,6 +107,7 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
       >
         <EnvironmentMachineIcon
           kind={activeEnvironment?.machine ?? "server"}
+          environmentId={activeEnvironment?.environmentId}
           className="size-3 shrink-0"
         />
         <ComposerContextLabel>
@@ -112,8 +130,10 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
       onOpenChange={setOpen}
       value={autoEnvironmentLabel ? AUTO_VALUE : environmentValue(environmentId)}
       onValueChange={(value) => {
-        if (value === ADD_MACHINE_VALUE) {
-          onAddToMachine?.();
+        if (value?.startsWith(ADD_MACHINE_PREFIX)) {
+          onAddToMachine?.(value.slice(ADD_MACHINE_PREFIX.length) as EnvironmentId);
+        } else if (value === NEW_GUARA_VM_VALUE) {
+          onNewGuaraVm?.();
         } else if (value === AUTO_VALUE) {
           onAutoEnvironment?.();
         } else if (value?.startsWith("env:")) {
@@ -144,6 +164,7 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
         ) : (
           <EnvironmentMachineIcon
             kind={activeEnvironment?.machine ?? "server"}
+            environmentId={activeEnvironment?.environmentId}
             className="size-3 shrink-0"
           />
         )}
@@ -200,7 +221,11 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
                   }
                 >
                   <span className="flex w-full min-w-0 items-center gap-1.5">
-                    <EnvironmentMachineIcon kind={env.machine} className="size-3 shrink-0" />
+                    <EnvironmentMachineIcon
+                      kind={env.machine}
+                      environmentId={env.environmentId}
+                      className="size-3 shrink-0"
+                    />
                     <span className="min-w-0 flex-1 truncate" dir={textDirection(env.label)}>
                       {env.label}
                     </span>
@@ -215,11 +240,34 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
               </Fragment>
             );
           })}
-          {onAddToMachine ? (
-            <SelectItem value={ADD_MACHINE_VALUE}>
+          {onAddToMachine
+            ? addTargets.map((target) => (
+                <SelectItem
+                  key={target.environmentId}
+                  value={`${ADD_MACHINE_PREFIX}${target.environmentId}`}
+                >
+                  <span className="flex w-full min-w-0 items-center gap-1.5 text-muted-foreground">
+                    <EnvironmentMachineIcon
+                      kind={target.machine}
+                      environmentId={target.environmentId}
+                      className="size-3 shrink-0"
+                    />
+                    <span className="min-w-0 flex-1 truncate" dir={textDirection(target.label)}>
+                      {target.label}
+                    </span>
+                    <span className="inline-flex shrink-0 items-center gap-1 text-xs">
+                      <PlusIcon aria-hidden="true" className="size-3" />
+                      <T>Clone here</T>
+                    </span>
+                  </span>
+                </SelectItem>
+              ))
+            : null}
+          {onNewGuaraVm ? (
+            <SelectItem value={NEW_GUARA_VM_VALUE}>
               <span className={ADD_TO_MACHINE_LABEL_CLASS}>
-                <PlusIcon aria-hidden="true" className="size-3" />
-                <T>Add to another machine</T>
+                <GuaraRunLogo className="size-3" />
+                <T>New VM (guara.run)</T>
               </span>
             </SelectItem>
           ) : null}

@@ -11,6 +11,7 @@ import {
 import { resolvePastedPath } from "@t3tools/shared/path";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedProjectRef } from "@t3tools/contracts/environment";
+import type { DesktopSshEnvironmentTarget } from "@t3tools/contracts/ipc";
 import type { ProjectIgnoredFile } from "@t3tools/contracts/project";
 import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
 import {
@@ -43,7 +44,15 @@ import { holdProjectCloneToasts, silenceProjectCloneToasts } from "../state/proj
 import { projectEnvironment } from "../state/projects";
 import { useDebouncedValue } from "../state/queries";
 import { useEnvironmentQuery } from "../state/query";
-import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
+import {
+  isAtomCommandInterrupted,
+  squashAtomCommandFailure,
+} from "@t3tools/client-runtime/state/runtime";
+import { connectSshEnvironment as connectSshEnvironmentAtom } from "../connection/onboarding";
+import { useAtomCommand } from "../state/use-atom-command";
+import { EnvironmentMachineIcon, GuaraRunLogo } from "./EnvironmentMachineIcon";
+import { formatDesktopSshConnectionError } from "./settings/ConnectionsSettings.logic";
+import { GuaraVmForm } from "./settings/GuaraVm";
 import { Button } from "./ui/button";
 import { Checkbox } from "./ui/checkbox";
 import {
@@ -65,6 +74,8 @@ import { textDirection } from "~/textDirection";
 interface AddProjectToMachineRequest {
   readonly projectRef: ScopedProjectRef;
   readonly targetEnvironmentId: EnvironmentId | null;
+  readonly newGuaraVm?: boolean;
+  readonly lockTarget?: boolean;
   readonly onReady?: (target: ScopedProjectRef) => void;
 }
 
@@ -109,9 +120,17 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
   const { environments } = useEnvironments();
   const logicalEnvironments = useLogicalProjectEnvironments(project, false);
   const availableTargets = useAddProjectTargets(project, logicalEnvironments);
-  const targets = request.onReady
-    ? availableTargets.filter((target) => target.environmentId === request.targetEnvironmentId)
-    : availableTargets;
+  const connectSshEnvironment = useAtomCommand(connectSshEnvironmentAtom, {
+    reportFailure: false,
+  });
+  const [guaraBusy, setGuaraBusy] = useState(false);
+  const creatingGuaraVm = request.newGuaraVm === true;
+  const lockedTargetId =
+    request.onReady || request.lockTarget ? request.targetEnvironmentId : undefined;
+  const targets =
+    lockedTargetId === undefined
+      ? availableTargets
+      : availableTargets.filter((target) => target.environmentId === lockedTargetId);
   const [targetId, setTargetId] = useState(request.targetEnvironmentId);
   const defaultTarget =
     targets.toSorted(
@@ -132,6 +151,7 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
     (protocol === "ssh" ? sshUrl : protocol === "https" ? httpsUrl : null) ?? sourceUrl;
 
   const targetEnvironment = environments.find((env) => env.environmentId === target?.environmentId);
+  const lockedEnvironment = environments.find((env) => env.environmentId === lockedTargetId);
   const defaultPath = getCloneDestinationPath(
     getAddProjectInitialQuery(targetEnvironment?.serverConfig?.settings.addProjectBaseDirectory),
     getCloneDirectoryPath(
@@ -276,6 +296,62 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
     releaseToastHold();
   };
 
+  const connectGuaraVm = async (vmTarget: DesktopSshEnvironmentTarget) => {
+    const result = await connectSshEnvironment({ target: vmTarget, label: "" });
+    setGuaraBusy(false);
+    if (result._tag === "Failure") {
+      if (!isAtomCommandInterrupted(result)) {
+        setError(formatDesktopSshConnectionError(squashAtomCommandFailure(result), m));
+      }
+      return null;
+    }
+    return result.value;
+  };
+
+  if (creatingGuaraVm) {
+    return (
+      <Dialog
+        open
+        onOpenChange={(open) => {
+          if (!open) close();
+        }}
+      >
+        <DialogPopup className="sm:max-w-xl">
+          <DialogHeader>
+            <div className="flex items-center gap-2">
+              <GuaraRunLogo className="size-4" />
+              <DialogTitle>
+                <T>New VM (guara.run)</T>
+              </DialogTitle>
+            </div>
+            <DialogDescription>
+              <T>
+                Create a cloud VM, connect to it, then clone{" "}
+                <Var>{project?.repositoryIdentity?.displayName ?? project?.title}</Var> there.
+              </T>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogPanel>
+            <GuaraVmForm
+              busy={guaraBusy}
+              error={error}
+              onBusyChange={setGuaraBusy}
+              onErrorChange={setError}
+              onConnect={connectGuaraVm}
+              onReady={(environmentId) =>
+                openAddProjectToMachine({
+                  projectRef: request.projectRef,
+                  targetEnvironmentId: environmentId,
+                  lockTarget: true,
+                })
+              }
+            />
+          </DialogPanel>
+        </DialogPopup>
+      </Dialog>
+    );
+  }
+
   return (
     <Dialog
       open
@@ -308,6 +384,7 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
                 <span className="flex min-w-0 items-center gap-1.5 font-medium text-sm">
                   <EnvironmentMachineIcon
                     kind={resolveEnvironmentMachineKind(source?.serverConfig ?? null)}
+                    environmentId={source?.environmentId}
                     className="size-3.5 shrink-0"
                   />
                   <span className="truncate" dir={source ? textDirection(source.label) : undefined}>
@@ -350,7 +427,11 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
                   >
                     <SelectTrigger size="sm" aria-label={gt`Machine to add the project to`}>
                       {target ? (
-                        <EnvironmentMachineIcon kind={target.machine} className="size-3.5" />
+                        <EnvironmentMachineIcon
+                          kind={target.machine}
+                          environmentId={target.environmentId}
+                          className="size-3.5"
+                        />
                       ) : null}
                       <SelectValue />
                     </SelectTrigger>
@@ -358,7 +439,11 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
                       {targets.map((t) => (
                         <SelectItem key={t.environmentId} value={t.environmentId}>
                           <span className="inline-flex items-center gap-1.5">
-                            <EnvironmentMachineIcon kind={t.machine} className="size-3" />
+                            <EnvironmentMachineIcon
+                              kind={t.machine}
+                              environmentId={t.environmentId}
+                              className="size-3"
+                            />
                             {t.label}
                           </span>
                         </SelectItem>
@@ -368,13 +453,20 @@ function AddProjectToMachineDialog({ request }: { request: AddProjectToMachineRe
                 ) : (
                   <span className="flex min-w-0 items-center gap-1.5 font-medium text-sm">
                     {target ? (
-                      <EnvironmentMachineIcon kind={target.machine} className="size-3.5 shrink-0" />
+                      <EnvironmentMachineIcon
+                        kind={target.machine}
+                        environmentId={target.environmentId}
+                        className="size-3.5 shrink-0"
+                      />
                     ) : null}
                     <span
                       className="truncate"
                       dir={target ? textDirection(target.label) : undefined}
                     >
-                      {target?.label ?? gt`No machine available`}
+                      {target?.label ??
+                        (lockedTargetId == null
+                          ? gt`No machine available`
+                          : gt`Waiting for ${{ machine: lockedEnvironment?.label ?? gt`the new machine` }} to finish connecting…`)}
                     </span>
                   </span>
                 )}
