@@ -1,7 +1,7 @@
 import {
   ArrowExpand01Icon,
   ArrowShrink02Icon,
-  LayoutBottomIcon,
+  ComputerTerminal01Icon,
   LayoutRightIcon,
   Note01Icon,
 } from "@hugeicons/core-free-icons";
@@ -124,7 +124,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
             size="sm"
             disabled={!terminalAvailable}
           >
-            <HugeiconsIcon icon={LayoutBottomIcon} strokeWidth={1.5} className="size-4" />
+            <HugeiconsIcon icon={ComputerTerminal01Icon} strokeWidth={1.5} className="size-4" />
           </Toggle>
         </SharedTooltipTrigger>
       ) : null}
